@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Torcidata Opening</title>
+</head>
+<body>
+
+
+<style>
+@font-face{font-family:'Space Grotesk';font-weight:600;font-display:block;src:url(../assets/fonts/space-grotesk-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:400;font-display:block;src:url(../assets/fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:500;font-display:block;src:url(../assets/fonts/inter-latin-500-normal.woff2) format('woff2')}
+</style>
+<style>
+/* One deliberate night-stadium look: the stage is the page; a slim control bar sits under it. */
+:root {
+  --night: #07101a;
+  --stand: #0f1b28;
+  --ink: #f2efe6;
+  --soft: #9aa7b4;
+  --lime: #c8f25a;
+  --pitch: #1d5a3a;
+  --display: "Space Grotesk", "Arial Narrow", Arial, sans-serif;
+  --text: Inter, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+}
+html, body { background: var(--night); color: var(--ink); }
+body { margin: 0; font-family: var(--text); }
+.stage { position: relative; width: min(100%, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; margin: 0 auto; max-width: 100%; }
+.stage canvas { display: block; width: 100%; height: 100%; }
+.bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-block: 14px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); font-size: 14px; color: var(--soft); max-width: 1200px; margin: 0 auto; }
+.bar p { margin: 0; min-width: 0; }
+.bar button { font: 500 14px var(--text); color: var(--night); background: var(--lime); border: 0; border-radius: 999px; padding: 10px 18px; min-height: 40px; cursor: pointer; }
+.bar button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.bar { display: none; } .stage { width: 100%; }
+</style>
+
+<div class="stage" id="stage"><canvas id="c" data-cut="short" role="img" aria-label="A stadium seen from above. Every supporter in the stands lights up and sends a trace of data, the word torcida appears with its meaning, the traces form the word data, and the two words merge into the Torcidata logo, with the stadium becoming the dot on the i."></canvas></div>
+<div class="bar"><p><b style="color: var(--ink)">torcida</b> (Portuguese): the crowd of supporters who carry a team.</p><button id="replay" type="button">Replay</button></div>
+
+<script>
+(() => {
+  const cvs = document.getElementById("c");
+  const ctx = cvs.getContext("2d");
+  const DUR = 13;
+  const C = { night: "#07101a", stand: "#0f1b28", ink: "#f2efe6", soft: "#9aa7b4", lime: "#c8f25a", pitch: "#1d5a3a", warm: "#fff1cf" };
+  let W = 0, H = 0, DPR = 1, L = null, seats = [], parts = [];
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+  const ease = (x) => { x = clamp(x, 0, 1); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  const easeOut = (x) => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+  function rng(s) { return () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const mix = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return `rgb(${x.map((v, i) => Math.round(lerp(v, y[i], t))).join(",")})`; };
+
+  // Seats on rings of a unit ellipse (x radius 1, y radius 0.74), with aisles and a concourse gap.
+  const RY = 0.74;
+  // Geometry, as fractions of the roof's outer x-radius, after aerial photos of an oval stadium:
+  // white membrane roof with radial ribs and round skylights, an outer ring of masts,
+  // and an oval opening showing yellow and blue seats, a blue track and the pitch.
+  const G = { roofRY: 0.78, openRX: 0.55, openRY: 0.33, trackW: 0.37, trackH: 0.245, pitchW: 0.295, pitchH: 0.19, skylightRows: 5 };
+  // The track is a superellipse (a rounded rectangle); the seats fill the bowl between it and the roof opening.
+  const trackPt = (a) => { const c = Math.cos(a), s = Math.sin(a), e = 0.5; return [G.trackW * Math.sign(c) * Math.pow(Math.abs(c), e), G.trackH * Math.sign(s) * Math.pow(Math.abs(s), e)]; };
+  const openPt = (a) => [G.openRX * Math.cos(a), G.openRY * Math.sin(a)];
+  function buildSeats() {
+    const r = rng(1950); seats = [];
+    const rings = 9, n = 190;
+    for (let k = 0; k < rings; k++) {
+      const u = lerp(0.12, 0.88, k / (rings - 1));
+      for (let j = 0; j < n; j++) {
+        const a = (j / n) * Math.PI * 2;
+        const sec = (a / (Math.PI * 2)) * 24, block = Math.floor(sec);
+        if (sec % 1 < 0.1) continue; // aisles between sections
+        const [tx, ty] = trackPt(a), [ox, oy] = openPt(a);
+        const blue = ((block * 5 + k * 2) % 9) < 2;
+        seats.push({ a, x: lerp(tx, ox, u), y: lerp(ty, oy, u), col: blue ? "#2f63b4" : "#e7b52a", lit: 99 });
+      }
+    }
+    for (const s of seats) s.lit = 2.2 + ((s.a + Math.PI * 0.5) % (Math.PI * 2)) / (Math.PI * 2) * 1.9 + r() * 1.3;
+  }
+
+  // Layout of the words and the data targets, computed for the current size.
+  function layout() {
+    const fs = Math.min(W * 0.105, H * 0.2);
+    ctx.font = `600 ${fs}px ${getComputedStyle(document.documentElement).getPropertyValue("--display")}`;
+    const wT = ctx.measureText("torcıda").width, wD = ctx.measureText("data").width;
+    const wTorc = ctx.measureText("torc").width, wI = ctx.measureText("ı").width;
+    const wTorci = ctx.measureText("torc\u0131").width;
+    const wDa = ctx.measureText("da").width, wd = ctx.measureText("d").width;
+    L = { fs, wT, wD, wTorc, wI, wTorci, wDa, wd, gap: fs * 0.55 };
+    // Sample the word "data" into target points, relative to its own origin.
+    const off = document.createElement("canvas"); off.width = Math.ceil(wD + fs); off.height = Math.ceil(fs * 1.4);
+    const o = off.getContext("2d"); o.font = ctx.font; o.fillStyle = "#fff"; o.textBaseline = "alphabetic";
+    o.fillText("data", 0, fs);
+    const img = o.getImageData(0, 0, off.width, off.height).data;
+    const step = Math.max(2, Math.round(fs / 42));
+    const pts = [];
+    for (let y = 0; y < off.height; y += step) for (let x = 0; x < off.width; x += step) if (img[(y * off.width + x) * 4 + 3] > 128) pts.push([x, y - fs]);
+    const r = rng(2026);
+    const emitters = seats.slice().sort(() => r() - 0.5);
+    parts = pts.map((p, i) => {
+      const s = emitters[i % emitters.length];
+      const ts = s.lit;
+      const tang = (r() - 0.5) * 0.6;
+      return { s, ts, dx: p[0], dy: p[1], tc: 6.0 + r() * 1.0, dur: 1.7 + r() * 0.6, sp: 0.18 + r() * 0.22, tang };
+    });
+  }
+
+  // A 45-degree light sweep across the merged "da", masked to the letters.
+  const glow = document.createElement("canvas"), gctx = glow.getContext("2d");
+  function sweep(w, p, disp) {
+    if (glow.width !== cvs.width || glow.height !== cvs.height) { glow.width = cvs.width; glow.height = cvs.height; }
+    gctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    gctx.globalCompositeOperation = "source-over"; gctx.clearRect(0, 0, W, H);
+    gctx.font = `600 ${L.fs}px ${disp}`; gctx.textBaseline = "alphabetic"; gctx.fillStyle = "#fff";
+    gctx.fillText("data", w.xD, w.dBase);
+    gctx.globalCompositeOperation = "source-in";
+    const cy = w.dBase - L.fs * 0.36, d = L.fs * 0.42;
+    const cx = lerp(w.xD - L.fs * 0.7, w.xD + L.wDa + L.fs * 0.5, ease(clamp(p, 0, 1)));
+    // One 45-degree gradient: a bright main band with a thin trailing band.
+    const g = gctx.createLinearGradient(cx - d, cy - d, cx + d, cy + d);
+    g.addColorStop(0, "rgba(255,255,245,0)"); g.addColorStop(0.18, "rgba(255,255,245,0.55)"); g.addColorStop(0.26, "rgba(255,255,245,0)");
+    g.addColorStop(0.5, "rgba(255,255,245,0)"); g.addColorStop(0.68, "rgba(255,255,245,1)"); g.addColorStop(0.86, "rgba(255,255,245,0)"); g.addColorStop(1, "rgba(255,255,245,0)");
+    gctx.fillStyle = g; gctx.fillRect(0, 0, W, H);
+    // A faint glint streak beyond the letters, along the same 45-degree line.
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.35 * Math.sin(Math.PI * clamp(p, 0, 1));
+    const sx = cx + d * 0.36, sy = cy + d * 0.36, len = L.fs * 0.9;
+    const sg = ctx.createLinearGradient(sx - len, sy + len, sx + len, sy - len);
+    sg.addColorStop(0, "rgba(200,242,90,0)"); sg.addColorStop(0.5, "rgba(255,255,240,1)"); sg.addColorStop(1, "rgba(200,242,90,0)");
+    ctx.strokeStyle = sg; ctx.lineWidth = Math.max(1.5, L.fs * 0.012);
+    ctx.beginPath(); ctx.moveTo(sx - len, sy + len); ctx.lineTo(sx + len, sy - len); ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = Math.sin(Math.PI * clamp(p, 0, 1)); ctx.drawImage(glow, 0, 0); ctx.restore();
+  }
+  function words(t) {
+    const m = ease(seg(t, 9.0, 11.0));
+    // Before: "data" hovers above "torcida", its "da" right over the "da" of torcida.
+    // Then it comes down and the two "da" become one, while the word re-centres.
+    const preX0 = W / 2 - L.wT / 2, endX0 = W / 2 - (L.wTorci + L.wD) / 2;
+    const x0 = lerp(preX0, endX0, m);
+    const base = lerp(H * 0.82, H * 0.58, m);
+    const dBase = lerp(H * 0.82 - L.fs * 1.12, H * 0.58, m);
+    return { x0, xD: x0 + L.wTorci, base, dBase, m };
+  }
+  function iDot(t) { const w = words(t); return { x: w.x0 + L.wTorc + L.wI / 2, y: w.base - L.fs * 0.66, R: L.fs * 0.125 }; }
+
+  function stadiumAt(t) {
+    const base = Math.min(W * 0.3, H * 0.42);
+    let R = base * lerp(2.7, 1, easeOut(seg(t, 0, 3.4)));
+    let cx = W / 2, cy = H / 2;
+    const k = ease(seg(t, 4.3, 6.0));
+    R = lerp(R, base * 0.5, k); cy = lerp(cy, H * 0.29, k);
+    const f = ease(seg(t, 8.9, 11.0));
+    const d = iDot(t);
+    return { cx: lerp(cx, d.x, f), cy: lerp(cy, d.y, f), R: lerp(R, d.R, f), f };
+  }
+  const seatWorld = (s, S) => [S.cx + s.x * S.R, S.cy + s.y * S.R];
+
+  function partPos(p, t) {
+    const S0 = stadiumAt(p.ts);
+    const [sx, sy] = seatWorld(p.s, S0);
+    const len = Math.hypot(p.s.x, p.s.y) || 1;
+    let ux = p.s.x / len, uy = p.s.y / len;
+    const vx = ux - uy * p.tang, vy = uy + ux * p.tang;
+    const drift = (tt) => { const e = Math.max(0, tt - p.ts); const d = S0.R * p.sp * (1 - Math.exp(-e * 1.1)) / 1.1; return [sx + vx * d, sy + vy * d - e * S0.R * 0.03]; };
+    const k = ease(seg(t, p.tc, p.tc + p.dur));
+    if (k <= 0) return drift(t);
+    const a = drift(p.tc), w = words(t);
+    return [lerp(a[0], w.xD + p.dx, k), lerp(a[1], w.dBase + p.dy, k)];
+  }
+
+  function drawStadium(S, t) {
+    const { cx, cy, R, f } = S;
+    const d = 1 - f;
+    ctx.save(); ctx.translate(cx, cy);
+    const ring = (u) => [lerp(G.openRX, 1, u) * R, lerp(G.openRY, G.roofRY, u) * R];
+    const lw = (k) => Math.max(0.6, R * k);
+    // Outer ring of masts around the roof.
+    if (d > 0.02) {
+      ctx.globalAlpha = d;
+      ctx.strokeStyle = "rgba(240,244,248,0.85)";
+      ctx.lineWidth = lw(0.005);
+      ctx.beginPath(); ctx.ellipse(0, 0, 1.1 * R, 1.1 * G.roofRY * R * 1.0, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = lw(0.0035); ctx.beginPath();
+      for (let i = 0; i < 64; i++) { const a = (i / 64) * Math.PI * 2; ctx.moveTo(Math.cos(a) * 0.99 * R, Math.sin(a) * 0.99 * G.roofRY * R); ctx.lineTo(Math.cos(a) * 1.1 * R, Math.sin(a) * 1.1 * G.roofRY * R); }
+      ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    // Membrane roof: a white ring between the outer edge and the oval opening.
+    ctx.beginPath();
+    ctx.ellipse(0, 0, R, G.roofRY * R, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, G.openRX * R, G.openRY * R, 0, 0, Math.PI * 2, true);
+    ctx.fillStyle = mix("#dfe5ec", C.ink, f); ctx.fill("evenodd");
+    if (d > 0.02) {
+      ctx.globalAlpha = d;
+      // Radial ribs.
+      ctx.strokeStyle = "rgba(96,112,130,0.45)"; ctx.lineWidth = lw(0.0025); ctx.beginPath();
+      const N = 96;
+      for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2, [ix, iy] = ring(0), [ox, oy] = ring(1); ctx.moveTo(Math.cos(a) * ix, Math.sin(a) * iy); ctx.lineTo(Math.cos(a) * ox, Math.sin(a) * oy); }
+      ctx.stroke();
+      // Concentric seams and round skylights.
+      ctx.strokeStyle = "rgba(96,112,130,0.25)"; ctx.lineWidth = lw(0.0018);
+      const SR = G.skylightRows;
+      for (let k = 1; k < SR; k++) { const [rx, ry] = ring(k / SR); ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.stroke(); }
+      for (let k = 0; k < SR; k++) {
+        const u = (k + 0.5) / SR, [rx, ry] = ring(u), rad = R * 0.017 * (0.75 + 0.55 * u);
+        for (let i = 0; i < N; i++) {
+          const a = ((i + 0.5) / N) * Math.PI * 2, x = Math.cos(a) * rx, y = Math.sin(a) * ry;
+          ctx.fillStyle = "rgba(70,84,102,0.55)"; ctx.beginPath(); ctx.ellipse(x, y, rad, rad * 0.8, a, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.beginPath(); ctx.ellipse(x - rad * 0.25, y - rad * 0.25, rad * 0.35, rad * 0.28, a, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    // The opening: stands, track and pitch.
+    ctx.beginPath(); ctx.ellipse(0, 0, G.openRX * R, G.openRY * R, 0, 0, Math.PI * 2); ctx.fillStyle = mix("#1a2430", C.night, f); ctx.fill();
+    if (d > 0.02) {
+      ctx.globalAlpha = d;
+      const sz = Math.max(1, R * 0.0075);
+      for (const s of seats) {
+        const on = seg(t, s.lit, s.lit + 0.35);
+        ctx.fillStyle = mix(s.col, C.warm, on * 0.85);
+        ctx.fillRect(s.x * R - sz / 2, s.y * R - sz / 2, sz, sz);
+      }
+      ctx.fillStyle = "#2a64a6";
+      ctx.beginPath();
+      for (let i = 0; i <= 120; i++) { const [x, y] = trackPt((i / 120) * Math.PI * 2); i ? ctx.lineTo(x * R, y * R) : ctx.moveTo(x * R, y * R); }
+      ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    const pw = G.pitchW * R, ph = G.pitchH * R;
+    ctx.fillStyle = mix(C.pitch, C.lime, f); ctx.fillRect(-pw, -ph, pw * 2, ph * 2);
+    if (d > 0.05) {
+      ctx.globalAlpha = d;
+      ctx.fillStyle = "rgba(255,255,255,0.06)";
+      for (let i = 0; i < 12; i += 2) ctx.fillRect(-pw + (i / 12) * pw * 2, -ph, (pw * 2) / 12, ph * 2);
+      ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.lineWidth = lw(0.0025);
+      ctx.strokeRect(-pw, -ph, pw * 2, ph * 2);
+      ctx.beginPath(); ctx.moveTo(0, -ph); ctx.lineTo(0, ph); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, ph * 0.28, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeRect(-pw, -ph * 0.46, pw * 0.25, ph * 0.92); ctx.strokeRect(pw - pw * 0.25, -ph * 0.46, pw * 0.25, ph * 0.92);
+      ctx.globalAlpha = 1;
+    }
+    // Shadow line where the roof meets the opening.
+    if (d > 0.02) { ctx.globalAlpha = d; ctx.strokeStyle = "rgba(10,16,24,0.6)"; ctx.lineWidth = lw(0.006); ctx.beginPath(); ctx.ellipse(0, 0, G.openRX * R, G.openRY * R, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
+    ctx.restore();
+  }
+
+  function render(t) {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = C.night; ctx.fillRect(0, 0, W, H);
+    const S = stadiumAt(t);
+    const w = words(t);
+    const disp = getComputedStyle(document.documentElement).getPropertyValue("--display");
+    const txt = getComputedStyle(document.documentElement).getPropertyValue("--text");
+    drawStadium(S, t);
+    // Data traces, drawn over the stadium.
+    ctx.globalCompositeOperation = "lighter";
+    ctx.lineCap = "round";
+    const pAlpha = 1 - seg(t, 9.0, 9.8);
+    if (pAlpha > 0) for (const p of parts) {
+      if (t < p.ts) continue;
+      const a = partPos(p, t), b = partPos(p, Math.max(p.ts, t - 0.09));
+      const k = seg(t, p.tc, p.tc + p.dur);
+      const fade = seg(t, p.ts, p.ts + 0.3) * pAlpha;
+      ctx.strokeStyle = k > 0 ? mix(C.warm, C.lime, k) : C.warm;
+      ctx.globalAlpha = fade * (k >= 1 ? 0.9 : 0.55);
+      ctx.lineWidth = Math.max(1, L.fs * 0.022);
+      ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(a[0] + 0.01, a[1]); ctx.stroke();
+    }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    // "torcida" with a dotless i: the stadium becomes its dot.
+    ctx.textBaseline = "alphabetic";
+    const tIn = easeOut(seg(t, 4.8, 5.8));
+    if (tIn > 0) {
+      ctx.globalAlpha = tIn; ctx.fillStyle = C.ink; ctx.font = `600 ${L.fs}px ${disp}`;
+      const yT = w.base + (1 - tIn) * L.fs * 0.15;
+      ctx.fillText("torc\u0131", w.x0, yT);
+      // The "da" of torcida stays until the "da" of data lands on it, then hands over.
+      ctx.globalAlpha = tIn * (1 - ease(seg(w.m, 0.55, 0.98)));
+      ctx.fillText("da", w.x0 + L.wTorci, yT);
+      ctx.globalAlpha = 1;
+    }
+    const def = seg(t, 5.3, 6.1) * (1 - seg(t, 8.4, 9.0));
+    if (def > 0) {
+      ctx.globalAlpha = def;
+      ctx.font = `500 ${L.fs * 0.12}px ${txt}`; ctx.fillStyle = C.lime;
+      if ("letterSpacing" in ctx) ctx.letterSpacing = `${L.fs * 0.012}px`;
+      ctx.fillText("TORCIDA  ·  PORTUGUESE, NOUN", w.x0, w.base + L.fs * 0.38);
+      if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+      ctx.font = `400 ${L.fs * 0.17}px ${txt}`; ctx.fillStyle = C.soft;
+      ctx.fillText("the crowd of supporters who carry a team", w.x0, w.base + L.fs * 0.66);
+      ctx.globalAlpha = 1;
+    }
+    // "data", glowing, once the traces have arrived.
+    const dIn = seg(t, 8.4, 9.4);
+    if (dIn > 0) {
+      ctx.save(); ctx.globalAlpha = dIn; ctx.font = `600 ${L.fs}px ${disp}`; ctx.fillStyle = C.lime;
+      const flash = Math.sin(Math.PI * seg(w.m, 0.6, 1));
+      ctx.shadowColor = C.lime; ctx.shadowBlur = L.fs * (0.3 - 0.15 * seg(t, 11.0, 12.0) + 0.25 * flash);
+      ctx.fillText("data", w.xD, w.dBase); ctx.shadowBlur = 0; ctx.fillText("data", w.xD, w.dBase);
+      ctx.restore();
+      // The flash: a diagonal sweep across the shared "da" as the two words lock together.
+      const sp = seg(t, 10.35, 11.35);
+      if (sp > 0 && sp < 1) sweep(w, sp * 1.18, disp);
+    }
+    const tag = easeOut(seg(t, 11.2, 12.1));
+    if (tag > 0) {
+      ctx.globalAlpha = tag; ctx.textAlign = "center";
+      ctx.font = `400 ${L.fs * 0.18}px ${txt}`; ctx.fillStyle = C.soft;
+      ctx.fillText("Actionable fan data for professional sports clubs and teams", W / 2, w.base + L.fs * 0.62 + (1 - tag) * 8);
+      ctx.textAlign = "left"; ctx.globalAlpha = 1;
+    }
+  }
+
+  function size(w, h, dpr) {
+    W = w; H = h; DPR = dpr; cvs.width = Math.round(W * DPR); cvs.height = Math.round(H * DPR);
+    layout();
+  }
+  let t0 = 0, raf = 0, fixed = false;
+  function frame(now) { const t = Math.min(DUR, (now - t0) / 1000); render(t); if (t < DUR) raf = requestAnimationFrame(frame); }
+  function play() { cancelAnimationFrame(raf); t0 = performance.now(); raf = requestAnimationFrame(frame); }
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function fit() { if (fixed) return; const r = cvs.getBoundingClientRect(); size(Math.max(320, r.width), Math.max(180, r.height), Math.min(2, window.devicePixelRatio || 1)); }
+
+  buildSeats();
+  Promise.all([document.fonts.load(`600 80px "Space Grotesk"`), document.fonts.load(`400 20px Inter`), document.fonts.load(`500 20px Inter`)]).catch(() => {}).then(() => {
+    fit();
+    if (reduce) render(DUR); else play();
+  });
+  let rt = 0;
+  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { const now = performance.now(); fit(); if (reduce || now - t0 > DUR * 1000) render(DUR); }, 120); });
+  document.getElementById("replay").addEventListener("click", () => { fit(); play(); });
+  cvs.addEventListener("click", () => { fit(); play(); });
+  // For recording a video: fixed size and a frame at any time.
+  window.torcidata = { size: (w, h) => { fixed = true; cancelAnimationFrame(raf); size(w, h, 1); }, renderAt: (t) => render(t), duration: DUR };
+})();
+</script>
+
+</body>
+</html>

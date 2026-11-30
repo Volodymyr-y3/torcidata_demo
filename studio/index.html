@@ -1,0 +1,2191 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Torcidata Studio</title>
+</head>
+<body>
+
+<style>
+/* Layout: operator's workbench. Fixed left rail of steps (import -> data -> protect -> SQL -> insights -> playbooks -> report),
+   a working canvas on the right. Ledger-like tables, monospace for data, one lime accent from the Torcidata brand. */
+:root {
+  --bg: #f4f5f1;          /* paper, faint green bias */
+  --panel: #ffffff;
+  --ink: #15201b;
+  --ink-2: #3c4a43;
+  --muted: #6b7871;
+  --line: #dde2db;
+  --line-2: #eef1ec;
+  --accent: #1f6b4f;      /* pitch green: links, primary buttons */
+  --accent-ink: #ffffff;
+  --mark: #d4f36b;        /* brand lime highlight */
+  --mark-ink: #283606;
+  --good: #1f7a52;
+  --warn: #a8621b;
+  --bad: #b23a3a;
+  --info: #2f5f8f;
+  --rail: #15201b;
+  --rail-ink: #c9d4ce;
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-data: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #101614; --panel: #18201d; --ink: #e6ece8; --ink-2: #c3cec8; --muted: #8f9c95; --line: #2b3632; --line-2: #222b28;
+  --accent: #6fcf9f; --accent-ink: #0f1a15; --mark: #d4f36b; --mark-ink: #222c05; --good: #6fcf9f; --warn: #e3a35c; --bad: #ef8080; --info: #85b6e6;
+  --rail: #0b100e; --rail-ink: #b9c6bf; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #101614; --panel: #18201d; --ink: #e6ece8; --ink-2: #c3cec8; --muted: #8f9c95; --line: #2b3632; --line-2: #222b28;
+  --accent: #6fcf9f; --accent-ink: #0f1a15; --mark: #d4f36b; --mark-ink: #222c05; --good: #6fcf9f; --warn: #e3a35c; --bad: #ef8080; --info: #85b6e6;
+  --rail: #0b100e; --rail-ink: #b9c6bf; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 var(--font-ui); }
+a { color: var(--accent); }
+button, input, select, textarea { font: inherit; color: inherit; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+h1 { font-size: 1.55rem; } h2 { font-size: 1.15rem; } h3 { font-size: 1rem; }
+code, .mono { font-family: var(--font-data); font-size: .86em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.app { display: grid; grid-template-columns: 228px minmax(0, 1fr); min-height: 100%; }
+.rail { background: var(--rail); color: var(--rail-ink); padding-block: 18px; padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: 14px;
+  display: flex; flex-direction: column; gap: 2px; position: sticky; top: 0; height: 100vh; overflow: auto; }
+.brand { font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; color: #fff; padding: 0 8px 14px; }
+.brand span { background: var(--mark); color: var(--mark-ink); border-radius: 4px; padding: 0 .2em; }
+.brand small { display: block; font: 500 .72rem var(--font-ui); color: #8fa199; letter-spacing: .06em; text-transform: uppercase; margin-top: 2px; }
+.rail a { display: flex; align-items: center; gap: 10px; color: var(--rail-ink); text-decoration: none; padding: 7px 8px; border-radius: 8px; font-weight: 500; }
+.rail a .n { font: 600 .7rem var(--font-data); color: #7d8f86; width: 1.4em; }
+.rail a:hover { background: rgba(255,255,255,.06); color: #fff; }
+.rail a.on { background: var(--mark); color: var(--mark-ink); }
+.rail a.on .n { color: var(--mark-ink); }
+.rail .sep { height: 1px; background: rgba(255,255,255,.08); margin: 10px 8px; }
+.rail .foot { margin-top: auto; font-size: .78rem; color: #8fa199; padding: 10px 8px 0; }
+.lock { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 600; color: var(--mark-ink); background: var(--mark); padding: 3px 9px; border-radius: 999px; }
+
+.main { min-width: 0; padding-block: 22px 60px; padding-left: max(16px, 2.2vw); padding-right: max(16px, env(safe-area-inset-right, 0px), 2.2vw); }
+.top { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.top .crumbs { color: var(--muted); font-size: .85rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.view-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 16px; }
+.view-head p { margin: 4px 0 0; color: var(--muted); max-width: 70ch; }
+
+.btn { border: 1px solid var(--line); background: var(--panel); padding: 6px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: .88rem; white-space: nowrap; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.small { padding: 3px 9px; font-size: .8rem; }
+.btn.ghost { background: transparent; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; min-width: 0; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; }
+.kpi b { display: block; font: 700 1.35rem var(--font-display); font-variant-numeric: tabular-nums; }
+.kpi span { color: var(--muted); font-size: .8rem; }
+.muted { color: var(--muted); }
+.small { font-size: .82rem; }
+
+.drop { border: 2px dashed var(--line); border-radius: 14px; padding: 34px 18px; text-align: center; background: var(--panel); transition: border-color .15s, background .15s; }
+.drop.over { border-color: var(--accent); background: var(--line-2); }
+.drop h2 { margin-bottom: 6px; }
+.drop .formats { font: .8rem var(--font-data); color: var(--muted); margin-top: 10px; }
+
+.tablewrap { overflow: auto; border: 1px solid var(--line); border-radius: 8px; max-height: 460px; }
+table.grid { border-collapse: collapse; width: 100%; font-size: .82rem; }
+table.grid th, table.grid td { padding: 5px 9px; border-bottom: 1px solid var(--line-2); text-align: left; white-space: nowrap; max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
+table.grid th { position: sticky; top: 0; background: var(--panel); font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--line); z-index: 1; }
+table.grid td.num, table.grid th.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.grid td { font-family: var(--font-data); font-size: .8rem; }
+table.plain { border-collapse: collapse; width: 100%; }
+table.plain th { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+table.plain td { padding: 7px 8px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
+table.plain td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .74rem; font-weight: 600; background: var(--line-2); color: var(--ink-2); white-space: nowrap; }
+.chip.good { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
+.chip.warn { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+.chip.bad { background: color-mix(in srgb, var(--bad) 16%, transparent); color: var(--bad); }
+.chip.info { background: color-mix(in srgb, var(--info) 16%, transparent); color: var(--info); }
+.chip.mark { background: var(--mark); color: var(--mark-ink); }
+
+.finding { display: grid; grid-template-columns: 6px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line-2); }
+.finding:last-child { border-bottom: 0; }
+.finding .stripe { border-radius: 3px; background: var(--line); }
+.finding.good .stripe { background: var(--good); } .finding.warn .stripe { background: var(--warn); }
+.finding.critical .stripe { background: var(--bad); } .finding.info .stripe { background: var(--info); }
+.finding h3 { font-size: .95rem; margin-bottom: 2px; }
+.finding p { margin: 0; color: var(--ink-2); }
+.finding .tools { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+
+.bars { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.bar { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(0, 2fr) minmax(70px, auto); gap: 10px; align-items: center; font-size: .82rem; }
+.bar .track { height: 8px; background: var(--line-2); border-radius: 5px; overflow: hidden; }
+.bar .track i { display: block; height: 100%; background: var(--accent); border-radius: 5px; }
+.bar .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+
+.sqlbox { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 14px; }
+textarea.sql { width: 100%; min-height: 170px; font: .86rem/1.5 var(--font-data); padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); resize: vertical; tab-size: 2; }
+.tree { font-size: .82rem; max-height: 520px; overflow: auto; }
+.tree details { border-bottom: 1px solid var(--line-2); padding: 4px 0; }
+.tree summary { cursor: pointer; font-weight: 600; font-family: var(--font-data); font-size: .8rem; }
+.tree .col { display: flex; justify-content: space-between; gap: 6px; padding: 1px 0 1px 14px; cursor: pointer; font-family: var(--font-data); font-size: .76rem; color: var(--ink-2); }
+.tree .col:hover { color: var(--accent); }
+.recipes { display: flex; flex-wrap: wrap; gap: 6px; }
+
+select, input[type=text], input[type=number] { border: 1px solid var(--line); background: var(--panel); border-radius: 7px; padding: 5px 8px; max-width: 100%; }
+label.check { display: flex; gap: 8px; align-items: center; padding: 4px 0; cursor: pointer; }
+.toolgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 4px 14px; }
+
+.toast { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 14px; border-radius: 8px; font-weight: 600; z-index: 50; max-width: 420px; }
+.empty { padding: 26px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: var(--r); }
+.steps { margin: 0; padding-left: 1.2em; } .steps li { margin-bottom: 4px; }
+pre.out { white-space: pre-wrap; background: var(--line-2); border-radius: 8px; padding: 10px 12px; font: .78rem/1.5 var(--font-data); max-height: 260px; overflow: auto; margin: 8px 0 0; }
+.err { color: var(--bad); font-family: var(--font-data); font-size: .82rem; white-space: pre-wrap; }
+
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; }
+  .rail { position: static; height: auto; flex-direction: row; flex-wrap: wrap; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .rail .sep, .rail .foot, .brand small { display: none; }
+  .brand { width: 100%; padding-bottom: 6px; }
+  .grid2, .grid3, .sqlbox { grid-template-columns: 1fr; }
+  .main { padding-left: max(16px, env(safe-area-inset-left, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="app">
+  <nav class="rail" aria-label="Steps">
+    <div class="brand">torci<span>data</span> studio<small>Marketing data workbench</small></div>
+    <a href="#import" data-v="import"><span class="n">1</span>Import</a>
+    <a href="#data" data-v="data"><span class="n">2</span>Tables &amp; mapping</a>
+    <a href="#protect" data-v="protect"><span class="n">3</span>Clean &amp; protect</a>
+    <a href="#sql" data-v="sql"><span class="n">4</span>SQL workbench</a>
+    <a href="#insights" data-v="insights"><span class="n">5</span>Insight agents</a>
+    <a href="#playbooks" data-v="playbooks"><span class="n">6</span>Playbooks &amp; exports</a>
+    <a href="#report" data-v="report"><span class="n">7</span>Report</a>
+    <div class="sep"></div>
+    <a href="#privacy" data-v="privacy"><span class="n">i</span>How your data is handled</a>
+    <div class="foot">All processing happens in this browser tab. Nothing is uploaded.</div>
+  </nav>
+  <main class="main">
+    <div class="top">
+      <div class="actions"><span class="lock" title="No data leaves this browser">● Local only</span><span class="crumbs" id="status">No data loaded</span></div>
+      <div class="actions">
+        <button class="btn" id="btn-sample">Football club sample</button>
+        <button class="btn ghost small" id="btn-sample-shop">Shop sample</button>
+        <button class="btn" id="btn-save">Keep in this browser</button>
+        <button class="btn" id="btn-restore">Restore</button>
+        <button class="btn ghost" id="btn-clear">Clear all</button>
+      </div>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+<input type="file" id="file-input" multiple accept=".csv,.tsv,.txt,.xlsx,.xls,.json" hidden>
+<div class="toast" id="toast" hidden></div>
+
+<script src="lib/alasql-4.19.1.min.js"></script>
+<script src="lib/xlsx-0.18.5.full.min.js"></script>
+<script>
+/* Torcidata studio: core (utilities, tables, schemas, privacy transforms, sample data).
+   Everything runs in the browser. There are no network calls in this file or any other. */
+"use strict";
+
+// ---------- small utilities ----------
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtN = (v, d = 0) => (v == null || isNaN(v) ? "–" : Number(v).toLocaleString("en-GB", { maximumFractionDigits: d, minimumFractionDigits: d }));
+const fmtGBP = (v, d = 0) => (v == null || isNaN(v) ? "–" : "£" + fmtN(v, d));
+const fmtPct = (v, d = 1) => (v == null || isNaN(v) || !isFinite(v) ? "–" : (v * 100).toFixed(d) + "%");
+const slug = (s) => String(s).toLowerCase().replace(/\.[a-z0-9]+$/, "").replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").replace(/^(\d)/, "t_$1") || "table";
+const normHeader = (h) => String(h ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+const median = (a) => { const s = a.filter((x) => x != null && !isNaN(x)).sort((x, y) => x - y); if (!s.length) return null; const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const sum = (a) => a.reduce((t, x) => t + (Number(x) || 0), 0);
+const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast._t); toast._t = setTimeout(() => { t.hidden = true; }, 3200);
+}
+
+// ---------- SHA-256 (synchronous, so hashing works in any context, including file://) ----------
+const sha256 = (() => {
+  const K = new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+  const enc = new TextEncoder();
+  return function (str) {
+    const msg = enc.encode(str);
+    const l = msg.length, bitLen = l * 8;
+    const n = (((l + 9) >> 6) + 1) << 4;
+    const w = new Uint32Array(n);
+    for (let i = 0; i < l; i++) w[i >> 2] |= msg[i] << (24 - (i % 4) * 8);
+    w[l >> 2] |= 0x80 << (24 - (l % 4) * 8);
+    w[n - 1] = bitLen >>> 0; w[n - 2] = Math.floor(bitLen / 4294967296);
+    const H = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+    const W = new Uint32Array(64);
+    const rotr = (x, s) => (x >>> s) | (x << (32 - s));
+    for (let i = 0; i < n; i += 16) {
+      for (let t = 0; t < 64; t++) {
+        if (t < 16) W[t] = w[i + t];
+        else { const a = W[t - 15], b = W[t - 2];
+          W[t] = (W[t - 16] + (rotr(a, 7) ^ rotr(a, 18) ^ (a >>> 3)) + W[t - 7] + (rotr(b, 17) ^ rotr(b, 19) ^ (b >>> 10))) >>> 0; }
+      }
+      let [a, b, c, d, e, f, g, h] = H;
+      for (let t = 0; t < 64; t++) {
+        const t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K[t] + W[t]) >>> 0;
+        const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
+    }
+    return Array.from(H, (x) => x.toString(16).padStart(8, "0")).join("");
+  };
+})();
+
+// ---------- value parsing ----------
+const Settings = { dayFirst: true }; // UK and EU dates: 03/04/2026 = 3 April
+
+function parseNumber(v) {
+  if (v == null || v === "") return null;
+  if (typeof v === "number") return isFinite(v) ? v : null;
+  if (typeof v === "boolean") return v ? 1 : 0;
+  let s = String(v).trim();
+  const pct = s.endsWith("%");
+  s = s.replace(/[£$€,%]/g, "").replace(/^\((.*)\)$/, "-$1").trim();
+  if (!/^-?\d*\.?\d+(e[+-]?\d+)?$/i.test(s)) return null;
+  const n = parseFloat(s);
+  return pct ? n / 100 : n;
+}
+
+function parseDate(v) {
+  if (v == null || v === "") return null;
+  if (v instanceof Date) return isNaN(v) ? null : v.toISOString().slice(0, 10);
+  if (typeof v === "number" && v > 20000 && v < 80000) { // Excel serial date
+    const d = new Date(Date.UTC(1899, 11, 30) + v * 864e5); return d.toISOString().slice(0, 10);
+  }
+  const s = String(v).trim();
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+  m = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);
+  if (m) {
+    let [_, a, b, y] = m; if (y.length === 2) y = (+y > 50 ? "19" : "20") + y;
+    let d = +a, mo = +b;
+    if (!Settings.dayFirst || mo > 12) { d = +b; mo = +a; }
+    if (mo > 12 || d > 31) return null;
+    return `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  }
+  const t = Date.parse(s);
+  return isNaN(t) ? null : new Date(t).toISOString().slice(0, 10);
+}
+
+function parseBool(v) {
+  if (v == null || v === "") return null;
+  if (typeof v === "boolean") return v;
+  const s = String(v).trim().toLowerCase();
+  if (["yes", "y", "true", "1", "subscribed", "opted in", "opt-in", "opted_in", "granted", "accepted"].includes(s)) return true;
+  if (["no", "n", "false", "0", "unsubscribed", "opted out", "opt-out", "opted_out", "denied", "never_subscribed"].includes(s)) return false;
+  return null;
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_RE = /^(\+?\d[\d\s().-]{8,}\d)$/;
+const UK_POSTCODE_RE = /^([A-Z]{1,2}\d[A-Z\d]?)\s*(\d[A-Z]{2})$/i;
+
+function normEmail(v) { const s = String(v ?? "").trim().toLowerCase(); return EMAIL_RE.test(s) ? s : ""; }
+function normPhone(v, cc = "44") { // E.164 digits without "+", as Meta and Google expect before hashing
+  let d = String(v ?? "").replace(/[^\d+]/g, "");
+  if (!d) return "";
+  if (d.startsWith("+")) d = d.slice(1);
+  else if (d.startsWith("00")) d = d.slice(2);
+  else if (d.startsWith("0")) d = cc + d.slice(1);
+  return d.length >= 10 && d.length <= 15 ? d : "";
+}
+function postcodeDistrict(v) {
+  const s = String(v ?? "").trim().toUpperCase();
+  const m = s.replace(/\s+/g, "").match(/^([A-Z]{1,2}\d[A-Z\d]?)(\d[A-Z]{2})$/);
+  return m ? m[1] : (/^[A-Z]{1,2}\d[A-Z\d]?$/.test(s) ? s : "");
+}
+function ageFrom(v, asOf = new Date()) {
+  const iso = parseDate(v); if (!iso) return null;
+  const [y, m, d] = iso.split("-").map(Number);
+  let a = asOf.getFullYear() - y; if (asOf.getMonth() + 1 < m || (asOf.getMonth() + 1 === m && asOf.getDate() < d)) a--;
+  return a < 0 || a > 120 ? null : Math.min(90, Math.max(15, a));
+}
+
+// ---------- tables (kept in memory, registered with the SQL engine) ----------
+const Store = { tables: {}, tools: new Set(), sample: false };
+
+function sqlName(name) { return "[" + String(name).replace(/[\[\]]/g, "") + "]"; }
+
+function inferColumns(rows) {
+  const keys = []; const seen = new Set();
+  for (const r of rows.slice(0, 200)) for (const k of Object.keys(r)) if (!seen.has(k)) { seen.add(k); keys.push(k); }
+  return keys.map((k) => {
+    const vals = rows.slice(0, 300).map((r) => r[k]).filter((v) => v !== null && v !== undefined && v !== "");
+    let type = "text";
+    if (vals.length) {
+      if (vals.every((v) => typeof v === "number" || parseNumber(v) !== null) && !vals.some((v) => typeof v === "string" && /^0\d{5,}/.test(v))) type = "number";
+      else if (vals.every((v) => v instanceof Date || (typeof v === "string" && /^\d{1,4}[-\/.]\d{1,2}[-\/.]\d{1,4}/.test(v) && parseDate(v)))) type = "date";
+    }
+    return { name: k, type };
+  });
+}
+
+function registerTable(name, rows, meta = {}) {
+  let n = slug(name), i = 2;
+  if (!meta.replace) while (Store.tables[n]) n = slug(name) + "_" + i++;
+  // Normalise values: dates to ISO text so SQL can compare and group them.
+  const cols = inferColumns(rows);
+  for (const r of rows) for (const c of cols) {
+    if (r[c.name] instanceof Date) r[c.name] = parseDate(r[c.name]);
+    else if (c.type === "number" && typeof r[c.name] === "string") r[c.name] = parseNumber(r[c.name]);
+  }
+  const t = { name: n, rows, columns: inferColumns(rows), source: meta.source || "", role: meta.role ?? null, mapping: meta.mapping || {}, derived: !!meta.derived };
+  if (t.role === null && !t.derived) { const d = detectRole(t.columns.map((c) => c.name)); t.role = d.role; t.mapping = d.mapping; }
+  Store.tables[n] = t;
+  syncSql(n);
+  return t;
+}
+
+function syncSql(n) {
+  const t = Store.tables[n];
+  try { alasql(`DROP TABLE IF EXISTS ${sqlName(n)}`); } catch (e) {}
+  alasql(`CREATE TABLE ${sqlName(n)}`);
+  alasql.tables[n].data = t.rows;
+}
+
+function dropTable(n) {
+  delete Store.tables[n];
+  try { alasql(`DROP TABLE IF EXISTS ${sqlName(n)}`); } catch (e) {}
+}
+
+function runSql(q) {
+  const res = alasql(q);
+  // Multiple statements return an array of results; show the last.
+  if (Array.isArray(res) && res.length && Array.isArray(res[res.length - 1]) && q.trim().split(";").filter((s) => s.trim()).length > 1) return res[res.length - 1];
+  return res;
+}
+
+// ---------- standard marketing tables ----------
+const SCHEMAS = {
+  contacts: {
+    label: "Contacts and customers", std: "std_contacts",
+    fields: {
+      contact_id: { type: "id", aliases: ["contact_id", "customer_id", "customer_number", "customer_no", "member_id", "fan_id", "fan_ref", "client_id", "user_id", "crm_id", "supporter_id", "account_id", "id"] },
+      email: { type: "email", aliases: ["email", "email_address", "e_mail", "emailaddress", "primary_email"] },
+      phone: { type: "phone", aliases: ["phone", "mobile", "phone_number", "mobile_number", "telephone", "tel", "cell"] },
+      first_name: { type: "text", aliases: ["first_name", "firstname", "given_name", "forename"] },
+      last_name: { type: "text", aliases: ["last_name", "lastname", "surname", "family_name"] },
+      city: { type: "text", aliases: ["city", "town", "locality"] },
+      postcode: { type: "text", aliases: ["postcode", "post_code", "zip", "zipcode", "postal_code", "postcode_district"] },
+      country: { type: "text", aliases: ["country", "country_code"] },
+      signup_date: { type: "date", aliases: ["signup_date", "created_at", "join_date", "date_joined", "registered", "registration_date", "registered_on", "created"] },
+      consent_email: { type: "bool", aliases: ["consent_email", "email_consent", "marketing_consent", "email_opt_in", "opt_in", "accepts_marketing", "subscribed", "email_marketing_consent"] },
+      consent_sms: { type: "bool", aliases: ["consent_sms", "sms_consent", "sms_opt_in", "accepts_sms_marketing"] },
+      age: { type: "number", aliases: ["age", "age_years"] },
+      dob: { type: "date", aliases: ["dob", "date_of_birth", "birth_date", "birthdate", "birthday"] },
+      source: { type: "text", aliases: ["source", "acquisition_source", "lead_source", "utm_source", "first_touch"] },
+      membership: { type: "text", aliases: ["membership_type", "membership", "member_type", "tier", "customer_type"] },
+    },
+    key: ["contact_id", "email", "signup_date", "consent_email", "first_name", "last_name", "phone"],
+  },
+  orders: {
+    label: "Orders and purchases", std: "std_orders",
+    fields: {
+      order_id: { type: "id", aliases: ["order_id", "order_number", "order_no", "transaction_id", "receipt_number", "order_ref", "name"] },
+      contact_id: { type: "id", aliases: ["contact_id", "customer_id", "customer_number", "member_id", "fan_id", "fan_ref", "user_id", "client_id"] },
+      email: { type: "email", aliases: ["email", "customer_email", "email_address"] },
+      order_date: { type: "date", aliases: ["order_date", "purchase_date", "transaction_date", "created_at", "date", "paid_at"] },
+      amount: { type: "number", aliases: ["amount", "total", "order_total", "total_price", "grand_total", "amount_gbp", "revenue", "value", "price_paid", "price_paid_gbp", "net_sales"] },
+      channel: { type: "text", aliases: ["channel", "sales_channel", "source_name", "store"] },
+      product_category: { type: "text", aliases: ["product_category", "category", "product", "product_type", "department"] },
+      match_id: { type: "id", aliases: ["match_id", "fixture_id", "event_id", "event"] },
+      quantity: { type: "number", aliases: ["qty", "quantity", "items", "tickets"] },
+    },
+    key: ["order_id", "order_date", "amount", "contact_id", "email"],
+  },
+  ads: {
+    label: "Paid ads performance", std: "std_ads",
+    fields: {
+      date: { type: "date", aliases: ["date", "day", "report_date", "reporting_starts", "week"] },
+      platform: { type: "text", aliases: ["platform", "network", "publisher", "ad_platform", "channel", "source"] },
+      campaign: { type: "text", aliases: ["campaign", "campaign_name"] },
+      spend: { type: "number", aliases: ["spend", "cost", "amount_spent", "amount_spent_gbp", "cost_gbp", "spend_gbp"] },
+      impressions: { type: "number", aliases: ["impressions", "impr", "impr_"] },
+      clicks: { type: "number", aliases: ["clicks", "link_clicks", "clicks_all"] },
+      conversions: { type: "number", aliases: ["conversions", "results", "purchases", "leads", "conv", "all_conv"] },
+      revenue: { type: "number", aliases: ["revenue", "conversion_value", "conv_value", "purchase_value", "purchases_conversion_value", "website_purchases_conversion_value"] },
+    },
+    key: ["campaign", "spend", "impressions", "clicks", "conversions"],
+  },
+  emails: {
+    label: "Email campaign results", std: "std_emails",
+    fields: {
+      send_date: { type: "date", aliases: ["send_date", "sent_date", "send_time", "sent_at", "date", "send_day"] },
+      campaign: { type: "text", aliases: ["campaign", "campaign_name", "subject", "email_name", "name", "title"] },
+      platform: { type: "text", aliases: ["platform", "tool", "esp"] },
+      sent: { type: "number", aliases: ["sent", "recipients", "emails_sent", "total_recipients"] },
+      delivered: { type: "number", aliases: ["delivered", "successful_deliveries"] },
+      opens: { type: "number", aliases: ["opens", "unique_opens", "opened", "open_count"] },
+      clicks: { type: "number", aliases: ["clicks", "unique_clicks", "clicked", "click_count"] },
+      unsubscribes: { type: "number", aliases: ["unsubscribes", "unsubscribed", "unsubs", "unsubscribe_count"] },
+      bounces: { type: "number", aliases: ["bounces", "bounced", "hard_bounces", "bounce_count"] },
+      revenue: { type: "number", aliases: ["revenue", "placed_order_value", "attributed_revenue", "conversion_value"] },
+    },
+    key: ["sent", "opens", "clicks", "unsubscribes", "send_date"],
+  },
+  tasks: {
+    label: "Team time and tasks", std: "std_tasks",
+    fields: {
+      owner: { type: "text", aliases: ["owner", "assignee", "person", "team_member", "user", "member"] },
+      task_type: { type: "text", aliases: ["task_type", "type", "activity", "category", "work_type"] },
+      campaign: { type: "text", aliases: ["campaign", "campaign_name", "project"] },
+      start_date: { type: "date", aliases: ["start_date", "start", "created", "created_at", "started"] },
+      end_date: { type: "date", aliases: ["end_date", "end", "completed", "done_date", "completed_at", "finished"] },
+      hours: { type: "number", aliases: ["hours", "time_spent", "hours_logged", "effort_hours", "duration_hours", "time_hours"] },
+    },
+    key: ["owner", "task_type", "hours", "start_date"],
+  },
+  attendance: {
+    label: "Matchday attendance", std: "std_attendance",
+    fields: {
+      contact_id: { type: "id", aliases: ["fan_id", "contact_id", "customer_id", "member_id", "supporter_id", "fan_ref"] },
+      season: { type: "text", aliases: ["season"] },
+      games_available: { type: "number", aliases: ["home_league_games", "games_available", "home_games", "matches_available"] },
+      games_attended: { type: "number", aliases: ["games_attended", "matches_attended", "attended", "scans"] },
+      last_attended: { type: "date", aliases: ["last_attended", "last_scan", "last_match_attended"] },
+      mins_before_kickoff: { type: "number", aliases: ["avg_minutes_before_kick_off", "avg_minutes_before_kickoff", "mins_before_kickoff", "arrival_minutes"] },
+      gate: { type: "text", aliases: ["usual_gate", "gate", "entrance", "turnstile"] },
+    },
+    key: ["contact_id", "season", "games_attended", "games_available", "last_attended"],
+  },
+  survey: {
+    label: "Fan survey", std: "std_survey",
+    fields: {
+      contact_id: { type: "id", aliases: ["fan_id", "contact_id", "customer_id", "member_id", "respondent_id"] },
+      response_date: { type: "date", aliases: ["response_date", "submitted_at", "date"] },
+      age_band: { type: "text", aliases: ["age_band", "age_group"] },
+      household: { type: "text", aliases: ["household", "household_type"] },
+      travel_mode: { type: "text", aliases: ["travel_to_match", "travel_mode", "transport"] },
+      mobile_network: { type: "text", aliases: ["mobile_network", "mobile_operator", "network", "operator"] },
+      bank: { type: "text", aliases: ["main_bank", "bank"] },
+      change_mobile: { type: "bool", aliases: ["plan_to_change_mobile_in_12_months", "change_mobile"] },
+      change_car: { type: "bool", aliases: ["plan_to_change_car_in_12_months", "change_car"] },
+      change_energy: { type: "bool", aliases: ["plan_to_change_energy_in_12_months", "change_energy"] },
+      change_broadband: { type: "bool", aliases: ["plan_to_change_broadband_in_12_months", "change_broadband"] },
+      change_bank: { type: "bool", aliases: ["plan_to_change_bank_in_12_months", "change_bank"] },
+      matchday_spend: { type: "number", aliases: ["matchday_food_and_drink_spend", "matchday_spend"] },
+      drink: { type: "text", aliases: ["drink_preference", "drink"] },
+      interests: { type: "text", aliases: ["interests"] },
+      partner_offers: { type: "bool", aliases: ["interested_in_partner_offers", "partner_offers"] },
+      score: { type: "number", aliases: ["matchday_experience_score_0_10", "experience_score", "nps", "score"] },
+      frustration: { type: "text", aliases: ["biggest_matchday_frustration", "main_complaint", "frustration"] },
+    },
+    key: ["contact_id", "response_date", "mobile_network", "change_mobile", "change_car"],
+  },
+};
+
+function detectRole(headers) {
+  const norm = headers.map(normHeader);
+  let best = { role: null, score: 0, mapping: {} };
+  for (const [role, sc] of Object.entries(SCHEMAS)) {
+    const mapping = autoMap(role, headers);
+    const keyHits = sc.key.filter((f) => mapping[f]).length;
+    const score = keyHits / sc.key.length + Object.keys(mapping).length * 0.01;
+    if (keyHits >= 3 && score > best.score) best = { role, score, mapping };
+  }
+  return { role: best.role, mapping: best.role ? best.mapping : {}, norm };
+}
+
+function autoMap(role, headers) {
+  const mapping = {}; const used = new Set();
+  const fields = SCHEMAS[role].fields;
+  for (const [f, def] of Object.entries(fields)) {
+    for (const alias of def.aliases) {
+      const h = headers.find((x) => normHeader(x) === alias && !used.has(x));
+      if (h) { mapping[f] = h; used.add(h); break; }
+    }
+  }
+  return mapping;
+}
+
+function coerce(type, v) {
+  switch (type) {
+    case "number": return parseNumber(v);
+    case "date": return parseDate(v);
+    case "bool": return parseBool(v);
+    case "email": return normEmail(v) || null;
+    case "id": return v == null || v === "" ? null : String(v).trim();
+    default: return v == null || v === "" ? null : String(v).trim();
+  }
+}
+
+// Build std_<role> tables from every source table mapped to that role.
+function buildStandard() {
+  for (const [role, sc] of Object.entries(SCHEMAS)) {
+    const sources = Object.values(Store.tables).filter((t) => t.role === role && !t.derived);
+    const rows = [];
+    for (const t of sources) {
+      for (const r of t.rows) {
+        const o = {};
+        for (const [f, def] of Object.entries(sc.fields)) o[f] = t.mapping[f] ? coerce(def.type, r[t.mapping[f]]) : null;
+        if (role === "contacts") {
+          if (o.age == null && o.dob) o.age = ageFrom(o.dob);
+          delete o.dob; // date of birth is never kept in the standard table
+        }
+        if (role === "ads" && !o.platform) o.platform = t.name;
+        rows.push(o);
+      }
+    }
+    if (rows.length) {
+      Store.tables[sc.std] = { name: sc.std, rows, columns: inferColumns(rows), source: sources.map((s) => s.name).join(", "), role, mapping: {}, derived: true };
+      syncSql(sc.std);
+    } else if (Store.tables[sc.std]) dropTable(sc.std);
+  }
+}
+
+const has = (role) => !!Store.tables[SCHEMAS[role].std]?.rows.length;
+const std = (role) => Store.tables[SCHEMAS[role].std]?.rows || [];
+
+// ---------- personal data detection and protection ----------
+const PII_HEADER = [
+  [/e_?mail/, "email"], [/phone|mobile|tel(ephone)?$|cell/, "phone"], [/^(first|last|full|given|family|sur)_?name$|^name$|forename|surname/, "name"],
+  [/address|street|line_?[12]|house/, "address"], [/post_?code|zip|postal/, "postcode"], [/dob|birth/, "birth date"],
+  [/ip_?addr|^ip$|device_id|cookie/, "online identifier"], [/passport|national_insurance|ni_number|ssn|iban|card_number|sort_code/, "ID or financial number"],
+];
+
+function detectPII(t) {
+  const out = [];
+  for (const c of t.columns) {
+    const h = normHeader(c.name);
+    let kind = null;
+    for (const [re, k] of PII_HEADER) if (re.test(h)) { kind = k; break; }
+    const sample = t.rows.slice(0, 200).map((r) => r[c.name]).filter((v) => v != null && v !== "").map(String);
+    if (!kind && sample.length) {
+      const share = (re) => sample.filter((v) => re.test(v.trim())).length / sample.length;
+      if (share(EMAIL_RE) > 0.5) kind = "email";
+      else if (share(UK_POSTCODE_RE) > 0.5) kind = "postcode";
+      else if (share(PHONE_RE) > 0.6 && c.type !== "number") kind = "phone";
+    }
+    if (kind) out.push({ column: c.name, kind, example: sample[0] ?? "" });
+  }
+  return out;
+}
+
+const PROTECT_ACTIONS = {
+  keep: "Keep as is",
+  drop: "Remove column",
+  hash: "Replace with SHA-256 hash",
+  age: "Turn into age in years",
+  district: "Shorten to postcode district",
+  initial: "Keep first letter only",
+};
+
+function defaultAction(kind) {
+  return { email: "hash", phone: "hash", name: "drop", address: "drop", postcode: "district", "birth date": "age", "online identifier": "drop", "ID or financial number": "drop" }[kind] || "drop";
+}
+
+function applyProtection(t, plan, newName) {
+  const rows = t.rows.map((r) => {
+    const o = { ...r };
+    for (const [col, action] of Object.entries(plan)) {
+      const v = r[col];
+      if (action === "drop") delete o[col];
+      else if (action === "hash") { const n = /mail/i.test(col) ? normEmail(v) : (/phone|mobile|tel/i.test(col) ? normPhone(v) : String(v ?? "").trim().toLowerCase()); o[col] = n ? sha256(n) : null; }
+      else if (action === "age") { delete o[col]; o.age_years = ageFrom(v); }
+      else if (action === "district") o[col] = postcodeDistrict(v) || null;
+      else if (action === "initial") o[col] = v ? String(v).trim().charAt(0).toUpperCase() : null;
+    }
+    return o;
+  });
+  return registerTable(newName, rows, { source: `share-safe copy of ${t.name}`, role: t.role, mapping: remapAfterProtect(t.mapping, plan) });
+}
+
+function remapAfterProtect(mapping, plan) {
+  const m = { ...mapping };
+  for (const [f, col] of Object.entries(m)) {
+    const a = plan[col];
+    if (a === "drop") delete m[f];
+    if (a === "age") { delete m[f]; m.age = "age_years"; }
+  }
+  return m;
+}
+
+// ---------- cleaning ----------
+function cleanTable(t, ops) {
+  let rows = t.rows.map((r) => ({ ...r }));
+  const changes = [];
+  if (ops.trim) { let n = 0; for (const r of rows) for (const k in r) if (typeof r[k] === "string") { const v = r[k].trim().replace(/\s+/g, " "); if (v !== r[k]) { r[k] = v; n++; } } changes.push(`${fmtN(n)} values trimmed`); }
+  if (ops.emails) { let n = 0; for (const r of rows) for (const k in r) if (/mail/i.test(k) && typeof r[k] === "string") { const v = r[k].trim().toLowerCase(); if (v !== r[k]) { r[k] = v; n++; } } changes.push(`${fmtN(n)} emails lower-cased`); }
+  if (ops.dates) { let n = 0; const dcols = t.columns.filter((c) => c.type === "date" || /date|_at$|day$/.test(normHeader(c.name))).map((c) => c.name);
+    for (const r of rows) for (const k of dcols) { const v = parseDate(r[k]); if (v && v !== r[k]) { r[k] = v; n++; } } changes.push(`${fmtN(n)} dates converted to YYYY-MM-DD`); }
+  if (ops.dedupe) { const before = rows.length; const key = ops.dedupeKey; const seen = new Set();
+    rows = rows.filter((r) => { const k = key ? String(r[key] ?? "").trim().toLowerCase() : JSON.stringify(r); if (key && !k) return true; if (seen.has(k)) return false; seen.add(k); return true; });
+    changes.push(`${fmtN(before - rows.length)} duplicate rows removed${key ? ` (by ${key})` : ""}`); }
+  t.rows = rows; t.columns = inferColumns(rows); syncSql(t.name);
+  return changes;
+}
+
+// ---------- sample data (fictional) ----------
+function rng(seed) { return function () { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+function makeSample() {
+  const R = rng(2026);
+  const pick = (a) => a[Math.floor(R() * a.length)];
+  const between = (a, b) => a + Math.floor(R() * (b - a + 1));
+  const today = new Date(Date.UTC(2026, 10, 1));
+  const iso = (d) => d.toISOString().slice(0, 10);
+  const daysAgo = (n) => iso(new Date(today.getTime() - n * 864e5));
+  const ukDate = (s) => { const [y, m, d] = s.split("-"); return `${d}/${m}/${y}`; };
+  const first = ["Amelia", "Oliver", "Isla", "George", "Ava", "Noah", "Mia", "Leo", "Grace", "Arthur", "Freya", "Harry", "Ella", "Jack", "Sophie", "Oscar", "Lily", "Alfie", "Evie", "Theo", "Priya", "Mohammed", "Chloe", "Ethan", "Zara"];
+  const last = ["Smith", "Jones", "Taylor", "Brown", "Williams", "Wilson", "Johnson", "Davies", "Patel", "Wright", "Walker", "Evans", "Thomas", "Roberts", "Khan", "Hughes", "Green", "Hall", "Clarke", "Lewis"];
+  const cities = [["Northampton", "NN"], ["Milton Keynes", "MK"], ["Bedford", "MK"], ["Leicester", "LE"], ["Coventry", "CV"], ["London", "N"], ["Birmingham", "B"]];
+  const contacts = []; const orders = [];
+  for (let i = 0; i < 2400; i++) {
+    const f = pick(first), l = pick(last), [city, area] = pick(cities);
+    const id = "C" + (10001 + i);
+    const signup = daysAgo(between(20, 1100));
+    const dob = `${between(1952, 2007)}-${String(between(1, 12)).padStart(2, "0")}-${String(between(1, 28)).padStart(2, "0")}`;
+    contacts.push({
+      "Customer ID": id, "First Name": f, "Last Name": l, "Email": `${f}.${l}${i}@example.com`.toLowerCase().replace(/\s/g, ""),
+      "Mobile": "07700 900" + String(between(0, 999)).padStart(3, "0"), "Date of Birth": ukDate(dob), "City": city,
+      "Postcode": `${area}${between(1, 9)} ${between(1, 9)}${pick("ABDEFGHJLNPQRSTUWXY")}${pick("ABDEFGHJLNPQRSTUWXY")}`,
+      "Signup Date": ukDate(signup), "Email Marketing Consent": R() < 0.68 ? "yes" : "no", "Source": pick(["Instagram", "Google", "Referral", "Matchday", "Facebook", "TikTok", "Website"]),
+    });
+    // Purchase behaviour: some loyal, many one-off, some lapsed.
+    const r = R(); const kind = r < 0.38 ? 0 : r < 0.66 ? 1 : r < 0.86 ? between(2, 4) : between(5, 12);
+    const lapsed = R() < 0.35;
+    for (let k = 0; k < kind; k++) {
+      const ago = lapsed ? between(200, 540) : between(1, 330);
+      orders.push({ "Order Number": "O" + (500000 + orders.length), "Customer ID": id, "Order Date": daysAgo(ago),
+        "Total": Math.round(Math.exp(3.5 + R() * 1.4) * 100) / 100, "Channel": pick(["online", "online", "store", "app"]),
+        "Category": pick(["Home shirt", "Away shirt", "Training wear", "Scarves and hats", "Tickets", "Gifts", "Kids"]) });
+    }
+  }
+  const ads = [];
+  const camps = [["Meta", "Meta | Retargeting 30d", 1.0, 5.2], ["Meta", "Meta | Lookalike 1%", 0.9, 3.1], ["Meta", "Meta | Broad video", 1.3, 1.2],
+    ["Google", "Google | Brand search", 0.4, 9.5], ["Google", "Google | Shopping", 1.1, 4.0], ["Google", "Google | Display prospecting", 0.8, 0.7],
+    ["TikTok", "TikTok | Creator spark ads", 0.9, 1.9], ["TikTok", "TikTok | Kit launch", 0.6, 2.8], ["TikTok", "TikTok | Always on", 0.7, 0.5]];
+  for (let d = 90; d >= 1; d--) for (const [p, c, scale, roas] of camps) {
+    const spend = Math.round(scale * between(30, 70) * 100) / 100;
+    const impr = Math.round(spend * between(140, 260)); const clicks = Math.round(impr * (0.006 + R() * 0.012));
+    const conv = Math.max(0, Math.round(spend * roas / 55 + (R() - 0.5) * 2));
+    ads.push({ Date: daysAgo(d), Platform: p, "Campaign name": c, "Amount spent (GBP)": spend, Impressions: impr, Clicks: clicks, Conversions: conv, "Conversion value": Math.round(conv * between(45, 65) * 100) / 100 });
+  }
+  const emails = [];
+  for (let i = 0; i < 36; i++) {
+    const ago = 180 - i * 5; const sent = between(1400, 2300);
+    const tue = new Date(Date.parse(daysAgo(ago))).getUTCDay();
+    const boost = tue === 2 || tue === 4 ? 1.12 : 1;
+    const opens = Math.round(sent * (0.28 + R() * 0.16) * boost); const clicks = Math.round(sent * (0.015 + R() * 0.035) * boost);
+    emails.push({ "Send Time": daysAgo(ago) + " " + pick(["08:00", "12:30", "18:00", "19:30"]), "Campaign Name": pick(["Matchday offer", "New kit", "Ticket reminder", "Newsletter", "Members news", "Sale", "Win-back"]) + " #" + (i + 1),
+      Recipients: sent, "Unique Opens": opens, "Unique Clicks": clicks, Unsubscribes: Math.round(sent * (0.001 + R() * (i > 26 ? 0.011 : 0.004))),
+      Bounces: Math.round(sent * (0.003 + R() * 0.02)), "Placed Order Value": Math.round(clicks * between(3, 12) * 100) / 100 });
+  }
+  const tasks = [];
+  const owners = ["Alex", "Sam", "Priya", "Tom", "Jo"];
+  const types = [["Reporting", 3, 7], ["Campaign setup", 2, 6], ["Creative", 3, 9], ["Data cleaning", 2, 6], ["Analysis", 2, 5], ["Meetings", 1, 3], ["Approvals", 1, 2]];
+  for (let i = 0; i < 280; i++) {
+    const [ty, a, b] = pick(types); const start = between(1, 90); const dur = between(0, ty === "Approvals" ? 9 : 4);
+    tasks.push({ Owner: pick(owners), "Task type": ty, Campaign: pick(camps)[1], "Start date": daysAgo(start), "End date": daysAgo(Math.max(0, start - dur)), Hours: between(a, b) + (ty === "Reporting" && R() < 0.4 ? 4 : 0) });
+  }
+  return { "crm_contacts.csv": contacts, "shop_orders.csv": orders, "ads_export.csv": ads, "email_campaigns.csv": emails, "team_timesheet.csv": tasks };
+}
+
+// ---------- SQL helpers available in the workbench ----------
+// Dates are stored as text (YYYY-MM-DD), so these helpers do date maths.
+function installSqlHelpers() {
+  const later = (v, s) => (v == null ? s : s == null ? v : v > s ? v : s);
+  const earlier = (v, s) => (v == null ? s : s == null ? v : v < s ? v : s);
+  alasql.aggr.LATEST = (v, s, stage) => (stage === 1 ? v ?? null : stage === 2 ? later(v, s) : s);
+  alasql.aggr.EARLIEST = (v, s, stage) => (stage === 1 ? v ?? null : stage === 2 ? earlier(v, s) : s);
+  alasql.fn.DAYS_BETWEEN = (a, b) => (a && b ? daysBetween(String(a).slice(0, 10), String(b).slice(0, 10)) : null);
+  alasql.fn.WEEKDAY = (d) => (d ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][new Date(String(d).slice(0, 10) + "T00:00:00Z").getUTCDay()] : null);
+  alasql.fn.MONTH_OF = (d) => (d ? String(d).slice(0, 7) : null);
+  alasql.fn.WEEK_OF = (d) => { if (!d) return null; const t = new Date(String(d).slice(0, 10) + "T00:00:00Z"); const day = (t.getUTCDay() + 6) % 7; t.setUTCDate(t.getUTCDate() - day); return t.toISOString().slice(0, 10); };
+  alasql.fn.DISTRICT = (v) => postcodeDistrict(v) || null;
+  alasql.fn.SAFE_DIV = (a, b) => (b ? a / b : null);
+  alasql.fn.SHA256 = (v) => (v == null || v === "" ? null : sha256(String(v).trim().toLowerCase()));
+}
+
+/* Fictional football club sample: Kingsmere Athletic FC, a Championship club.
+   Every person, email, phone number, partner and opponent is invented. Emails use reserved
+   example domains and phones use the Ofcom drama range, so nothing can reach a real person.
+   Volumes and prices are set to typical Championship levels (2025/26 and 2026/27). */
+"use strict";
+
+const CLUB = { name: "Kingsmere Athletic FC", stadium: "Brookfield Park", capacity: 26000, league: "Championship", today: "2026-11-08" };
+
+function makeClubSample() {
+  const R = rng(1878);
+  const pick = (a) => a[Math.floor(R() * a.length)];
+  const wpick = (pairs) => { let t = R() * pairs.reduce((s, p) => s + p[1], 0); for (const [v, w] of pairs) if ((t -= w) <= 0) return v; return pairs[pairs.length - 1][0]; };
+  const between = (a, b) => a + Math.floor(R() * (b - a + 1));
+  const chance = (p) => R() < p;
+  const D = (s) => new Date(s.slice(0, 10) + "T00:00:00Z");
+  const iso = (d) => d.toISOString().slice(0, 10);
+  const add = (d, n) => new Date(d.getTime() + n * 864e5);
+  const uk = (s) => { const [y, m, d] = s.slice(0, 10).split("-"); return `${d}/${m}/${y}`; };
+  const hm = () => `${String(between(7, 22)).padStart(2, "0")}:${String(between(0, 59)).padStart(2, "0")}`;
+  const money = (v) => Math.round(v * 100) / 100;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const TODAY = D(CLUB.today);
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  // ---------------- fixtures ----------------
+  const OPP = ["Castleton City", "Northfield United", "Rivermouth Town", "Ashby Rovers", "Hollinbrook Albion", "Port Stanmore", "Westerby Wanderers", "Calderford City",
+    "Linmouth Athletic", "Greystone United", "Brackenridge Town", "Eastwick Rovers", "Fenmoor City", "Hartwell Forest", "Oldbury Park Rangers", "Sedgefield United",
+    "Thornbury Town", "Kelmscott Villa", "Marlow Heath", "Stourford City", "Dunmere United", "Bramley Borough", "Ravensworth"];
+  const BIG = new Set(OPP.slice(0, 5));
+  const matches = [];
+  const homeLeague = { "2025/26": [], "2026/27": [] };
+  function leagueSeason(label, start, end, breaks, midweeks) {
+    const slots = [];
+    for (let d = D(start); d <= D(end); d = add(d, 7)) if (!breaks.includes(iso(d))) slots.push(d);
+    const extra = midweeks.map((i) => add(slots[i], 3));
+    const all = [...slots, ...extra].sort((a, b) => a - b).slice(0, 46);
+    const order = shuffle([...OPP]);
+    const fixtures = [];
+    order.forEach((o, i) => fixtures.push({ opp: o, home: i % 2 === 0 }));
+    order.forEach((o, i) => fixtures.push({ opp: o, home: i % 2 !== 0 }));
+    // Avoid meeting the same side twice in a row: second half in reverse order.
+    const second = fixtures.splice(23).reverse(); fixtures.push(...second);
+    let n = 0;
+    all.forEach((d, i) => {
+      const f = fixtures[i]; const midweek = d.getUTCDay() === 2;
+      let date = d, ko = midweek ? "19:45" : "15:00", tv = "";
+      if (!midweek && chance(0.16)) { tv = "Sky Sports"; if (chance(0.5)) { date = add(d, -1); ko = "20:00"; } else { date = add(d, 1); ko = "12:00"; } }
+      const id = `${label.replace("/", "")}-${f.home ? "H" : "A"}${String(++n).padStart(2, "0")}`;
+      matches.push({ id, season: label, date: iso(date), ko, comp: "Championship", opp: f.opp, home: f.home, tv, midweek, big: BIG.has(f.opp) });
+    });
+  }
+  leagueSeason("2025/26", "2025-08-09", "2026-05-02", ["2025-09-06", "2025-10-11", "2025-11-15", "2026-03-28"], [4, 7, 10, 13, 15, 17, 20, 24, 27, 30, 32]);
+  leagueSeason("2026/27", "2026-08-08", "2027-05-01", ["2026-09-05", "2026-10-10", "2026-11-14", "2027-03-27"], [4, 7, 10, 13, 15, 17, 20, 24, 27, 30, 32]);
+  const cups = [["2025/26", "2025-08-12", "19:45", "Carabao Cup R1", "Saltmarsh Town", true], ["2025/26", "2025-08-26", "19:45", "Carabao Cup R2", "Hartwell Forest", false],
+    ["2025/26", "2026-01-10", "15:00", "FA Cup R3", "Bramley Borough", true], ["2025/26", "2026-02-14", "15:00", "FA Cup R4", "Castleton City", false],
+    ["2026/27", "2026-08-11", "19:45", "Carabao Cup R1", "Ellerby Town", true], ["2026/27", "2026-08-25", "19:45", "Carabao Cup R2", "Greystone United", true],
+    ["2026/27", "2026-09-22", "19:45", "Carabao Cup R3", "Northfield United", false]];
+  cups.forEach(([s, d, ko, comp, opp, home], i) => matches.push({ id: `${s.replace("/", "")}-C${i + 1}`, season: s, date: d, ko, comp, opp, home, tv: "", midweek: ko === "19:45", big: BIG.has(opp), cup: true }));
+  matches.sort((a, b) => a.date.localeCompare(b.date));
+  let form = 0;
+  for (const m of matches) {
+    const played = D(m.date) < TODAY;
+    m.played = played;
+    if (played) {
+      const gf = wpick([[0, 24], [1, 34], [2, 25], [3, 11], [4, 6]]) + (m.home && chance(0.2) ? 1 : 0);
+      const ga = wpick([[0, 28], [1, 36], [2, 23], [3, 9], [4, 4]]) + (m.big && chance(0.2) ? 1 : 0);
+      m.gf = gf; m.ga = ga;
+      // Cup ties need a winner, and the club progressed from every round before its last one.
+      if (m.cup) { const fam = m.comp.split(" R")[0]; const later = matches.some((x) => x.cup && x.season === m.season && x.comp.startsWith(fam) && x.date > m.date);
+        if (later && m.gf <= m.ga) m.gf = m.ga + 1; if (!later && m.gf >= m.ga) m.ga = m.gf + 1; }
+      m.res = m.gf > m.ga ? "W" : m.gf === m.ga ? "D" : "L";
+    }
+    if (m.home) {
+      let base = m.season === "2025/26" ? 21300 : 22200;
+      let f = 1;
+      if (m.midweek) f *= 0.87; if (m.tv) f *= 0.93; if (m.big) f *= 1.09; if (m.cup) f = 0.5 + R() * 0.15;
+      const mm = +m.date.slice(5, 7); if (mm === 12 || mm === 1) f *= 1.04; if (m.date.endsWith("-08-09") || m.date.endsWith("-08-08")) f *= 1.08;
+      f *= 1 + form * 0.012 + (R() - 0.5) * 0.05;
+      m.away = Math.round((m.big ? between(1800, 3200) : between(500, 1600)) * (m.midweek ? 0.7 : 1) * (m.cup ? 0.8 : 1));
+      m.att = played ? clamp(Math.round(base * f), 9000, CLUB.capacity - 600) : null;
+      m.grade = m.cup ? "Cup" : m.midweek ? "C" : m.big ? "A" : "B";
+      if (!m.cup && m.played) homeLeague[m.season].push(m);
+    }
+    if (played) form = clamp(form + (m.res === "W" ? 1 : m.res === "L" ? -1 : 0), -6, 6);
+  }
+
+  // ---------------- supporters ----------------
+  const FIRST = ["Oliver", "George", "Harry", "Jack", "Noah", "Leo", "Arthur", "Oscar", "Charlie", "Thomas", "James", "William", "Alfie", "Freddie", "Archie", "Joshua", "Daniel", "Ryan", "Matthew", "Liam",
+    "Amelia", "Olivia", "Isla", "Ava", "Mia", "Grace", "Freya", "Lily", "Sophie", "Emily", "Chloe", "Ella", "Hannah", "Jessica", "Lucy", "Priya", "Aisha", "Mohammed", "Arjun", "Zain", "Kieran", "Callum", "Nathan", "Ben", "Sam", "Jamie", "Laura", "Rachel", "Gemma", "Karen", "Paul", "Mark", "Steve", "Ian", "Gary", "Dave", "Sue", "Julie", "Tony", "Graham"];
+  const LAST = ["Smith", "Jones", "Taylor", "Brown", "Williams", "Wilson", "Johnson", "Davies", "Patel", "Wright", "Walker", "Evans", "Thomas", "Roberts", "Khan", "Hughes", "Green", "Hall", "Clarke", "Lewis",
+    "Wood", "Harris", "Martin", "Jackson", "Thompson", "White", "Mistry", "Allen", "Shaw", "Bennett", "Cooper", "Ward", "Turner", "Parker", "Mills", "Barker", "Hardy", "Pearson", "Chauhan", "Singh"];
+  const DOMAINS = ["example.com", "example.org", "example.net", "mail.example.com"];
+  const AREAS = [
+    [["LE2", "LE3", "LE4", "LE5", "LE7", "LE8", "LE9", "LE18", "LE19"], "Kingsmere", 50], [["LE11", "LE12"], "Loughborough", 6], [["LE10"], "Hinckley", 4], [["LE13", "LE14"], "Melton Mowbray", 3],
+    [["NG1", "NG5", "NG7", "NG9"], "Nottingham", 8], [["DE1", "DE21", "DE22", "DE24"], "Derby", 6], [["NN1", "NN3", "NN8"], "Northampton", 4], [["CV1", "CV3", "CV11"], "Coventry", 4],
+    [["B13", "B30", "B90"], "Birmingham", 3], [["N7", "E14", "SE10", "SW11"], "London", 4], [["M20", "LS6", "BS7", "S10"], "Elsewhere in the UK", 5], [[null], "Overseas", 3]];
+  const OVERSEAS = ["Dublin", "Amsterdam", "Toronto", "Sydney", "New York", "Bergen", "Lisbon", "Dubai"];
+  const SOURCES = [["Ticket purchase", 38], ["Club shop", 14], ["Website sign-up", 12], ["Junior membership", 7], ["Club app", 13], ["Competition entry", 9], ["Hospitality enquiry", 2], ["Partner promotion", 5]];
+  const AGE_BANDS = [[[5, 11], 6], [[12, 17], 7], [[18, 24], 10], [[25, 34], 16], [[35, 44], 18], [[45, 54], 18], [[55, 64], 14], [[65, 84], 11]];
+
+  const fans = []; const supporters = [];
+  const N = 24000;
+  for (let i = 0; i < N; i++) {
+    const [a1, a2] = wpick(AGE_BANDS); const age = between(a1, a2);
+    const [districts, town, ] = wpick(AREAS.map((a) => [a, a[2]]));
+    const district = pick(districts);
+    const f = { id: "KA" + String(100001 + i), age, district, town: town === "Overseas" ? pick(OVERSEAS) : town };
+    f.first = pick(FIRST); f.last = pick(LAST);
+    const stP = age < 18 ? 0.42 : age < 25 ? 0.33 : age >= 65 ? 0.62 : age >= 45 ? 0.52 : 0.45;
+    f.st2627 = chance(stP * (town === "Overseas" ? 0.1 : town === "London" || town === "Elsewhere in the UK" ? 0.5 : 1));
+    f.st2526 = f.st2627 ? chance(0.91) : chance(0.075);
+    f.membership = f.st2627 ? "Season Ticket Holder" : chance(0.28) ? "Member" : "Registered";
+    f.since = f.st2627 || f.st2526 ? (f.st2627 && !f.st2526 ? 2026 : wpick([[between(1992, 2005), 20], [between(2006, 2015), 30], [between(2016, 2023), 35], [between(2024, 2025), 15]])) : null;
+    if (f.since && f.since > 2026 - age + 4) f.since = Math.max(2026 - age + 4, 2018);
+    f.stand = (f.st2627 || f.st2526) ? (age < 16 ? wpick([["South Stand (Family)", 80], ["North Stand", 20]]) : age < 35 ? wpick([["North Stand", 60], ["West Stand", 25], ["East Stand", 15]]) : age >= 55 ? wpick([["East Stand", 50], ["West Stand", 35], ["North Stand", 15]]) : wpick([["West Stand", 40], ["East Stand", 25], ["North Stand", 25], ["South Stand (Family)", 10]])) : null;
+    f.eng = clamp((f.membership === "Member" ? 0.55 : f.st2627 ? 0.6 : 0.2) + (R() - 0.5) * 0.5, 0.02, 1);
+    f.emailOk = age >= 13;
+    f.email = f.emailOk ? `${f.first}.${f.last}${i}@${pick(DOMAINS)}`.toLowerCase() : null;
+    f.optIn = f.email ? chance(age < 18 ? 0.3 : 0.64) : false;
+    f.smsOptIn = age >= 18 && chance(0.34);
+    f.registered = iso(add(D("2012-06-01"), Math.floor(R() * (TODAY - D("2012-06-01")) / 864e5)));
+    fans.push(f);
+    const dob = `${2026 - age - (chance(0.85) ? 1 : 0)}-${String(between(1, 12)).padStart(2, "0")}-${String(between(1, 28)).padStart(2, "0")}`;
+    const mobileRaw = "7700 900" + String(between(0, 999)).padStart(3, "0");
+    supporters.push({
+      "Fan ID": f.id, "First Name": f.first, "Last Name": f.last,
+      "Email": f.email ? (chance(0.004) ? f.email.replace("@", "") + "" : f.email) : "",
+      "Mobile": age >= 16 ? wpick([["0" + mobileRaw, 60], ["+44 " + mobileRaw, 25], ["44" + mobileRaw.replace(" ", ""), 5], ["", 10]]) : "",
+      "Date of Birth": uk(dob),
+      "Postcode": district ? (chance(0.03) ? "" : `${district} ${between(1, 9)}${pick("ABDEFGHJLNPQRSTUWXY")}${pick("ABDEFGHJLNPQRSTUWXY")}`) : "",
+      "Town": f.town, "Registered On": uk(f.registered),
+      "Email Opt In": f.optIn ? "Y" : "N", "SMS Opt In": f.smsOptIn ? "Y" : "N",
+      "Acquisition Source": age < 16 ? "Junior membership" : wpick(SOURCES),
+      "Membership Type": f.membership, "Season Ticket Since": f.st2627 ? f.since : "", "Stand": f.st2627 ? f.stand : "",
+    });
+  }
+  // Realistic mess: people who registered twice with a different email case and a new ID.
+  const dupCount = Math.round(N * 0.012);
+  for (let k = 0; k < dupCount; k++) {
+    const s = supporters[between(0, N - 1)]; if (!s.Email) continue;
+    supporters.push({ ...s, "Fan ID": "KA" + String(100001 + N + k), "Email": chance(0.5) ? s.Email.toUpperCase() : s.Email.replace(/^./, (c) => c.toUpperCase()),
+      "Registered On": uk(iso(add(D("2024-01-01"), between(0, 670)))), "Membership Type": "Registered", "Season Ticket Since": "", "Stand": "", "Acquisition Source": wpick([["Club app", 50], ["Competition entry", 50]]) });
+  }
+
+  // ---------------- tickets and attendance ----------------
+  const tickets = []; let tn = 0;
+  const ST_PRICE = { "North Stand": 399, "South Stand (Family)": 379, "West Stand": 469, "East Stand": 549 };
+  const concession = (age) => age < 12 ? ["Under 12", 0.25] : age < 18 ? ["Under 18", 0.4] : age <= 21 ? ["18-21", 0.65] : age >= 65 ? ["Over 65", 0.7] : ["Adult", 1];
+  const MATCH_PRICE = { A: 38, B: 32, C: 26, Cup: 15 };
+  for (const f of fans) {
+    for (const [s, has, open] of [["2025/26", f.st2526, "2025-03-10"], ["2026/27", f.st2627, "2026-03-09"]]) {
+      if (!has) continue;
+      const [cat, mult] = concession(f.age - (s === "2025/26" ? 1 : 0));
+      const early = chance(0.7); const d = add(D(open), early ? between(0, 60) : between(61, 140));
+      const price = (ST_PRICE[f.stand] || 449) * mult * (early ? 0.92 : 1);
+      tickets.push({ "Order Number": "T" + String(700000 + ++tn), "Fan ID": f.id, "Order Date": `${iso(d)} ${hm()}`, "Match ID": "", "Product": `Season Ticket ${s}`, "Stand": f.stand, "Price Category": cat, "Qty": 1, "Total (£)": money(Math.max(99, price)) });
+    }
+  }
+  const att = new Map(); // fan id + season -> {n, last, mins}
+  const bump = (f, m) => { const k = f.id + "|" + m.season; const a = att.get(k) || { n: 0, last: "", f, season: m.season }; a.n++; if (m.date > a.last) a.last = m.date; att.set(k, a); };
+  // Season ticket holders' attendance.
+  for (const f of fans) for (const s of ["2025/26", "2026/27"]) {
+    const isST = s === "2025/26" ? f.st2526 : f.st2627; if (!isST) continue;
+    const lapsed = s === "2025/26" && !f.st2627;
+    const rate = lapsed ? clamp(0.15 + R() * 0.45, 0, 1) : wpick([[0.72 + R() * 0.28, 82], [0.4 + R() * 0.3, 13], [R() * 0.35, 5]]);
+    f["rate" + s] = rate;
+    for (const m of homeLeague[s]) if (chance(rate)) bump(f, m);
+    att.set(f.id + "|" + s, att.get(f.id + "|" + s) || { n: 0, last: "", f, season: s });
+  }
+  // Match ticket buyers.
+  const buyers = fans.filter((f) => f.age >= 18 && f.town !== "Overseas");
+  for (const m of matches.filter((x) => x.home && x.played)) {
+    const p = (f) => (f.membership === "Member" ? 0.2 : f.st2627 || (m.season === "2025/26" && f.st2526) ? 0.03 : 0.035 * (f.eng > 0.3 ? 1.6 : 0.4)) * (m.cup ? 0.5 : 1) * (m.big ? 1.15 : 1) * (m.midweek ? 0.8 : 1);
+    for (const f of buyers) {
+      if (!chance(p(f))) continue;
+      const qty = wpick([[1, 45], [2, 33], [3, 10], [4, 9], [5, 3]]);
+      const [cat, mult] = concession(f.age);
+      const price = MATCH_PRICE[m.grade] * mult + (qty - 1) * MATCH_PRICE[m.grade] * (chance(0.5) ? 0.25 : 1);
+      const before = wpick([[between(0, 1), 30], [between(2, 7), 40], [between(8, 21), 24], [between(22, 40), 6]]);
+      tickets.push({ "Order Number": "T" + String(700000 + ++tn), "Fan ID": f.id, "Order Date": `${iso(add(D(m.date), -before))} ${hm()}`, "Match ID": m.id, "Product": m.cup ? "Cup Ticket" : "Match Ticket",
+        "Stand": wpick([["North Stand", 35], ["West Stand", 30], ["East Stand", 20], ["South Stand (Family)", 15]]), "Price Category": cat, "Qty": qty, "Total (£)": money(price) });
+      if (!m.cup && !f.st2627 && !(m.season === "2025/26" && f.st2526) && chance(0.96)) bump(f, m);
+    }
+    for (let h = 0; h < between(6, 14); h++) {
+      const f = pick(buyers); const qty = between(2, 10);
+      tickets.push({ "Order Number": "T" + String(700000 + ++tn), "Fan ID": f.id, "Order Date": `${iso(add(D(m.date), -between(5, 60)))} ${hm()}`, "Match ID": m.id, "Product": "Hospitality", "Stand": "East Stand", "Price Category": "Adult", "Qty": qty, "Total (£)": money(qty * (m.big ? 189 : 139)) });
+    }
+  }
+  tickets.sort((a, b) => a["Order Date"].localeCompare(b["Order Date"]));
+  const attendance = [];
+  for (const a of att.values()) {
+    const f = a.f; if (!a.n && !(a.season === "2025/26" ? f.st2526 : f.st2627)) continue;
+    const mins = clamp(Math.round(18 + f.age * 0.45 + (f.st2627 ? 8 : 0) + (R() - 0.5) * 40), 2, 120);
+    attendance.push({ "Fan ID": f.id, "Season": a.season, "Home League Games": homeLeague[a.season].length, "Games Attended": a.n, "Last Attended": a.last || "",
+      "Avg Minutes Before Kick-off": a.n ? mins : "", "Usual Gate": a.n ? ({ "North Stand": "Gate A", "South Stand (Family)": "Gate C", "West Stand": "Gate E", "East Stand": "Gate G" }[f.stand] || pick(["Gate A", "Gate C", "Gate E", "Gate G"])) : "" });
+  }
+
+  // ---------------- shop ----------------
+  const retail = []; let rn = 0;
+  const PRODUCTS = [["Home Shirt", 28, 62], ["Away Shirt", 14, 60], ["Third Shirt", 6, 60], ["Training Wear", 10, 42], ["Leisurewear", 12, 38], ["Scarves & Hats", 12, 16], ["Kids Range", 10, 28], ["Gifts", 8, 14]];
+  const homeDates = matches.filter((m) => m.home && m.played).map((m) => m.date);
+  const monthW = (d) => ({ 7: 3.2, 8: 1.6, 9: 1.1, 12: 2.6, 1: 1.2 }[d.getUTCMonth() + 1] || 1);
+  const start = D("2025-07-01"); const span = (TODAY - start) / 864e5;
+  const orderDate = () => { for (;;) { const d = add(start, Math.floor(R() * span)); if (R() * 3.2 < monthW(d)) return d; } };
+  const addOrder = (f, email) => {
+    const channel = wpick([["Online", 55], ["Club Shop", 30], ["Matchday Kiosk", 15]]);
+    const d = channel === "Matchday Kiosk" ? D(pick(homeDates)) : orderDate();
+    let [cat, , price] = wpick(PRODUCTS.map((p) => [p, p[1]]));
+    if (cat === "Third Shirt" && iso(d).slice(5, 7) < "09" && iso(d).slice(5, 7) > "06") cat = "Home Shirt";
+    const items = wpick([[1, 60], [2, 28], [3, 12]]);
+    let total = price * items * (0.85 + R() * 0.3) + (/Shirt/.test(cat) && chance(0.35) ? 15 : 0);
+    if (iso(d).slice(5, 7) === "01" && chance(0.5)) { total *= 0.6; cat += " (sale)"; }
+    const row = { "Order Ref": "S" + String(400000 + ++rn), "Fan ID": f ? f.id : "", "Customer Email": channel === "Online" ? (email || f?.email || "") : "",
+      "Order Date": channel === "Online" ? iso(d) : uk(iso(d)), "Channel": channel, "Category": cat, "Items": items, "Total (£)": money(total) };
+    retail.push(row);
+    if (channel === "Online" && chance(0.02)) retail.push({ ...row, "Order Ref": row["Order Ref"] + "-R", "Order Date": iso(add(d, between(3, 20))), "Total (£)": -row["Total (£)"], "Category": "Refund" });
+  };
+  for (const f of fans) {
+    if (f.age < 16) continue;
+    const rate = (f.st2627 ? 1.1 : f.membership === "Member" ? 0.95 : 0.3) * (0.5 + f.eng) * 1.1;
+    let n = 0; let L = Math.exp(-rate), p = 1; do { n++; p *= R(); } while (p > L); n--;
+    for (let k = 0; k < n; k++) addOrder(f);
+  }
+  for (let g = 0; g < 2600; g++) { // guest checkouts: no Fan ID, sometimes a known email in different case
+    const f = chance(0.35) ? pick(fans.filter((x) => x.email)) : null;
+    addOrder(null, f ? (chance(0.5) ? f.email.toUpperCase() : f.email) : `guest${g}@${pick(DOMAINS)}`);
+    const last = retail[retail.length - 1]; if (last["Channel"] !== "Online") { last["Customer Email"] = ""; }
+  }
+  retail.sort((a, b) => parseDate(a["Order Date"]).localeCompare(parseDate(b["Order Date"])));
+
+  // ---------------- fan survey (adults who opted in) ----------------
+  const survey = [];
+  const pool = shuffle(fans.filter((f) => f.age >= 18 && f.optIn)).sort((a, b) => b.eng - a.eng + (R() - 0.5) * 1.2).slice(0, 4200);
+  const INTERESTS = [["Gaming", 22], ["Fitness and gym", 30], ["Travel", 34], ["DIY and home", 20], ["Cooking", 16], ["Motoring", 21], ["Music and gigs", 25], ["Golf", 9], ["Fantasy football", 33], ["Family days out", 27], ["Tech and gadgets", 19]];
+  for (const f of pool) {
+    const young = f.age < 30;
+    const band = f.age < 25 ? "18-24" : f.age < 35 ? "25-34" : f.age < 45 ? "35-44" : f.age < 55 ? "45-54" : f.age < 65 ? "55-64" : "65+";
+    const network = young ? wpick([["EE", 20], ["O2", 18], ["Vodafone", 12], ["Three", 16], ["giffgaff", 14], ["Sky Mobile", 9], ["Tesco Mobile", 5], ["Other", 6]])
+      : wpick([["EE", 27], ["O2", 23], ["Vodafone", 19], ["Three", 11], ["giffgaff", 6], ["Sky Mobile", 6], ["Tesco Mobile", 6], ["Other", 2]]);
+    const bank = f.age < 35 ? wpick([["Monzo", 17], ["Starling", 6], ["Barclays", 15], ["Lloyds", 14], ["HSBC", 10], ["NatWest", 12], ["Nationwide", 10], ["Santander", 9], ["Other", 7]])
+      : wpick([["Barclays", 18], ["Lloyds", 19], ["HSBC", 13], ["NatWest", 15], ["Nationwide", 14], ["Santander", 10], ["Monzo", 4], ["Starling", 2], ["Other", 5]]);
+    const travel = f.town === "Kingsmere" ? wpick([["Car", 48], ["Walk", 18], ["Bus", 14], ["Taxi or rideshare", 8], ["Cycle", 4], ["Train", 3], ["Supporters coach", 5]])
+      : wpick([["Car", 66], ["Train", 16], ["Supporters coach", 7], ["Bus", 4], ["Taxi or rideshare", 7]]);
+    const yn = (p) => (chance(p) ? "Yes" : "No");
+    const nps = clamp(Math.round(7.9 + (R() - 0.5) * 5.4 + (f.st2627 ? 0.4 : 0)), 0, 10);
+    const ints = []; const k = between(1, 4); while (ints.length < k) { const x = wpick(INTERESTS); if (!ints.includes(x)) ints.push(x); }
+    survey.push({ "Response Date": uk(iso(add(D("2026-09-15"), between(0, 25)))), "Fan ID": f.id, "Age Band": band,
+      "Household": wpick([["Single", 24], ["Couple", 30], ["Family with children", 36], ["Shared or other", 10]]), "Travel To Match": travel,
+      "Mobile Network": network, "Main Bank": bank,
+      "Plan To Change Mobile In 12 Months": yn(network === "Three" || network === "Other" ? 0.3 : 0.2), "Plan To Change Car In 12 Months": yn(travel === "Car" && f.age >= 28 && f.age <= 60 ? 0.19 : 0.08),
+      "Plan To Change Energy In 12 Months": yn(0.17), "Plan To Change Broadband In 12 Months": yn(young ? 0.22 : 0.14), "Plan To Change Bank In 12 Months": yn(f.age < 35 ? 0.1 : 0.04),
+      "Matchday Food And Drink Spend (£)": clamp(Math.round(6 + R() * 16 + (f.age < 35 ? 3 : 0)), 0, 40),
+      "Drink Preference": wpick([["Lager", 44], ["Ale", 12], ["Cider", 8], ["Low or no alcohol", 11], ["Soft drinks only", 25]]),
+      "Interests": ints.join("; "), "Interested In Partner Offers": yn(0.41),
+      "Matchday Experience Score (0-10)": nps,
+      "Biggest Matchday Frustration": wpick([["Queues at food and drink kiosks", 31], ["Parking and traffic", 22], ["Mobile signal in the ground", 14], ["Ticket prices", 13], ["Food quality and healthy options", 9], ["Toilets", 6], ["Atmosphere", 5]]) });
+  }
+
+  // ---------------- social ----------------
+  const social_audience = [
+    { Platform: "Instagram", Followers: 312400, "Growth Last 90 Days %": 3.1, "Age 13-17 %": 9, "Age 18-24 %": 27, "Age 25-34 %": 31, "Age 35-44 %": 17, "Age 45-54 %": 10, "Age 55+ %": 6, "Male %": 79, "Female %": 21, "UK %": 61, "Top Overseas Country": "Nigeria", "Avg Engagement Rate %": 3.4 },
+    { Platform: "TikTok", Followers: 421800, "Growth Last 90 Days %": 7.8, "Age 13-17 %": 18, "Age 18-24 %": 38, "Age 25-34 %": 26, "Age 35-44 %": 10, "Age 45-54 %": 5, "Age 55+ %": 3, "Male %": 74, "Female %": 26, "UK %": 44, "Top Overseas Country": "United States", "Avg Engagement Rate %": 5.9 },
+    { Platform: "Facebook", Followers: 284100, "Growth Last 90 Days %": 0.4, "Age 13-17 %": 1, "Age 18-24 %": 6, "Age 25-34 %": 17, "Age 35-44 %": 24, "Age 45-54 %": 25, "Age 55+ %": 27, "Male %": 77, "Female %": 23, "UK %": 72, "Top Overseas Country": "Ireland", "Avg Engagement Rate %": 1.6 },
+    { Platform: "X", Followers: 238900, "Growth Last 90 Days %": -0.6, "Age 13-17 %": 4, "Age 18-24 %": 21, "Age 25-34 %": 33, "Age 35-44 %": 22, "Age 45-54 %": 12, "Age 55+ %": 8, "Male %": 84, "Female %": 16, "UK %": 68, "Top Overseas Country": "United States", "Avg Engagement Rate %": 1.1 },
+    { Platform: "YouTube", Followers: 96300, "Growth Last 90 Days %": 2.2, "Age 13-17 %": 11, "Age 18-24 %": 29, "Age 25-34 %": 28, "Age 35-44 %": 16, "Age 45-54 %": 9, "Age 55+ %": 7, "Male %": 86, "Female %": 14, "UK %": 52, "Top Overseas Country": "India", "Avg Engagement Rate %": 4.2 },
+  ];
+  const PARTNERS = [
+    { Partner: "AutoNest", Category: "Online car marketplace", Tier: "Principal partner", Assets: "Front of shirt; LED; social content", "Annual Fee (£)": 1450000, "Contract Start": "2024-07-01", "Contract End": "2027-05-31", "Leads Delivered Last Season": 3120, "Renewal Status": "In talks" },
+    { Partner: "Strydon Sport", Category: "Kit supplier", Tier: "Principal partner", Assets: "Kit manufacture; club shop", "Annual Fee (£)": 600000, "Contract Start": "2023-07-01", "Contract End": "2028-06-30", "Leads Delivered Last Season": "", "Renewal Status": "Contracted" },
+    { Partner: "Halden Insurance", Category: "Insurance", Tier: "Official partner", Assets: "Back of shirt; matchday programme", "Annual Fee (£)": 260000, "Contract Start": "2025-07-01", "Contract End": "2028-05-31", "Leads Delivered Last Season": 540, "Renewal Status": "Contracted" },
+    { Partner: "Pennywise", Category: "Financial services app", Tier: "Official partner", Assets: "Shirt sleeve; app banner", "Annual Fee (£)": 380000, "Contract Start": "2025-07-01", "Contract End": "2027-05-31", "Leads Delivered Last Season": 860, "Renewal Status": "Contracted" },
+    { Partner: "Kestrel Brewing", Category: "Beer", Tier: "Official partner", Assets: "Pouring rights; concourse branding", "Annual Fee (£)": 220000, "Contract Start": "2024-07-01", "Contract End": "2027-05-31", "Leads Delivered Last Season": "", "Renewal Status": "Contracted" },
+    { Partner: "Brightwatt Energy", Category: "Energy", Tier: "Official partner", Assets: "LED; email offer; community programme", "Annual Fee (£)": 150000, "Contract Start": "2024-01-01", "Contract End": "2026-12-31", "Leads Delivered Last Season": 210, "Renewal Status": "At risk" },
+    { Partner: "Larchfield Homes", Category: "Housebuilder", Tier: "Official partner", Assets: "Training kit back; stand fascia", "Annual Fee (£)": 120000, "Contract Start": "2025-07-01", "Contract End": "2027-05-31", "Leads Delivered Last Season": 95, "Renewal Status": "Contracted" },
+    { Partner: "Meridian Travel", Category: "Travel", Tier: "Official partner", Assets: "Away travel; LED", "Annual Fee (£)": 90000, "Contract Start": "2025-07-01", "Contract End": "2027-05-31", "Leads Delivered Last Season": 310, "Renewal Status": "Contracted" },
+    { Partner: "Velocity Fitness", Category: "Gyms", Tier: "Supplier", Assets: "LED; member offer", "Annual Fee (£)": 60000, "Contract Start": "2025-07-01", "Contract End": "2026-12-31", "Leads Delivered Last Season": 420, "Renewal Status": "In talks" },
+    { Partner: "Kingsmere College", Category: "Education", Tier: "Community partner", Assets: "Academy kit; community", "Annual Fee (£)": 40000, "Contract Start": "2024-07-01", "Contract End": "2027-05-31", "Leads Delivered Last Season": "", "Renewal Status": "Contracted" },
+    { Partner: "Coldharbour Water", Category: "Soft drinks and water", Tier: "Supplier", Assets: "Pitchside bottles; kiosks", "Annual Fee (£)": 35000, "Contract Start": "2025-07-01", "Contract End": "2027-05-31", "Leads Delivered Last Season": "", "Renewal Status": "Contracted" },
+  ];
+  const posts = [];
+  const TYPES = [["Matchday graphic", 30, 0.9, 0.9], ["Goal clip", 14, 2.2, 1.4], ["Behind the scenes", 14, 1.3, 1.25], ["Partner content", 12, 0.8, 0.6], ["Ticket promo", 10, 0.6, 0.7], ["Community", 8, 0.7, 1.0], ["Shop and kit", 12, 1.1, 0.9]];
+  const PLAT = [["Instagram", 2, 46000, 3.4], ["X", 3.5, 24000, 1.1], ["TikTok", 1.2, 85000, 5.9], ["Facebook", 1.5, 21000, 1.6], ["YouTube", 0.3, 16000, 4.2]];
+  for (let d = D("2026-07-01"); d < TODAY; d = add(d, 1)) for (const [pl, perDay, imp, er] of PLAT) {
+    let n = Math.floor(perDay) + (chance(perDay % 1) ? 1 : 0);
+    for (let k = 0; k < n; k++) {
+      let [type, , im, ef] = wpick(TYPES.map((t) => [t, t[1]]));
+      if (iso(d) < "2026-07-25" && type === "Shop and kit") { im = 2.6; }
+      const partner = type === "Partner content" ? wpick([["AutoNest", 30], ["Pennywise", 15], ["Kestrel Brewing", 12], ["Halden Insurance", 10], ["Brightwatt Energy", 8], ["Meridian Travel", 8], ["Velocity Fitness", 9], ["Larchfield Homes", 8]])
+        : type === "Matchday graphic" && chance(0.35) ? "AutoNest" : type === "Goal clip" && chance(0.25) ? "Halden Insurance" : "";
+      const imps = Math.round(imp * im * (0.6 + R() * 0.9));
+      const eng = Math.round(imps * (er / 100) * ef * (0.7 + R() * 0.6) * (type === "Partner content" && chance(0.25) ? 2.1 : 1));
+      posts.push({ "Post Date": iso(d), Platform: pl, "Post Type": type, "Partner Tagged": partner, Impressions: imps, Engagements: eng,
+        "Link Clicks": type === "Ticket promo" || type === "Shop and kit" || type === "Partner content" ? Math.round(imps * (0.004 + R() * 0.01)) : Math.round(imps * R() * 0.002),
+        "Video Views": ["Goal clip", "Behind the scenes"].includes(type) || pl === "TikTok" || pl === "YouTube" ? Math.round(imps * (0.45 + R() * 0.3)) : "" });
+    }
+  }
+  const inventory = [
+    ["Stadium naming rights", "Brookfield Park", "Available", 1100000, 950000], ["Training kit front", "Training and pre-match wear", "Available", 300000, 2100000],
+    ["Official mobile network partner", "Category exclusivity; stadium Wi-Fi and signal branding", "Available", 180000, 1400000], ["Official broadband partner", "Category exclusivity; app and email", "Available", 120000, 900000],
+    ["Official food partner", "Concourse kiosks; healthy options menu", "Available", 150000, 520000], ["North Stand naming", "Home end, 7,800 seats", "Available", 250000, 610000],
+    ["LED perimeter package (3 of 8 blocks)", "Pitchside LED, 90 seconds per match", "Available", 85000, 1300000], ["Family stand partner", "South Stand, junior members", "Available", 70000, 240000],
+    ["Women's team front of shirt", "Women's first team kit", "Available", 80000, 380000], ["Club app home banner", "App home screen, all season", "Available", 60000, 2600000],
+    ["Front of shirt", "Men's first team", "Sold", 1450000, 9500000], ["Back of shirt", "Men's first team", "Sold", 260000, 4200000], ["Shirt sleeve", "Men's first team", "Sold", 380000, 5100000],
+    ["Matchday programme back cover", "Print and digital programme", "Sold", 30000, 180000], ["Official beer", "Pouring rights", "Sold", 220000, 520000],
+  ].map(([a, l, s, r, i]) => ({ Asset: a, Description: l, Status: s, "Rate Card (£ per season)": r, "Estimated Impressions Per Season": i }));
+
+  // ---------------- marketing team, email, ads ----------------
+  const emails = []; let en = 0;
+  for (let d = D("2026-05-04"); d < TODAY; d = add(d, between(1, 4))) {
+    const ty = +iso(d).slice(5, 7) <= 6 ? wpick([["Season ticket renewal", 35], ["Newsletter", 20], ["Shop: new kit", 15], ["Partner offer", 15], ["Membership", 15]])
+      : wpick([["Match tickets on sale", 30], ["Matchday information", 15], ["Shop: new kit", 12], ["Partner offer", 16], ["Newsletter", 15], ["Membership", 6], ["Hospitality", 6]]);
+    const sent = between(11800, 14900); const pf = ty === "Partner offer" ? 0.7 : ty === "Matchday information" ? 1.3 : 1;
+    emails.push({ "Send Date": uk(iso(d)), "Campaign Name": `${ty} #${++en}`, "Recipients": sent, "Unique Opens": Math.round(sent * (0.34 + R() * 0.14) * pf), "Unique Clicks": Math.round(sent * (0.02 + R() * 0.03) * pf),
+      "Unsubscribes": Math.round(sent * (ty === "Partner offer" ? 0.004 + R() * 0.006 : 0.001 + R() * 0.002)), "Bounces": Math.round(sent * (0.004 + R() * 0.008)),
+      "Revenue (£)": ["Match tickets on sale", "Shop: new kit", "Season ticket renewal", "Hospitality"].includes(ty) ? money(sent * (0.02 + R() * 0.03) * between(18, 60)) : 0 });
+  }
+  const ads = [];
+  const CAMPS = [["Meta", "Meta | Match tickets - families", 1.0, 4.4], ["Meta", "Meta | Kit launch 26/27", 1.2, 5.6], ["Meta", "Meta | Lookalike - season ticket holders", 0.8, 2.6], ["Meta", "Meta | Broad awareness video", 1.1, 0.6],
+    ["Google", "Google | Brand search", 0.5, 11.0], ["Google", "Google | Hospitality search", 0.4, 6.5], ["Google", "Google | Display prospecting", 0.7, 0.5],
+    ["TikTok", "TikTok | Young fans tickets", 0.8, 1.7], ["TikTok", "TikTok | Kit launch creators", 0.9, 2.9]];
+  for (let d = D("2026-07-01"); d < TODAY; d = add(d, 1)) for (const [p, c, s, roas] of CAMPS) {
+    if (/Kit launch/.test(c) && iso(d) > "2026-08-31") continue;
+    const spend = money(s * between(25, 65)); const impr = Math.round(spend * between(150, 280)); const clicks = Math.round(impr * (0.005 + R() * 0.012));
+    const conv = Math.max(0, Math.round(spend * roas / 48 + (R() - 0.5) * 2));
+    ads.push({ "Day": iso(d), "Platform": p, "Campaign Name": c, "Amount Spent (GBP)": spend, "Impressions": impr, "Clicks": clicks, "Results": conv, "Conversion Value": money(conv * between(30, 70)) });
+  }
+  const team = [];
+  const STAFF = [["Hannah", "Head of Marketing"], ["Dev", "Digital Marketing"], ["Leah", "Partnerships"], ["Marcus", "Ticketing"], ["Sian", "Content"], ["Owen", "CRM and Data"]];
+  const WORK = { "Head of Marketing": [["Meetings", 40], ["Approvals", 20], ["Partner reporting", 15], ["Campaign planning", 25]], "Digital Marketing": [["Campaign setup", 40], ["Reporting", 30], ["Data cleaning", 15], ["Meetings", 15]],
+    "Partnerships": [["Partner reporting", 45], ["Partner activation", 30], ["Meetings", 25]], "Ticketing": [["Ticketing campaigns", 45], ["Data requests", 25], ["Reporting", 20], ["Meetings", 10]],
+    "Content": [["Content production", 70], ["Approvals", 15], ["Meetings", 15]], "CRM and Data": [["Data requests", 35], ["Data cleaning", 30], ["List pulls", 20], ["Reporting", 15]] };
+  for (let i = 0; i < 520; i++) {
+    const [who, role] = pick(STAFF); const ty = wpick(WORK[role]); const s = between(1, 120); const dur = ty === "Approvals" ? between(1, 10) : between(0, 4);
+    team.push({ "Assignee": who, "Role": role, "Task Type": ty, "Campaign": pick(["Season tickets 26/27", "Kit launch 26/27", "Match tickets", "Partner: AutoNest", "Partner: Pennywise", "Hospitality", "Membership", "Newsletter"]),
+      "Start Date": iso(add(TODAY, -s)), "End Date": iso(add(TODAY, -Math.max(0, s - dur))), "Hours": between(1, ty === "Partner reporting" ? 7 : 5) + (ty === "Partner reporting" || ty === "Data requests" ? between(0, 3) : 0) });
+  }
+
+  const matchRows = matches.map((m) => ({ "Match ID": m.id, "Season": m.season, "Date": m.date, "Kick-off": m.ko, "Day": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][D(m.date).getUTCDay()],
+    "Competition": m.comp, "Opponent": m.opp, "Venue": m.home ? "Home" : "Away", "TV": m.tv, "Ticket Grade": m.home ? m.grade : "", "Attendance": m.home ? (m.att ?? "") : "",
+    "Away Fans": m.home && m.played ? m.away : "", "Result": m.played ? m.res : "Scheduled", "Score": m.played ? `${m.gf}-${m.ga}` : "" }));
+
+  return {
+    "supporters.csv": supporters, "ticket_sales.csv": tickets, "shop_orders.csv": retail, "fan_attendance.csv": attendance, "matches.csv": matchRows,
+    "fan_survey_2026.csv": survey, "social_audience.csv": social_audience, "social_posts.csv": posts, "sponsors.csv": PARTNERS, "sponsor_inventory.csv": inventory,
+    "email_campaigns.csv": emails, "ads_export.csv": ads, "marketing_team_tasks.csv": team,
+  };
+}
+
+/* Insight agents: rule-based, explainable analyses that run on the standard tables.
+   Each finding carries the SQL behind it so an operator can open, check and adapt it. */
+"use strict";
+
+const AGENTS = [];
+const Results = {}; // agent id -> last result
+Store.segments = {}; // customer key -> segment name (filled by the customer value agent)
+
+function F(sev, title, text, sql) { return { sev, title, text, sql }; }
+
+// ---------- 1. Data health ----------
+AGENTS.push({
+  id: "health", name: "Data health", needs: [], icon: "◐",
+  purpose: "Checks every imported table for duplicates, gaps and broken values before anyone relies on it.",
+  run() {
+    const src = Object.values(Store.tables).filter((t) => !t.derived && !t.shareSafe);
+    if (!src.length) return { missing: "Import at least one file." };
+    const findings = []; let penalty = 0; const items = [];
+    for (const t of src) {
+      const n = t.rows.length;
+      const keys = new Set(); let dups = 0;
+      for (const r of t.rows) { const k = JSON.stringify(r); if (keys.has(k)) dups++; else keys.add(k); }
+      let tPen = 0;
+      if (dups) { tPen += Math.min(20, (dups / n) * 100); findings.push(F(dups / n > 0.02 ? "warn" : "info", `${t.name}: ${fmtN(dups)} exact duplicate rows`, "Duplicates double-count revenue and contacts. Use Clean & protect → Remove duplicates.", `SELECT *, COUNT(*) AS copies FROM ${sqlName(t.name)} GROUP BY ${t.columns.map((c) => sqlName(c.name)).join(", ")} HAVING COUNT(*) > 1`)); }
+      for (const c of t.columns) {
+        const empty = t.rows.filter((r) => r[c.name] == null || r[c.name] === "").length;
+        // Gaps only matter in columns the agents rely on; optional columns are often legitimately empty.
+        const keyCol = t.role && SCHEMAS[t.role].key.some((f) => t.mapping[f] === c.name);
+        if (empty / n > 0.2 && (keyCol || empty / n > 0.9)) { tPen += 3; findings.push(F(keyCol && empty / n > 0.5 ? "warn" : "info", `${t.name}.${c.name}: ${fmtPct(empty / n, 0)} empty`, keyCol ? "The agents rely on this column. Fill it from the source system, or rows without it are left out." : "Almost always empty. Check the export settings or leave it out of analysis.", `SELECT COUNT(*) AS empty_rows FROM ${sqlName(t.name)} WHERE ${sqlName(c.name)} IS NULL OR ${sqlName(c.name)} = ''`)); }
+      }
+      if (t.role) {
+        const sc = SCHEMAS[t.role];
+        for (const [f, col] of Object.entries(t.mapping)) {
+          const type = sc.fields[f]?.type;
+          const vals = t.rows.map((r) => r[col]).filter((v) => v != null && v !== "");
+          if (!vals.length) continue;
+          let bad = 0, label = "";
+          if (type === "email") { bad = vals.filter((v) => !normEmail(v)).length; label = "invalid email addresses"; }
+          if (type === "date") { bad = vals.filter((v) => !parseDate(v)).length; label = "unreadable dates"; }
+          if (type === "number") { bad = vals.filter((v) => parseNumber(v) === null).length; label = "non-numeric values"; }
+          if (bad) { tPen += Math.min(15, (bad / vals.length) * 50); findings.push(F(bad / vals.length > 0.05 ? "warn" : "info", `${t.name}.${col}: ${fmtN(bad)} ${label}`, `Fix in the source or exclude these rows; they are ignored in ${sc.std}.`, null)); }
+          if (type === "number" && /amount|spend|revenue/.test(f)) { const neg = vals.filter((v) => parseNumber(v) < 0).length; if (neg) findings.push(F("info", `${t.name}.${col}: ${fmtN(neg)} negative values`, "Usually refunds. Decide whether revenue figures should include them.", `SELECT * FROM ${sqlName(t.name)} WHERE ${sqlName(col)} < 0`)); }
+        }
+      } else findings.push(F("info", `${t.name}: not matched to a standard table`, "Map it on the Tables & mapping page so the agents can use it, or keep it for your own SQL.", null));
+      const score = Math.max(0, Math.round(100 - tPen));
+      items.push({ label: t.name, value: score, display: score + "/100" });
+      penalty += tPen;
+    }
+    const overall = Math.max(0, Math.round(100 - penalty / src.length));
+    if (!findings.length) findings.push(F("good", "No problems found", "Tables have no duplicates, large gaps or broken values.", null));
+    return { kpis: [["Health score", overall + "/100"], ["Tables checked", src.length], ["Rows", fmtN(sum(src.map((t) => t.rows.length)))], ["Issues", findings.filter((f) => f.sev !== "good").length]],
+      findings: findings.sort(sevSort), charts: [{ title: "Health score by table", items, max: 100 }] };
+  },
+});
+
+// ---------- 2. Customer value (RFM segments) ----------
+const SEGMENTS = {
+  Champions: "Bought recently and often",
+  Loyal: "Buy regularly",
+  New: "First purchase in the last 60 days",
+  "Needs nurturing": "One purchase, 2–6 months ago",
+  "At risk": "Used to buy regularly, nothing for 4–10 months",
+  Hibernating: "One purchase, over 6 months ago",
+  Lost: "Regular buyers, nothing for over 10 months",
+  "Never purchased": "In your contact list but no orders",
+};
+
+function segmentOf(rec, freq) {
+  if (freq >= 4 && rec <= 60) return "Champions";
+  if (freq >= 2 && rec <= 120) return "Loyal";
+  if (freq === 1 && rec <= 60) return "New";
+  if (freq === 1 && rec <= 180) return "Needs nurturing";
+  if (freq >= 2 && rec <= 300) return "At risk";
+  if (freq === 1) return "Hibernating";
+  return "Lost";
+}
+
+AGENTS.push({
+  id: "customers", name: "Customer value", needs: ["orders"], icon: "◆",
+  purpose: "Groups customers by how recently, how often and how much they buy, so each group gets the right message.",
+  run() {
+    const orders = std("orders").filter((o) => o.order_date && o.amount != null && (o.contact_id || o.email));
+    if (!orders.length) return { missing: "Map an orders file with a customer ID or email, an order date and an amount." };
+    const asOf = orders.reduce((m, o) => (o.order_date > m ? o.order_date : m), "0000");
+    const byCust = new Map();
+    for (const o of orders) {
+      const k = o.contact_id || o.email; const c = byCust.get(k) || { n: 0, rev: 0, last: "0000", first: "9999", dates: [] };
+      c.n++; c.rev += o.amount; if (o.order_date > c.last) c.last = o.order_date; if (o.order_date < c.first) c.first = o.order_date; c.dates.push(o.order_date);
+      byCust.set(k, c);
+    }
+    // Clubs: a season ticket is bought once a year, so a recent match visit also counts as recent activity.
+    for (const a of std("attendance")) { const c = a.contact_id && byCust.get(a.contact_id); if (c && a.last_attended && a.last_attended > c.last && a.last_attended <= asOf) c.last = a.last_attended; }
+    const segs = {}; Store.segments = {};
+    for (const [k, c] of byCust) {
+      const s = segmentOf(daysBetween(c.last, asOf), c.n); Store.segments[k] = s;
+      segs[s] = segs[s] || { count: 0, rev: 0 }; segs[s].count++; segs[s].rev += c.rev;
+    }
+    // Contacts with no orders.
+    const contacts = std("contacts");
+    if (contacts.length) {
+      let never = 0;
+      for (const ct of contacts) { const k = ct.contact_id || ct.email; if (k && !byCust.has(k) && !(ct.email && byCust.has(ct.email))) { Store.segments[k] = "Never purchased"; never++; } }
+      if (never) segs["Never purchased"] = { count: never, rev: 0 };
+    }
+    const customers = byCust.size, revenue = sum(orders.map((o) => o.amount));
+    const repeat = [...byCust.values()].filter((c) => c.n > 1).length / customers;
+    const revs = [...byCust.values()].map((c) => c.rev).sort((a, b) => b - a);
+    const top20 = sum(revs.slice(0, Math.ceil(revs.length * 0.2))) / revenue;
+    const gaps = []; for (const c of byCust.values()) { const d = c.dates.sort(); for (let i = 1; i < d.length; i++) gaps.push(daysBetween(d[i - 1], d[i])); }
+    const gap = median(gaps);
+    const consentOf = (seg) => { if (!contacts.length) return null; let y = 0, n = 0; for (const ct of contacts) { const k = ct.contact_id || ct.email; if (Store.segments[k] === seg) { n++; if (ct.consent_email) y++; } } return n ? y / n : null; };
+    const findings = [];
+    const risk = segs["At risk"], lost = segs["Lost"], champ = segs["Champions"], newc = segs["New"], nurt = segs["Needs nurturing"];
+    if (risk) findings.push(F("warn", `${fmtN(risk.count)} regular customers are at risk`, `They spent ${fmtGBP(risk.rev)} in total but have not bought for 4–10 months. A win-back sequence now is cheaper than replacing them.${consentOf("At risk") != null ? ` ${fmtPct(consentOf("At risk"), 0)} can be emailed.` : ""}`, RFM_SQL));
+    if (top20 > 0.5) findings.push(F("info", `Top 20% of customers bring ${fmtPct(top20, 0)} of revenue`, "Protect this group first: early access, recognition and service, rather than discounts.", RFM_SQL));
+    findings.push(F(repeat < 0.3 ? "warn" : "good", `Repeat purchase rate is ${fmtPct(repeat, 0)}`, repeat < 0.3 ? "Most customers buy once. A second-purchase journey for new buyers is the biggest lever." : "A healthy share of customers come back.", `SELECT SUM(CASE WHEN orders > 1 THEN 1 ELSE 0 END) / COUNT(*) AS repeat_rate FROM (SELECT COALESCE(contact_id, email) AS customer, COUNT(*) AS orders FROM std_orders GROUP BY COALESCE(contact_id, email))`));
+    if (newc || nurt) findings.push(F("info", `${fmtN((newc?.count || 0) + (nurt?.count || 0))} one-time buyers can still be converted`, `Customers who buy again usually do so within about ${fmtN(gap || 60)} days. Send the second-purchase offer before then.`, null));
+    if (lost) findings.push(F("info", `${fmtN(lost.count)} former regulars are lost`, "Try one last offer, then remove them from paid audiences to save budget.", null));
+    if (segs["Never purchased"]) findings.push(F("info", `${fmtN(segs["Never purchased"].count)} contacts have never bought`, "Use a welcome journey with a first-purchase reason, not general newsletters.", null));
+    if (champ) findings.push(F("good", `${fmtN(champ.count)} champions`, `They spent ${fmtGBP(champ.rev)}. Use them as the seed list for lookalike audiences.`, null));
+    const order = Object.keys(SEGMENTS);
+    return {
+      kpis: [["Customers", fmtN(customers)], ["Revenue", fmtGBP(revenue)], ["Average order", fmtGBP(revenue / orders.length, 2)], ["Repeat rate", fmtPct(repeat, 0)], ["Days to reorder (median)", fmtN(gap)]],
+      findings: findings.sort(sevSort),
+      charts: [{ title: "Customers by segment", items: order.filter((s) => segs[s]).map((s) => ({ label: s, value: segs[s].count, display: fmtN(segs[s].count) })) },
+               { title: "Revenue by segment", items: order.filter((s) => segs[s] && segs[s].rev).map((s) => ({ label: s, value: segs[s].rev, display: fmtGBP(segs[s].rev) })) }],
+      table: { title: "Segment definitions", columns: ["Segment", "Rule", "Customers", "Revenue"], rows: order.filter((s) => segs[s]).map((s) => [s, SEGMENTS[s], fmtN(segs[s].count), fmtGBP(segs[s].rev)]) },
+      note: `Recency measured to the latest order date in the data (${asOf}).`,
+    };
+  },
+});
+
+const RFM_SQL = `SELECT COALESCE(contact_id, email) AS customer,
+       COUNT(*) AS orders,
+       ROUND(SUM(amount), 2) AS revenue,
+       LATEST(order_date) AS last_order
+FROM std_orders
+GROUP BY COALESCE(contact_id, email)
+ORDER BY revenue DESC`;
+
+// ---------- 3. Paid media ----------
+AGENTS.push({
+  id: "ads", name: "Paid media efficiency", needs: ["ads"], icon: "▲",
+  purpose: "Finds where ad money returns the most and the least, and suggests how to move budget.",
+  run() {
+    const rows = std("ads").filter((r) => r.spend != null);
+    if (!rows.length) return { missing: "Map an ads export with campaign and spend." };
+    const by = (key) => { const m = new Map(); for (const r of rows) { const k = r[key] || "(none)"; const a = m.get(k) || { spend: 0, rev: 0, conv: 0, clicks: 0, impr: 0 }; a.spend += r.spend || 0; a.rev += r.revenue || 0; a.conv += r.conversions || 0; a.clicks += r.clicks || 0; a.impr += r.impressions || 0; m.set(k, a); } return [...m].map(([k, a]) => ({ k, ...a, roas: a.spend ? a.rev / a.spend : null, cpa: a.conv ? a.spend / a.conv : null, ctr: a.impr ? a.clicks / a.impr : null })); };
+    const camps = by("campaign").sort((a, b) => b.spend - a.spend), plats = by("platform").sort((a, b) => b.spend - a.spend);
+    const spend = sum(rows.map((r) => r.spend)), rev = sum(rows.map((r) => r.revenue)), conv = sum(rows.map((r) => r.conversions));
+    const roas = rev / spend; const hasRev = rev > 0;
+    const findings = [];
+    const metric = hasRev ? "roas" : "cpa";
+    const weak = camps.filter((c) => c.spend / spend > 0.04 && (hasRev ? c.roas < Math.min(1, roas * 0.5) : c.cpa == null || c.cpa > 1.6 * (spend / conv)));
+    const strong = camps.filter((c) => c.spend / spend > 0.03 && (hasRev ? c.roas > roas * 1.4 : c.cpa && c.cpa < 0.7 * (spend / conv)));
+    const zero = camps.filter((c) => c.conv === 0 && c.spend > 0);
+    if (weak.length) {
+      const wSpend = sum(weak.map((c) => c.spend)); const move = wSpend * 0.5;
+      const topRoas = strong.length ? sum(strong.map((c) => c.rev)) / sum(strong.map((c) => c.spend)) : roas;
+      const gain = hasRev ? move * topRoas * 0.7 - move * (sum(weak.map((c) => c.rev)) / wSpend) : null;
+      findings.push(F("critical", `${weak.length} campaign${weak.length > 1 ? "s" : ""} underperform: ${fmtGBP(wSpend)} spend`, `${weak.map((c) => `${c.k} (${hasRev ? "ROAS " + c.roas.toFixed(2) : "CPA " + fmtGBP(c.cpa)})`).join("; ")}. Fix creative and targeting or cut them.${gain ? ` Moving half of this budget (${fmtGBP(move)}) to the best campaigns could add about ${fmtGBP(gain)} revenue, assuming they keep 70% of their current return.` : ""}`, CAMPAIGN_SQL));
+    }
+    if (strong.length) findings.push(F("good", `Scale carefully: ${strong.map((c) => c.k).join(", ")}`, `These return ${hasRev ? "at least 40% more per pound than average" : "conversions at least 30% cheaper than average"}. Raise budgets by 15–20% a week and watch the return.`, CAMPAIGN_SQL));
+    if (zero.length) findings.push(F("warn", `${fmtGBP(sum(zero.map((c) => c.spend)))} spent with no conversions`, `${zero.map((c) => c.k).join(", ")}. Check conversion tracking first; if tracking works, pause.`, `SELECT campaign, SUM(spend) AS spend FROM std_ads GROUP BY campaign HAVING SUM(conversions) = 0`));
+    // Trend: last 30 days vs previous 30.
+    const maxD = rows.reduce((m, r) => (r.date && r.date > m ? r.date : m), "0000");
+    if (maxD !== "0000") {
+      const win = (a, b) => rows.filter((r) => r.date && daysBetween(r.date, maxD) >= a && daysBetween(r.date, maxD) < b);
+      const cur = win(0, 30), prev = win(30, 60);
+      if (cur.length && prev.length) {
+        const k = (s) => (hasRev ? sum(s.map((r) => r.revenue)) / sum(s.map((r) => r.spend)) : sum(s.map((r) => r.spend)) / sum(s.map((r) => r.conversions)));
+        const c = k(cur), p = k(prev), ch = (c - p) / p; const better = hasRev ? ch > 0 : ch < 0;
+        findings.push(F(Math.abs(ch) < 0.05 ? "info" : better ? "good" : "warn", `${hasRev ? "Return on ad spend" : "Cost per conversion"} ${ch > 0 ? "up" : "down"} ${fmtPct(Math.abs(ch), 0)} in the last 30 days`, `${hasRev ? `ROAS ${p.toFixed(2)} → ${c.toFixed(2)}` : `CPA ${fmtGBP(p, 2)} → ${fmtGBP(c, 2)}`} compared with the 30 days before.`, `SELECT WEEK_OF(date) AS week, ROUND(SUM(spend), 0) AS spend, ROUND(SUM(revenue) / SUM(spend), 2) AS roas FROM std_ads GROUP BY WEEK_OF(date) ORDER BY week`));
+      }
+    }
+    return {
+      kpis: [["Spend", fmtGBP(spend)], ["Revenue", hasRev ? fmtGBP(rev) : "not mapped"], ["ROAS", hasRev ? roas.toFixed(2) : "–"], ["Cost per conversion", conv ? fmtGBP(spend / conv, 2) : "–"], ["Click-through rate", fmtPct(sum(rows.map((r) => r.clicks)) / sum(rows.map((r) => r.impressions)), 2)]],
+      findings: findings.sort(sevSort),
+      charts: [{ title: hasRev ? "ROAS by platform" : "Cost per conversion by platform", items: plats.map((p) => ({ label: p.k, value: hasRev ? p.roas : p.cpa || 0, display: hasRev ? p.roas.toFixed(2) : fmtGBP(p.cpa, 2) })) },
+               { title: "Spend by platform", items: plats.map((p) => ({ label: p.k, value: p.spend, display: fmtGBP(p.spend) })) }],
+      table: { title: "Campaigns", columns: ["Campaign", "Spend", "Conversions", hasRev ? "ROAS" : "CPA", "CTR"], rows: camps.map((c) => [c.k, fmtGBP(c.spend), fmtN(c.conv), hasRev ? (c.roas ?? 0).toFixed(2) : fmtGBP(c.cpa, 2), fmtPct(c.ctr, 2)]) },
+    };
+  },
+});
+
+const CAMPAIGN_SQL = `SELECT platform, campaign,
+       ROUND(SUM(spend), 0) AS spend,
+       SUM(conversions) AS conversions,
+       ROUND(SAFE_DIV(SUM(revenue), SUM(spend)), 2) AS roas,
+       ROUND(SAFE_DIV(SUM(spend), SUM(conversions)), 2) AS cpa
+FROM std_ads
+GROUP BY platform, campaign
+ORDER BY spend DESC`;
+
+// ---------- 4. Email ----------
+AGENTS.push({
+  id: "email", name: "Email performance", needs: ["emails"], icon: "✉",
+  purpose: "Checks list health and engagement, and finds the best days and times to send.",
+  run() {
+    const rows = std("emails").filter((r) => r.sent);
+    if (!rows.length) return { missing: "Map an email campaign export with sends, opens and clicks." };
+    const sent = sum(rows.map((r) => r.sent));
+    const rate = (k) => sum(rows.map((r) => r[k] || 0)) / sent;
+    const open = rate("opens"), click = rate("clicks"), unsub = rate("unsubscribes"), bounce = rate("bounces");
+    const rev = sum(rows.map((r) => r.revenue || 0));
+    const findings = [];
+    if (bounce > 0.02) findings.push(F("critical", `Bounce rate ${fmtPct(bounce)} is above 2%`, "High bounces damage sender reputation. Remove hard bounces and contacts with no opens or clicks in 6 months, and use double opt-in for new sign-ups.", `SELECT campaign, sent, bounces, ROUND(bounces / sent * 100, 2) AS bounce_pct FROM std_emails ORDER BY bounce_pct DESC`));
+    else findings.push(F("good", `Bounce rate ${fmtPct(bounce)}`, "Within the usual safe limit of 2%.", null));
+    if (unsub > 0.005) findings.push(F("warn", `Unsubscribe rate ${fmtPct(unsub, 2)} is high`, "Send less often to less engaged contacts, segment by interest, and add a preference centre so people can choose fewer emails instead of leaving.", null));
+    const sorted = rows.filter((r) => r.send_date).sort((a, b) => (a.send_date < b.send_date ? -1 : 1));
+    if (sorted.length >= 10) {
+      const recent = sorted.slice(-5), earlier = sorted.slice(0, -5);
+      const u = (s) => sum(s.map((r) => r.unsubscribes || 0)) / sum(s.map((r) => r.sent));
+      if (u(recent) > u(earlier) * 1.6) findings.push(F("warn", "Unsubscribes are rising in recent sends", `Last 5 campaigns ${fmtPct(u(recent), 2)} vs ${fmtPct(u(earlier), 2)} before. A sign of list fatigue: check frequency and content.`, `SELECT send_date, campaign, ROUND(unsubscribes / sent * 100, 2) AS unsub_pct FROM std_emails ORDER BY send_date`));
+    }
+    const wd = {}; for (const r of rows) { if (!r.send_date) continue; const d = alasql.fn.WEEKDAY(r.send_date); wd[d] = wd[d] || { sent: 0, clicks: 0 }; wd[d].sent += r.sent; wd[d].clicks += r.clicks || 0; }
+    const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].filter((d) => wd[d]);
+    if (days.length >= 3) {
+      const best = days.reduce((b, d) => (wd[d].clicks / wd[d].sent > wd[b].clicks / wd[b].sent ? d : b));
+      const ratio = (wd[best].clicks / wd[best].sent) / click;
+      if (ratio > 1.08) findings.push(F("info", `${best} sends get ${fmtPct(ratio - 1, 0)} more clicks than average`, "Move your most important campaigns to this day and test it for a month.", `SELECT WEEKDAY(send_date) AS weekday, SUM(sent) AS sent, ROUND(SUM(clicks) / SUM(sent) * 100, 2) AS click_pct FROM std_emails GROUP BY WEEKDAY(send_date)`));
+    }
+    findings.push(F("info", "Judge emails by clicks, not opens", "Apple Mail Privacy Protection marks many emails as opened automatically, so open rates look better than they are. Click rate and revenue per email are more reliable.", null));
+    return {
+      kpis: [["Emails sent", fmtN(sent)], ["Open rate", fmtPct(open)], ["Click rate", fmtPct(click, 2)], ["Unsubscribe rate", fmtPct(unsub, 2)], ["Revenue per 1,000 sent", rev ? fmtGBP((rev / sent) * 1000) : "–"]],
+      findings: findings.sort(sevSort),
+      charts: days.length ? [{ title: "Click rate by weekday", items: days.map((d) => ({ label: d, value: wd[d].clicks / wd[d].sent, display: fmtPct(wd[d].clicks / wd[d].sent, 2) })) }] : [],
+    };
+  },
+});
+
+// ---------- 5. Team efficiency ----------
+AGENTS.push({
+  id: "team", name: "Team efficiency", needs: ["tasks"], icon: "◷",
+  purpose: "Shows where the marketing team's hours go, what can be automated and where work gets stuck.",
+  params: { rate: 35 },
+  run() {
+    const rows = std("tasks").filter((r) => r.hours != null);
+    if (!rows.length) return { missing: "Map a timesheet or task export with owner, task type and hours." };
+    const rate = this.params.rate;
+    const hours = sum(rows.map((r) => r.hours));
+    const dates = rows.map((r) => r.start_date).filter(Boolean).sort();
+    const spanDays = dates.length ? Math.max(30, daysBetween(dates[0], dates[dates.length - 1]) + 1) : 30;
+    const perMonth = (h) => (h / spanDays) * 30;
+    const byType = {}; for (const r of rows) { const k = r.task_type || "(none)"; byType[k] = (byType[k] || 0) + r.hours; }
+    const byOwner = {}; for (const r of rows) { const k = r.owner || "(none)"; byOwner[k] = (byOwner[k] || 0) + r.hours; }
+    const findings = [];
+    const auto = Object.entries(byType).filter(([k]) => /report|data|clean|export|upload|spreadsheet|admin/i.test(k));
+    const autoH = sum(auto.map(([, h]) => h));
+    if (autoH / hours > 0.15) findings.push(F("warn", `${fmtPct(autoH / hours, 0)} of team time goes on ${auto.map(([k]) => k.toLowerCase()).join(" and ")}`, `About ${fmtN(perMonth(autoH))} hours a month (${fmtGBP(perMonth(autoH) * rate)} at ${fmtGBP(rate)}/hour). Saved SQL recipes and these agents can produce the weekly numbers in minutes; aim to halve this time.`, `SELECT task_type, ROUND(SUM(hours), 1) AS hours FROM std_tasks GROUP BY task_type ORDER BY hours DESC`));
+    const mean = hours / Object.keys(byOwner).length;
+    const over = Object.entries(byOwner).filter(([, h]) => h > mean * 1.3);
+    if (over.length) findings.push(F("warn", `Uneven workload: ${over.map(([k, h]) => `${k} (${fmtPct(h / mean - 1, 0)} above average)`).join(", ")}`, "Rebalance recurring tasks or remove low-value ones before deadlines slip.", `SELECT owner, ROUND(SUM(hours), 1) AS hours FROM std_tasks GROUP BY owner ORDER BY hours DESC`));
+    const appr = rows.filter((r) => /approv|review|sign/i.test(r.task_type || "") && r.start_date && r.end_date).map((r) => daysBetween(r.start_date, r.end_date));
+    if (appr.length >= 5) { const m = median(appr); findings.push(F(m > 3 ? "warn" : "good", `Approvals take ${fmtN(m)} days (median)`, m > 3 ? "Agree a 48-hour approval rule and one named approver per campaign type." : "Approvals move quickly.", `SELECT DAYS_BETWEEN(start_date, end_date) AS days, owner, campaign FROM std_tasks WHERE task_type LIKE '%pprov%' ORDER BY days DESC`)); }
+    // Hours versus results by campaign, when ads are loaded.
+    if (has("ads")) {
+      const camp = {}; for (const r of rows) if (r.campaign) camp[r.campaign] = (camp[r.campaign] || 0) + r.hours;
+      const res = {}; for (const a of std("ads")) if (a.campaign) res[a.campaign] = (res[a.campaign] || 0) + (a.revenue || 0);
+      const joined = Object.keys(camp).filter((c) => res[c] != null).map((c) => ({ c, h: camp[c], rev: res[c], per: res[c] / camp[c] }));
+      if (joined.length >= 3) {
+        joined.sort((a, b) => a.per - b.per); const low = joined[0], high = joined[joined.length - 1];
+        findings.push(F("info", `Revenue per team hour ranges from ${fmtGBP(low.per)} to ${fmtGBP(high.per)}`, `${low.c} uses ${fmtN(low.h)} hours for the lowest return; ${high.c} the highest. Put the team's time where the return is.`, `SELECT t.campaign, ROUND(SUM(t.hours), 1) AS hours FROM std_tasks t GROUP BY t.campaign`));
+      }
+    }
+    const types = Object.entries(byType).sort((a, b) => b[1] - a[1]);
+    return {
+      kpis: [["Hours logged", fmtN(hours)], ["Hours per month", fmtN(perMonth(hours))], ["People", Object.keys(byOwner).length], ["Cost per month", fmtGBP(perMonth(hours) * rate)]],
+      findings: findings.sort(sevSort),
+      charts: [{ title: "Hours by task type", items: types.map(([k, h]) => ({ label: k, value: h, display: fmtN(h) + " h" })) },
+               { title: "Hours by person", items: Object.entries(byOwner).sort((a, b) => b[1] - a[1]).map(([k, h]) => ({ label: k, value: h, display: fmtN(h) + " h" })) }],
+      note: `Hourly cost assumed at ${fmtGBP(rate)}; change it above the results.`,
+    };
+  },
+});
+
+const SEV_ORDER = { critical: 0, warn: 1, info: 2, good: 3 };
+function sevSort(a, b) { return SEV_ORDER[a.sev] - SEV_ORDER[b.sev]; }
+
+function runAgent(a) {
+  const missing = a.needs.filter((r) => !has(r));
+  if (missing.length) { Results[a.id] = { missing: `Needs ${missing.map((r) => SCHEMAS[r].label.toLowerCase()).join(" and ")}. Import a file and map it on Tables & mapping.` }; return Results[a.id]; }
+  try { Results[a.id] = a.run(); } catch (e) { Results[a.id] = { error: String(e.message || e) }; }
+  Results[a.id].ranAt = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  return Results[a.id];
+}
+function runAllAgents() { if (has("orders")) runAgent(AGENTS.find((a) => a.id === "customers")); for (const a of AGENTS) runAgent(a); }
+
+/* Playbooks: marketing actions run in the client's own tools, with audience files prepared here.
+   Files are built in the browser and downloaded by the user; nothing is sent anywhere. */
+"use strict";
+
+const TOOLS = {
+  klaviyo: { name: "Klaviyo", kind: "email" }, mailchimp: { name: "Mailchimp", kind: "email" },
+  brevo: { name: "Brevo", kind: "email" }, hubspot: { name: "HubSpot", kind: "email" },
+  meta: { name: "Meta Ads", kind: "ads" }, google: { name: "Google Ads", kind: "ads" }, tiktok: { name: "TikTok Ads", kind: "ads" },
+  ga4: { name: "Google Analytics 4", kind: "analytics" }, shopify: { name: "Shopify", kind: "commerce" },
+};
+
+// Audience file formats for each tool. Ads platforms receive SHA-256 hashes of normalised values only.
+const FORMATS = {
+  klaviyo: { label: "Klaviyo list import", consent: "email", cols: (c, seg) => ({ Email: c.email, "First Name": c.first_name || "", "Last Name": c.last_name || "", Segment: seg }) },
+  mailchimp: { label: "Mailchimp audience import", consent: "email", cols: (c, seg) => ({ "Email Address": c.email, "First Name": c.first_name || "", "Last Name": c.last_name || "", Tags: seg }) },
+  brevo: { label: "Brevo contact import", consent: "email", cols: (c, seg) => ({ EMAIL: c.email, FIRSTNAME: c.first_name || "", LASTNAME: c.last_name || "", SEGMENT: seg }) },
+  hubspot: { label: "HubSpot contact import", consent: "email", cols: (c, seg) => ({ Email: c.email, "First Name": c.first_name || "", "Last Name": c.last_name || "", "Studio segment": seg }) },
+  meta: { label: "Meta customer list (hashed)", consent: "ads", hashed: true, cols: (c) => ({ email: c.email ? sha256(c.email) : "", phone: c.phone && normPhone(c.phone) ? sha256(normPhone(c.phone)) : "" }) },
+  google: { label: "Google Ads Customer Match (hashed)", consent: "ads", hashed: true, cols: (c) => ({ Email: c.email ? sha256(c.email) : "", Phone: c.phone && normPhone(c.phone) ? sha256("+" + normPhone(c.phone)) : "" }) },
+  tiktok: { label: "TikTok custom audience (hashed emails)", consent: "ads", hashed: true, cols: (c) => ({ email_sha256: c.email ? sha256(c.email) : "" }) },
+};
+
+const EMAIL_STEPS = {
+  klaviyo: ["Lists & Segments → Create list, named after this play.", "Import the file below into that list.", "Flows → Create flow → trigger \"Added to list\".", "Add the emails in the cadence below; set the flow filter \"Placed order zero times since starting this flow\"."],
+  mailchimp: ["Audience → Import contacts → upload the file below; the Tags column tags each contact.", "Automations → Customer Journeys → starting point \"Tag added\".", "Add the emails in the cadence below, with a rule to exit contacts who purchase."],
+  brevo: ["Contacts → Import contacts → create a new list for this play.", "Automations → Create workflow → \"Contact added to a list\".", "Add the emails in the cadence below; add a condition to stop after a purchase."],
+  hubspot: ["Contacts → Import → file from computer; create a static list during import.", "Automation → Workflows → contact-based, enrolment trigger: list membership.", "Add the emails in the cadence below; set unenrolment when a deal or order is created."],
+};
+const ADS_STEPS = {
+  meta: ["Ads Manager → Audiences → Create audience → Custom audience → Customer list.", "Upload the hashed file below and map email and phone.", "Use it as described in this play (target, exclude or as a lookalike source)."],
+  google: ["Tools → Shared library → Audience manager → + → Customer list.", "Upload the hashed file below (Email and Phone columns).", "Add the list to campaigns as described in this play."],
+  tiktok: ["Assets → Audiences → Create audience → Custom audience → Customer file.", "Upload the hashed email file below.", "Use it as described in this play."],
+};
+
+function aov() { const o = std("orders").filter((x) => x.amount != null); return o.length ? sum(o.map((x) => x.amount)) / o.length : null; }
+function segCount(names) { return Object.values(Store.segments).filter((s) => names.includes(s)).length; }
+
+const PLAYS = [
+  { id: "winback", title: "Win back customers at risk", segments: ["At risk", "Lost"], channels: ["email", "ads"],
+    when: () => segCount(["At risk", "Lost"]) > 0,
+    why: () => `${fmtN(segCount(["At risk"]))} regular customers have not bought for 4–10 months and ${fmtN(segCount(["Lost"]))} for longer.`,
+    impact: () => { const n = segCount(["At risk"]), a = aov(); return a ? `If 5–10% buy once more: ${fmtGBP(n * 0.05 * a)}–${fmtGBP(n * 0.1 * a)} (estimate based on your average order of ${fmtGBP(a, 2)}).` : null; },
+    cadence: ["Day 0: \"We miss you\" with what is new since their last visit.", "Day 4: a reason to come back (offer, early access or match bundle).", "Day 10: last reminder; then stop and suppress from paid ads for 60 days."],
+    adsUse: "Target this audience with a returning-customer offer, and exclude anyone who bought in the last 30 days." },
+  { id: "second", title: "Turn one-time buyers into repeat buyers", segments: ["New", "Needs nurturing"], channels: ["email"],
+    when: () => segCount(["New", "Needs nurturing"]) > 0,
+    why: () => `${fmtN(segCount(["New", "Needs nurturing"]))} customers have bought once. Getting the second order is the strongest predictor of loyalty.`,
+    impact: () => { const n = segCount(["New", "Needs nurturing"]), a = aov(); return a ? `If 8–15% make a second purchase: ${fmtGBP(n * 0.08 * a)}–${fmtGBP(n * 0.15 * a)} (estimate).` : null; },
+    cadence: ["Day 7 after first order: thank you and how to get the most from the purchase.", "Day 21: recommendations based on the first category bought.", "Day 45: time-limited second-purchase offer."],
+    adsUse: null },
+  { id: "vip", title: "Look after champions and find more like them", segments: ["Champions", "Loyal"], channels: ["email", "ads"],
+    when: () => segCount(["Champions"]) > 0,
+    why: () => `${fmtN(segCount(["Champions"]))} champions and ${fmtN(segCount(["Loyal"]))} loyal customers bring a large share of revenue.`,
+    impact: () => "Protects your most valuable revenue; lookalike audiences built from best customers usually convert better than broad targeting.",
+    cadence: ["Early access to launches and tickets before general sale.", "A personal thank-you after milestones (fifth order, anniversary).", "Invite to give feedback or join a fan panel."],
+    adsUse: "Meta: create a 1% lookalike audience from this list for prospecting. Google: use the list to inform audience signals in Performance Max." },
+  { id: "exclude", title: "Stop paying to reach existing customers", segments: ["Champions", "Loyal", "New", "Needs nurturing", "At risk"], channels: ["ads"],
+    when: () => has("orders") && has("ads"),
+    why: () => "Prospecting campaigns often spend part of their budget on people who already buy from you.",
+    impact: () => "Frees prospecting budget for new people; check the change in new-customer cost after two weeks.",
+    cadence: null,
+    adsUse: "Add this audience as an exclusion in every prospecting (new customer) campaign and ad set." },
+  { id: "welcome", title: "Convert contacts who have never bought", segments: ["Never purchased"], channels: ["email"],
+    when: () => segCount(["Never purchased"]) > 0,
+    why: () => `${fmtN(segCount(["Never purchased"]))} contacts are on your list without a single order.`,
+    impact: () => { const n = segCount(["Never purchased"]), a = aov(); return a ? `If 2–4% place a first order: ${fmtGBP(n * 0.02 * a)}–${fmtGBP(n * 0.04 * a)} (estimate).` : null; },
+    cadence: ["Day 0: welcome and what the brand stands for.", "Day 3: best sellers or most popular match packages.", "Day 7: first-order incentive with a clear end date."],
+    adsUse: null },
+];
+
+// Plays without an audience file: actions inside the tools, driven by agent findings.
+const ACTIONS = [
+  { id: "budget", title: "Move budget from weak to strong campaigns", agent: "ads", when: () => Results.ads?.findings?.some((f) => f.sev === "critical"),
+    steps: { meta: "Ads Manager → filter the weak campaigns → lower daily budgets by 50%; raise the strongest by 15–20% per week.", google: "Campaigns → sort by conversion value / cost → lower budgets on the weak campaigns; raise the strongest by 15–20% per week.", tiktok: "Campaign → budget → same rule: halve weak campaigns, raise strong ones 15–20% per week." } },
+  { id: "hygiene", title: "Clean the email list", agent: "email", when: () => Results.email?.findings?.some((f) => f.sev !== "good" && /bounce|unsubscribe/i.test(f.title)),
+    steps: { klaviyo: "Create a segment \"Opened or clicked zero times in last 180 days\" and suppress it after one re-engagement email.", mailchimp: "Audience → segment by \"Campaign activity: did not open any of the last 5 campaigns\" → archive after a re-engagement email.", brevo: "Contacts → segment \"No opens or clicks in 180 days\" → send a re-engagement email → blocklist non-responders.", hubspot: "Create an active list \"Marketing emails opened = 0 in 180 days\" → set them as non-marketing contacts after a final email." } },
+  { id: "reporting", title: "Automate the weekly marketing report", agent: "team", when: () => Results.team?.findings?.some((f) => /report|data/i.test(f.title)),
+    steps: { _: "Every Monday: export last week's files from each tool → drag them in here → run all agents → copy the report. Save your own SQL recipes for anything else you repeat." } },
+];
+
+// Contacts for a play: segment members joined to contact details (emails only exist in the user's browser).
+function audienceFor(play, opts = {}) {
+  if (play.audience) return play.audience();
+  const contacts = std("contacts");
+  const pool = contacts.length ? contacts : uniqueBy(std("orders").filter((o) => o.email).map((o) => ({ contact_id: o.contact_id, email: o.email })), (c) => c.email);
+  const rows = [];
+  for (const c of pool) {
+    const seg = Store.segments[c.contact_id] || Store.segments[c.email];
+    if (!seg || !play.segments.includes(seg)) continue;
+    rows.push({ ...c, _segment: seg });
+  }
+  return rows;
+}
+function uniqueBy(a, f) { const s = new Set(); return a.filter((x) => { const k = f(x); if (s.has(k)) return false; s.add(k); return true; }); }
+
+function buildExport(play, toolId, { requireConsent }) {
+  const fmt = FORMATS[toolId];
+  let rows = audienceFor(play);
+  const consentMapped = std("contacts").length && Object.values(Store.tables).some((t) => t.role === "contacts" && t.mapping.consent_email);
+  const before = rows.length;
+  if (requireConsent && consentMapped) rows = rows.filter((c) => c.consent_email === true);
+  rows = rows.filter((c) => c.email || c.phone);
+  const minors = rows.filter((c) => c.age != null && c.age < 18).length;
+  rows = rows.filter((c) => c.age == null || c.age >= 18); // never export under-18s for marketing
+  const out = rows.map((c) => fmt.cols(c, `${play.id}-${slug(c._segment)}`)).filter((r) => Object.values(r).some((v) => v));
+  return { rows: out, before, consentMapped, minors, removedForConsent: requireConsent && consentMapped ? before - rows.length - minors : 0 };
+}
+
+function toCSV(rows) {
+  if (!rows.length) return "";
+  const cols = Object.keys(rows[0]);
+  const q = (v) => { const s = v == null ? "" : String(v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  return [cols.join(","), ...rows.map((r) => cols.map((c) => q(r[c])).join(","))].join("\r\n");
+}
+
+// In the hosted preview, files go through the viewer's save prompt; on a normal website, a plain browser download.
+let _dl;
+async function saveFile(name, data, type) {
+  if (typeof window.claude?.use === "function") {
+    _dl = _dl === undefined ? await window.claude.use("downloads") : _dl;
+    if (_dl) {
+      try { await _dl.save({ filename: name, data }); toast(`Saved ${name}`); }
+      catch (e) { toast(e?.code === "declined" ? "Download cancelled" : "This view cannot save files. Use Copy instead."); }
+      return;
+    }
+  }
+  const blob = data instanceof Blob ? data : new Blob([data], { type });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  toast(`Downloading ${name}`);
+}
+function downloadText(name, text, type = "text/csv") { return saveFile(name, text, type + ";charset=utf-8"); }
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); toast("Copied to clipboard"); return true; }
+  catch (e) { toast("Copy was blocked. Select the text and copy it manually."); return false; }
+}
+
+/* Views, routing, import, persistence. */
+"use strict";
+
+const UI = { view: "import", sql: "", lastResult: null, protectTable: null, cleanTable: null };
+const LS = { get(k, d) { try { const v = localStorage.getItem("mu_studio_" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("mu_studio_" + k, JSON.stringify(v)); } catch (e) {} } };
+
+const sourceTables = () => Object.values(Store.tables).filter((t) => !t.name.startsWith("std_"));
+const stdTables = () => Object.values(Store.tables).filter((t) => t.name.startsWith("std_"));
+
+function refreshAll() {
+  buildStandard();
+  for (const k of Object.keys(Results)) delete Results[k];
+  Store.segments = {};
+  updateStatus();
+}
+function ensureResults() { if (!Object.keys(Results).length && sourceTables().length) runAllAgents(); }
+
+function updateStatus() {
+  const src = sourceTables();
+  $("#status").textContent = src.length ? `${src.length} table${src.length > 1 ? "s" : ""} · ${fmtN(sum(src.map((t) => t.rows.length)))} rows${Store.sample ? " · sample data" : ""}` : "No data loaded";
+}
+
+// ---------- rendering helpers ----------
+function head(title, text, actions = "") { return `<div class="view-head"><div><h1>${title}</h1>${text ? `<p>${text}</p>` : ""}</div><div class="actions">${actions}</div></div>`; }
+function gridTable(rows, limit = 200, cols) {
+  if (!rows || !rows.length) return `<div class="empty">No rows</div>`;
+  cols = cols || Object.keys(rows.reduce((a, r) => Object.assign(a, r), {}));
+  const isNum = (c) => rows.slice(0, 50).every((r) => r[c] == null || typeof r[c] === "number");
+  const nc = new Set(cols.filter(isNum));
+  const cell = (v) => v == null ? `<span class="muted">null</span>` : typeof v === "number" ? esc(Number.isInteger(v) ? v : Math.round(v * 100) / 100) : typeof v === "object" ? esc(JSON.stringify(v)) : esc(v);
+  return `<div class="tablewrap"><table class="grid"><thead><tr>${cols.map((c) => `<th class="${nc.has(c) ? "num" : ""}">${esc(c)}</th>`).join("")}</tr></thead><tbody>${
+    rows.slice(0, limit).map((r) => `<tr>${cols.map((c) => `<td class="${nc.has(c) ? "num" : ""}" title="${esc(r[c] ?? "")}">${cell(r[c])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    ${rows.length > limit ? `<p class="small muted">Showing ${fmtN(limit)} of ${fmtN(rows.length)} rows.</p>` : ""}`;
+}
+function bars(chart) {
+  const max = chart.max || Math.max(...chart.items.map((i) => Math.abs(i.value) || 0)) || 1;
+  return `<div><h3 class="small">${esc(chart.title)}</h3><div class="bars">${chart.items.map((i) => `<div class="bar"><span title="${esc(i.label)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(i.label)}</span><span class="track"><i style="width:${Math.max(1, (Math.abs(i.value) / max) * 100)}%"></i></span><span class="v">${esc(i.display ?? fmtN(i.value))}</span></div>`).join("")}</div></div>`;
+}
+const SEV_LABEL = { critical: ["bad", "Act now"], warn: ["warn", "Improve"], info: ["info", "Note"], good: ["good", "Good"] };
+function findingHTML(f, i, agentId) {
+  const [cls, lab] = SEV_LABEL[f.sev];
+  return `<div class="finding ${f.sev}"><span class="stripe"></span><div><h3><span class="chip ${cls}">${lab}</span> ${esc(f.title)}</h3><p>${esc(f.text)}</p>${f.sql ? `<div class="tools"><button class="btn small" data-opensql="${agentId}:${i}">Open the SQL behind this</button></div>` : ""}</div></div>`;
+}
+function exportButtons(id, label = "Download CSV") { return `<button class="btn small" data-dl="${id}">${label}</button><button class="btn small" data-copy="${id}">Copy</button>`; }
+
+// ---------- views ----------
+const VIEWS = {};
+
+VIEWS.import = () => {
+  const src = sourceTables();
+  return head("Import your data", "Drag in exports from your shop, CRM, email and ad tools. Files are read by this browser and never uploaded.",
+    `<button class="btn primary" id="pick">Choose files</button>`) + `
+  <div class="stack">
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Drop files here or choose files">
+      <h2>Drop CSV or Excel files here</h2>
+      <div class="muted">Each file or Excel sheet becomes a table you can query with SQL. Known exports are recognised automatically.</div>
+      <div class="formats">.csv · .tsv · .xlsx · .xls · .json</div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h2>Loaded tables</h2>${src.length ? `<table class="plain" style="margin-top:8px"><thead><tr><th>Table</th><th>Recognised as</th><th class="num">Rows</th><th></th></tr></thead><tbody>${
+        src.map((t) => `<tr><td><code>${esc(t.name)}</code><div class="small muted">${esc(t.source)}</div></td><td>${t.shareSafe ? `<span class="chip good">share-safe copy</span>` : t.role ? `<span class="chip mark">${esc(SCHEMAS[t.role].label)}</span>` : `<span class="chip">not matched</span>`}</td><td class="num">${fmtN(t.rows.length)}</td><td><button class="btn small ghost" data-drop="${esc(t.name)}">Remove</button></td></tr>`).join("")}</tbody></table>
+        <div class="actions" style="margin-top:12px"><a class="btn primary" href="#data">Check the mapping →</a><a class="btn" href="#insights">Run the agents</a></div>` : `<div class="empty" style="margin-top:8px">Nothing loaded yet. Try a sample: <button class="btn small" id="sample-club">Football club</button> <button class="btn small" id="sample2">Online shop</button></div>`}</div>
+      <div class="panel"><h2>What to export</h2><table class="plain small" style="margin-top:8px"><tbody>
+        <tr><td><b>Contacts</b></td><td>CRM, Shopify customers, Klaviyo / Mailchimp / Brevo profiles</td></tr>
+        <tr><td><b>Orders</b></td><td>Shopify / WooCommerce orders, ticketing sales, till exports</td></tr>
+        <tr><td><b>Ads</b></td><td>Meta Ads Manager, Google Ads, TikTok Ads reports by day and campaign</td></tr>
+        <tr><td><b>Email</b></td><td>Campaign reports from Klaviyo, Mailchimp, Brevo or HubSpot</td></tr>
+        <tr><td><b>Team</b></td><td>Timesheets or task exports (Asana, Trello, Monday, Jira, a spreadsheet)</td></tr>
+        <tr><td><b>Attendance</b></td><td>Ticketing or turnstile reports: games attended per fan per season</td></tr>
+        <tr><td><b>Fan survey</b></td><td>Google Forms, Typeform or SurveyMonkey results with the fan ID</td></tr>
+        <tr><td><b>Partners</b></td><td>Partner list, inventory and rate card, social post exports (Meta Business Suite, TikTok)</td></tr>
+      </tbody></table>
+      <label class="check" style="margin-top:10px"><input type="checkbox" id="dayfirst" ${Settings.dayFirst ? "checked" : ""}> Dates are day first (03/04/2026 = 3 April)</label></div>
+    </div>
+  </div>`;
+};
+
+VIEWS.data = () => {
+  const src = sourceTables().filter((t) => !t.shareSafe);
+  if (!src.length) return head("Tables & mapping") + `<div class="empty">Import a file first.</div>`;
+  const roleOpts = (cur) => `<option value="">Not used by agents</option>` + Object.entries(SCHEMAS).map(([k, s]) => `<option value="${k}" ${cur === k ? "selected" : ""}>${s.label}</option>`).join("");
+  return head("Tables & mapping", "Tell the studio what each table is and which column means what. The agents read the standard tables (std_…) built from this mapping.") + `
+  <div class="stack">
+    <div class="panel"><h2>Standard tables</h2><div class="kpis" style="margin-top:10px">${Object.entries(SCHEMAS).map(([k, s]) => { const t = Store.tables[s.std]; return `<div class="kpi"><b>${t ? fmtN(t.rows.length) : "–"}</b><span><code>${s.std}</code><br>${s.label}</span></div>`; }).join("")}</div></div>
+    ${src.map((t) => {
+      const cols = t.columns.map((c) => c.name);
+      const fields = t.role ? Object.entries(SCHEMAS[t.role].fields) : [];
+      return `<div class="panel" data-table="${esc(t.name)}">
+        <div class="view-head" style="margin-bottom:10px"><div><h2><code>${esc(t.name)}</code></h2><p>${fmtN(t.rows.length)} rows · ${cols.length} columns · from ${esc(t.source)}</p></div>
+        <div class="actions"><label class="small">This table is <select data-role="${esc(t.name)}">${roleOpts(t.role)}</select></label></div></div>
+        ${t.role ? `<table class="plain small"><thead><tr><th>Standard field</th><th>Your column</th><th>Example</th></tr></thead><tbody>${fields.map(([f, def]) => {
+          const col = t.mapping[f]; const ex = col ? t.rows.find((r) => r[col] != null && r[col] !== "")?.[col] : null;
+          return `<tr><td><code>${f}</code>${SCHEMAS[t.role].key.includes(f) ? ` <span class="chip">key</span>` : ""}</td><td><select data-map="${esc(t.name)}" data-field="${f}"><option value="">—</option>${cols.map((c) => `<option ${c === col ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></td><td class="mono muted">${esc(ex ?? "")}</td></tr>`;
+        }).join("")}</tbody></table>` : `<p class="muted small">Not used by the agents. It is still available in the SQL workbench as <code>${esc(sqlName(t.name))}</code>.</p>`}
+        <details style="margin-top:10px"><summary class="small">Preview first rows</summary><div style="margin-top:8px">${gridTable(t.rows, 20)}</div></details>
+      </div>`;
+    }).join("")}
+  </div>`;
+};
+
+VIEWS.protect = () => {
+  const src = sourceTables().filter((t) => !t.shareSafe);
+  if (!src.length) return head("Clean & protect") + `<div class="empty">Import a file first.</div>`;
+  const pt = Store.tables[UI.protectTable] || src.find((t) => detectPII(t).length) || src[0]; UI.protectTable = pt.name;
+  const ct = Store.tables[UI.cleanTable] || src[0]; UI.cleanTable = ct.name;
+  const pii = detectPII(pt);
+  const tsel = (id, cur) => `<select id="${id}">${src.map((t) => `<option ${t.name === cur ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select>`;
+  return head("Clean & protect", "Fix common problems in place, and make a share-safe copy with personal data removed or hashed before anything is shared with an agency, a sponsor or us.") + `
+  <div class="grid2">
+    <div class="panel stack"><div><h2>Share-safe copy</h2><p class="muted small">Columns that look like personal data are listed with a suggested action. The original stays in this browser and is still used for your own exports.</p></div>
+      <label class="small">Table ${tsel("p-table", pt.name)}</label>
+      ${pii.length ? `<table class="plain small"><thead><tr><th>Column</th><th>Looks like</th><th>Action</th></tr></thead><tbody>${pii.map((p) => `<tr><td><code>${esc(p.column)}</code><div class="muted mono">${esc(String(p.example).slice(0, 24))}</div></td><td>${esc(p.kind)}</td><td><select data-pcol="${esc(p.column)}">${Object.entries(PROTECT_ACTIONS).map(([k, l]) => `<option value="${k}" ${k === defaultAction(p.kind) ? "selected" : ""}>${l}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table>
+        <div class="actions"><input type="text" id="p-name" value="${esc(pt.name)}_safe" aria-label="Name of the copy"><button class="btn primary" id="p-run">Create share-safe copy</button></div>
+        <p class="small muted">A SHA-256 hash hides the value but is still personal data under UK and EU GDPR (it is pseudonymised, not anonymous). Removing a column is the only way to be sure.</p>` : `<div class="empty">No personal data columns detected in this table.</div>`}
+    </div>
+    <div class="panel stack"><div><h2>Clean</h2><p class="muted small">Changes this table in place. Re-import the file to undo.</p></div>
+      <label class="small">Table ${tsel("c-table", ct.name)}</label>
+      <div><label class="check"><input type="checkbox" id="c-trim" checked> Trim spaces and double spaces</label>
+      <label class="check"><input type="checkbox" id="c-emails" checked> Lower-case email addresses</label>
+      <label class="check"><input type="checkbox" id="c-dates" checked> Convert dates to YYYY-MM-DD</label>
+      <label class="check"><input type="checkbox" id="c-dedupe" checked> Remove duplicates by <select id="c-key"><option value="">whole row</option>${ct.columns.map((c) => `<option ${/e_?mail|id$/i.test(c.name) && !/order/i.test(c.name) && c.name === (ct.mapping.email || ct.mapping.contact_id) ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label></div>
+      <div class="actions"><button class="btn primary" id="c-run">Clean table</button></div><div id="c-out"></div>
+    </div>
+  </div>`;
+};
+
+const RECIPES = [
+  ["Revenue by month", "SELECT MONTH_OF(order_date) AS month, COUNT(*) AS orders, ROUND(SUM(amount), 2) AS revenue\nFROM std_orders\nGROUP BY MONTH_OF(order_date)\nORDER BY month"],
+  ["Top 50 customers", "SELECT COALESCE(contact_id, email) AS customer, COUNT(*) AS orders,\n  ROUND(SUM(amount), 2) AS revenue, LATEST(order_date) AS last_order\nFROM std_orders\nGROUP BY COALESCE(contact_id, email)\nORDER BY revenue DESC\nLIMIT 50"],
+  ["Revenue by acquisition source", "SELECT c.source, COUNT(DISTINCT c.contact_id) AS buyers, ROUND(SUM(o.amount), 2) AS revenue\nFROM std_contacts c\nJOIN std_orders o ON o.contact_id = c.contact_id\nGROUP BY c.source\nORDER BY revenue DESC"],
+  ["Campaign return on ad spend", "SELECT platform, campaign, ROUND(SUM(spend), 2) AS spend, SUM(conversions) AS conversions,\n  ROUND(SAFE_DIV(SUM(spend), SUM(conversions)), 2) AS cost_per_conversion,\n  ROUND(SAFE_DIV(SUM(revenue), SUM(spend)), 2) AS roas\nFROM std_ads\nGROUP BY platform, campaign\nORDER BY roas DESC"],
+  ["Weekly spend by platform", "SELECT WEEK_OF([date]) AS week, platform, ROUND(SUM(spend), 2) AS spend\nFROM std_ads\nGROUP BY WEEK_OF([date]), platform\nORDER BY week, platform"],
+  ["Email clicks by weekday", "SELECT WEEKDAY(send_date) AS weekday, COUNT(*) AS campaigns,\n  ROUND(SAFE_DIV(SUM(clicks), SUM(sent)) * 100, 2) AS click_rate_pct\nFROM std_emails\nGROUP BY WEEKDAY(send_date)\nORDER BY click_rate_pct DESC"],
+  ["Team hours by task type", "SELECT task_type, ROUND(SUM(hours), 1) AS hours, COUNT(*) AS tasks\nFROM std_tasks\nGROUP BY task_type\nORDER BY hours DESC"],
+  ["Hours per person per week", "SELECT owner, WEEK_OF(start_date) AS week, SUM(hours) AS hours\nFROM std_tasks\nGROUP BY owner, WEEK_OF(start_date)\nORDER BY week, owner"],
+  ["Email consent coverage", "SELECT consent_email, COUNT(*) AS contacts\nFROM std_contacts\nGROUP BY consent_email"],
+  ["Duplicate email addresses", "SELECT email, COUNT(*) AS copies\nFROM std_contacts\nWHERE email IS NOT NULL\nGROUP BY email\nHAVING COUNT(*) > 1\nORDER BY copies DESC"],
+];
+
+// A recipe is offered only when every table it reads from is loaded.
+function recipeReady(q) { return [...q.matchAll(/(?:FROM|JOIN)\s+\[?([A-Za-z0-9_]+)\]?/gi)].every((m) => Store.tables[m[1]]); }
+
+VIEWS.sql = () => {
+  const all = Object.values(Store.tables);
+  const saved = LS.get("queries", []);
+  if (!UI.sql) UI.sql = all.length ? (has("orders") ? (RECIPES.find(([, q]) => recipeReady(q)) || RECIPES[0])[1] : `SELECT * FROM ${sqlName(all[0].name)} LIMIT 100`) : "SELECT 1 AS hello";
+  return head("SQL workbench", "Standard SQL on your tables, running in this browser. Ctrl+Enter (⌘+Enter) runs the query. Click a table or column to insert it.") + `
+  <div class="sqlbox">
+    <div class="panel tree">${all.length ? all.map((t) => `<details ${t.name.startsWith("std_") ? "open" : ""}><summary data-ins="${esc(sqlName(t.name))}">${esc(t.name)} <span class="muted">${fmtN(t.rows.length)}</span></summary>${t.columns.map((c) => `<div class="col" data-ins="${esc(/^[a-z_][a-z0-9_]*$/.test(c.name) ? c.name : sqlName(c.name))}"><span>${esc(c.name)}</span><span class="muted">${c.type}</span></div>`).join("")}</details>`).join("") : `<p class="muted">No tables yet.</p>`}
+      <details open><summary>Helpers</summary><div class="small muted" style="padding:4px 0 0 14px;line-height:1.7"><code>LATEST(col)</code> <code>EARLIEST(col)</code><br><code>DAYS_BETWEEN(a, b)</code><br><code>WEEKDAY(d)</code> <code>MONTH_OF(d)</code> <code>WEEK_OF(d)</code><br><code>SAFE_DIV(a, b)</code> <code>SHA256(v)</code></div></details>
+    </div>
+    <div class="stack">
+      <div class="panel stack">
+        <div class="recipes">${RECIPES.map(([n, q], i) => recipeReady(q) ? `<button class="btn small" data-recipe="${i}">${esc(n)}</button>` : "").join("")}${saved.map((q, i) => `<button class="btn small ghost" data-saved="${i}" title="Saved query">★ ${esc(q.name)}</button>`).join("")}</div>
+        <textarea class="sql" id="sql" spellcheck="false" aria-label="SQL query">${esc(UI.sql)}</textarea>
+        <div class="actions"><button class="btn primary" id="run">Run</button><button class="btn" id="savequery">Save query</button>${saved.length ? `<button class="btn ghost small" id="clearqueries">Forget saved queries</button>` : ""}<span class="small muted" id="sqlmeta"></span></div>
+      </div>
+      <div class="panel" id="result"><div class="empty">Run a query to see results.</div></div>
+    </div>
+  </div>`;
+};
+
+function runQuery() {
+  const q = $("#sql").value; UI.sql = q;
+  const out = $("#result"); const t0 = performance.now();
+  try {
+    let res = runSql(q);
+    if (!Array.isArray(res)) res = [{ result: res }];
+    res = res.map((r) => (r && typeof r === "object" ? r : { value: r }));
+    UI.lastResult = res;
+    $("#sqlmeta").textContent = `${fmtN(res.length)} rows · ${Math.round(performance.now() - t0)} ms`;
+    out.innerHTML = `<div class="view-head" style="margin-bottom:10px"><h2>Result</h2><div class="actions">${exportButtons("result")}<button class="btn small" data-dlx="result">Download Excel</button><input type="text" id="saveas" placeholder="new_table_name" style="width:150px" aria-label="Table name"><button class="btn small" id="savetable">Save as table</button></div></div>${gridTable(res, 500)}`;
+  } catch (e) { UI.lastResult = null; $("#sqlmeta").textContent = ""; out.innerHTML = `<h2>Error</h2><p class="err">${esc(e.message || e)}</p><p class="small muted">Column names with spaces or capitals need square brackets, for example <code>[Order Date]</code>. Text values use single quotes.</p>`; }
+}
+
+VIEWS.insights = () => {
+  ensureResults();
+  return head("Insight agents", "Each agent runs a set of checks on the standard tables and explains what it found. Every number can be traced to the SQL that produced it.",
+    `<button class="btn primary" id="runall">Run all agents</button>`) + `<div class="stack">${AGENTS.map((a) => {
+    const r = Results[a.id];
+    return `<div class="panel"><div class="view-head" style="margin-bottom:8px"><div><h2>${a.icon} ${esc(a.name)}</h2><p>${esc(a.purpose)}</p></div><div class="actions">${a.params?.rate != null ? `<label class="small">Team cost per hour £<input type="number" id="rate" value="${a.params.rate}" min="1" style="width:70px"></label>` : ""}${r?.ranAt ? `<span class="small muted">Ran ${r.ranAt}</span>` : ""}</div></div>
+      ${!r ? `<div class="empty">Not run yet.</div>` : r.missing ? `<div class="empty">${esc(r.missing)}</div>` : r.error ? `<p class="err">${esc(r.error)}</p>` : `
+        <div class="kpis">${(r.kpis || []).map(([l, v]) => `<div class="kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("")}</div>
+        <div class="grid2" style="margin-top:12px"><div>${(r.findings || []).map((f, i) => findingHTML(f, i, a.id)).join("")}</div><div class="stack">${(r.charts || []).map(bars).join("")}</div></div>
+        ${r.table ? `<h3 class="small" style="margin-top:12px">${esc(r.table.title)}</h3>${gridTable(r.table.rows, 50, r.table.columns)}` : ""}
+        ${r.note ? `<p class="small muted">${esc(r.note)}</p>` : ""}`}
+    </div>`;
+  }).join("")}</div>`;
+};
+
+VIEWS.playbooks = () => {
+  ensureResults();
+  const tools = Store.tools; const consent = LS.get("consent", true);
+  const plays = PLAYS.filter((p) => { try { return p.when(); } catch (e) { return false; } });
+  const actions = ACTIONS.filter((p) => { try { return p.when(); } catch (e) { return false; } });
+  const chosen = (kind) => [...tools].filter((t) => TOOLS[t]?.kind === kind);
+  return head("Playbooks & exports", "Marketing plays to run in the tools you already pay for. The studio prepares the audience files; you upload them to your own accounts, so the data stays between you and those services.") + `
+  <div class="stack">
+    <div class="panel"><h2>Tools you use</h2><div class="toolgrid" style="margin-top:8px">${Object.entries(TOOLS).map(([k, t]) => `<label class="check"><input type="checkbox" data-tool="${k}" ${tools.has(k) ? "checked" : ""}> ${t.name}</label>`).join("")}</div>
+      <label class="check" style="margin-top:8px"><input type="checkbox" id="consent" ${consent ? "checked" : ""}> Only include contacts who gave marketing consent (recommended)</label>
+      ${!tools.size ? `<p class="small muted">No tools yet? Brevo, Mailchimp, Klaviyo and HubSpot all offer free plans that are enough to start; check their current limits before choosing.</p>` : ""}</div>
+    ${!plays.length && !actions.length ? `<div class="empty">Import orders (and contacts, ads or email results) to unlock playbooks.</div>` : ""}
+    ${plays.map((p) => {
+      const n = audienceFor(p).length; const imp = p.impact();
+      const email = p.channels.includes("email") ? chosen("email") : []; const ads = p.channels.includes("ads") ? chosen("ads") : [];
+      return `<div class="panel"><div class="view-head" style="margin-bottom:6px"><div><h2>${esc(p.title)}</h2><p>${esc(p.why())}</p></div><span class="chip mark">${fmtN(n)} people</span></div>
+        ${imp ? `<p class="small"><b>Possible impact:</b> ${esc(imp)}</p>` : ""}
+        <div class="grid2">
+          <div>${p.cadence ? `<h3 class="small">Message plan</h3><ol class="steps small">${p.cadence.map((c) => `<li>${esc(c)}</li>`).join("")}</ol>` : ""}${p.adsUse ? `<h3 class="small" style="margin-top:8px">In ad platforms</h3><p class="small">${esc(p.adsUse)}</p>` : ""}</div>
+          <div class="stack">${[...email, ...ads].map((tid) => { const r = buildExport(p, tid, { requireConsent: consent }); const steps = (EMAIL_STEPS[tid] || ADS_STEPS[tid]);
+            return `<div><h3 class="small">${TOOLS[tid].name}</h3><ol class="steps small">${steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
+              <div class="actions" style="margin-top:6px">${r.rows.length ? exportButtons(`play:${p.id}:${tid}`, `Download ${FORMATS[tid].label} (${fmtN(r.rows.length)})`) : `<span class="small muted">No contacts with ${FORMATS[tid].hashed ? "email or phone" : "an email address"}${r.removedForConsent ? " and consent" : ""}.</span>`}</div>
+              ${r.removedForConsent ? `<p class="small muted">${fmtN(r.removedForConsent)} left out: no marketing consent.</p>` : ""}${r.minors ? `<p class="small muted">${fmtN(r.minors)} under-18s left out.</p>` : ""}${!r.consentMapped && consent ? `<p class="small muted">Consent column not mapped, so nobody was filtered. Map <code>consent_email</code> on Tables &amp; mapping.</p>` : ""}</div>`; }).join("")
+            || `<p class="small muted">Tick ${p.channels.map((c) => c === "email" ? "an email tool" : "an ad platform").join(" or ")} above to get the setup steps and file.</p>`}</div>
+        </div></div>`;
+    }).join("")}
+    ${actions.length ? `<div class="panel"><h2>Changes to make inside your tools</h2>${actions.map((a) => { const st = Object.entries(a.steps).filter(([k]) => k === "_" || tools.has(k));
+      return `<div class="finding warn"><span class="stripe"></span><div><h3>${esc(a.title)}</h3>${st.length ? `<ul class="steps small">${st.map(([k, s]) => `<li>${k === "_" ? "" : `<b>${TOOLS[k].name}:</b> `}${esc(s)}</li>`).join("")}</ul>` : `<p class="small muted">Tick the tools you use to see the steps.</p>`}</div></div>`; }).join("")}</div>` : ""}
+  </div>`;
+};
+
+function reportText() {
+  ensureResults();
+  const lines = [`# Marketing data review`, `Prepared with Torcidata studio on ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}${Store.sample ? " (sample data)" : ""}.`, ""];
+  const all = [];
+  for (const a of AGENTS) { const r = Results[a.id]; if (r?.findings) for (const f of r.findings) all.push({ ...f, agent: a.name }); }
+  const top = all.filter((f) => f.sev === "critical" || (f.sev === "warn" && f.agent !== "Data health")).sort(sevSort).slice(0, 6);
+  if (top.length) { lines.push("## Priorities", ...top.map((f, i) => `${i + 1}. ${f.title}. ${f.text}`), ""); }
+  for (const a of AGENTS) {
+    const r = Results[a.id]; if (!r || r.missing || r.error) continue;
+    lines.push(`## ${a.name}`);
+    if (r.kpis?.length) lines.push(r.kpis.map(([l, v]) => `${l}: ${v}`).join(" · "), "");
+    for (const f of r.findings || []) lines.push(`- [${SEV_LABEL[f.sev][1]}] ${f.title}. ${f.text}`);
+    lines.push("");
+  }
+  const plays = PLAYS.filter((p) => { try { return p.when(); } catch (e) { return false; } });
+  if (plays.length) { lines.push("## Recommended plays"); for (const p of plays) { const imp = p.impact(); lines.push(`- ${p.title}: ${fmtN(audienceFor(p).length)} people. ${p.why()}${imp ? " " + imp : ""}`); } lines.push(""); }
+  lines.push("Estimates are indicative and based only on the files provided. No personal data is included in this report.");
+  return lines.join("\n");
+}
+
+VIEWS.report = () => {
+  if (!sourceTables().length) return head("Report") + `<div class="empty">Import data and run the agents first.</div>`;
+  const text = reportText();
+  return head("Report", "A plain-text summary of every agent's findings, ready to paste into an email, a document or a slide. It contains totals and findings only, no personal data.",
+    `<button class="btn primary" data-copy="report">Copy report</button><button class="btn" data-dl="report">Download .md</button>`) + `<div class="panel"><pre class="out" style="max-height:none" id="report-text">${esc(text)}</pre></div>`;
+};
+
+VIEWS.privacy = () => head("How your data is handled", "The studio is built so that customer data never reaches Torcidata.") + `
+  <div class="grid2">
+    <div class="panel stack"><h2>What happens to your files</h2><ul class="steps">
+      <li>Files are opened by your browser and processed in this tab's memory. They are not uploaded to any server, ours included.</li>
+      <li>The page loads two open-source libraries (SheetJS for spreadsheets, AlaSQL for SQL). Only code is downloaded; no data is sent. The self-hosted version ships these files itself and its security policy blocks every network request.</li>
+      <li><b>Keep in this browser</b> saves tables in this browser's own storage on this device. <b>Clear all</b> deletes them. Nobody else can see them.</li>
+      <li>Closing the tab without saving removes everything.</li></ul></div>
+    <div class="panel stack"><h2>Your responsibilities under GDPR</h2><ul class="steps">
+      <li>You remain the data controller. The studio is a tool you run, like a spreadsheet; Torcidata does not receive or process the data.</li>
+      <li>Audience files go from your device to tools you already contract with (Klaviyo, Meta and so on). Their data processing terms cover that upload.</li>
+      <li>Keep the consent filter on for marketing exports, and only upload customer lists to ad platforms if your privacy notice says you do.</li>
+      <li>Hashed emails and phone numbers are pseudonymised, not anonymous. Treat them as personal data.</li>
+      <li>If you want Torcidata to look at your data, send a share-safe copy (Clean &amp; protect) with personal columns removed. Anything else needs a data processing agreement first.</li></ul></div>
+    <div class="panel stack"><h2>How to check this yourself</h2><p>Open your browser's developer tools, choose the Network tab, then import a file and run the agents. No request carries your data.</p></div>
+    <div class="panel stack"><h2>Limits</h2><p>Everything runs on your computer, so very large files (several hundred thousand rows) depend on its memory. Split exports by date range if the page becomes slow.</p></div>
+  </div>`;
+
+// ---------- routing ----------
+function render() {
+  const v = (location.hash || "#import").slice(1);
+  UI.view = VIEWS[v] ? v : "import";
+  $$(".rail a").forEach((a) => a.classList.toggle("on", a.dataset.v === UI.view));
+  $("#view").innerHTML = VIEWS[UI.view]();
+  bindView();
+}
+
+function bindView() {
+  const v = $("#view");
+  const drop = $("#drop");
+  if (drop) {
+    drop.addEventListener("click", () => $("#file-input").click());
+    drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#file-input").click(); } });
+  }
+  $("#pick")?.addEventListener("click", () => $("#file-input").click());
+  $("#sample2")?.addEventListener("click", () => loadSample("shop"));
+  $("#sample-club")?.addEventListener("click", () => loadSample("club"));
+  $("#dayfirst")?.addEventListener("change", (e) => { Settings.dayFirst = e.target.checked; LS.set("dayFirst", Settings.dayFirst); refreshAll(); toast("Date format updated"); });
+  v.querySelectorAll("[data-drop]").forEach((b) => b.addEventListener("click", () => { dropTable(b.dataset.drop); refreshAll(); render(); }));
+  // mapping
+  v.querySelectorAll("[data-role]").forEach((s) => s.addEventListener("change", () => { const t = Store.tables[s.dataset.role]; t.role = s.value || null; t.mapping = t.role ? autoMap(t.role, t.columns.map((c) => c.name)) : {}; refreshAll(); render(); }));
+  v.querySelectorAll("[data-map]").forEach((s) => s.addEventListener("change", () => { const t = Store.tables[s.dataset.map]; if (s.value) t.mapping[s.dataset.field] = s.value; else delete t.mapping[s.dataset.field]; refreshAll(); render(); }));
+  // protect & clean
+  $("#p-table")?.addEventListener("change", (e) => { UI.protectTable = e.target.value; render(); });
+  $("#c-table")?.addEventListener("change", (e) => { UI.cleanTable = e.target.value; render(); });
+  $("#p-run")?.addEventListener("click", () => {
+    const t = Store.tables[UI.protectTable]; const plan = {};
+    v.querySelectorAll("[data-pcol]").forEach((s) => { plan[s.dataset.pcol] = s.value; });
+    const name = $("#p-name").value.trim() || t.name + "_safe";
+    if (Store.tables[slug(name)]) dropTable(slug(name));
+    const c = applyProtection(t, plan, name); c.role = null; c.mapping = {}; c.shareSafe = true;
+    updateStatus(); toast(`Created ${c.name}`); location.hash = "#sql"; UI.sql = `SELECT * FROM ${sqlName(c.name)} LIMIT 100`; render();
+  });
+  $("#c-run")?.addEventListener("click", () => {
+    const t = Store.tables[UI.cleanTable];
+    const ch = cleanTable(t, { trim: $("#c-trim").checked, emails: $("#c-emails").checked, dates: $("#c-dates").checked, dedupe: $("#c-dedupe").checked, dedupeKey: $("#c-key").value || null });
+    refreshAll(); $("#c-out").innerHTML = `<ul class="steps small">${ch.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`; toast("Table cleaned");
+  });
+  // sql
+  const ta = $("#sql");
+  if (ta) {
+    ta.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); runQuery(); }
+      if (e.key === "Tab") { e.preventDefault(); const s = ta.selectionStart; ta.setRangeText("  ", s, ta.selectionEnd, "end"); }
+    });
+    ta.addEventListener("input", () => { UI.sql = ta.value; });
+    $("#run").addEventListener("click", runQuery);
+    v.querySelectorAll("[data-ins]").forEach((el) => el.addEventListener("click", (e) => { if (el.tagName === "SUMMARY" && e.detail === 1 && !e.shiftKey) { /* toggles open */ } ta.focus(); ta.setRangeText(el.dataset.ins + " ", ta.selectionStart, ta.selectionEnd, "end"); UI.sql = ta.value; }));
+    v.querySelectorAll("[data-recipe]").forEach((b) => b.addEventListener("click", () => { ta.value = UI.sql = RECIPES[+b.dataset.recipe][1]; runQuery(); }));
+    v.querySelectorAll("[data-saved]").forEach((b) => b.addEventListener("click", () => { ta.value = UI.sql = LS.get("queries", [])[+b.dataset.saved].sql; runQuery(); }));
+    $("#savequery").addEventListener("click", () => {
+      const first = ta.value.trim().split("\n")[0].replace(/^--\s*/, "");
+      const name = /^--/.test(ta.value.trim()) ? first.slice(0, 40) : `Query ${LS.get("queries", []).length + 1}`;
+      const q = LS.get("queries", []); q.push({ name, sql: ta.value }); LS.set("queries", q); toast(`Saved as "${name}". Start a query with -- a name to name it.`); render();
+    });
+    $("#clearqueries")?.addEventListener("click", () => { LS.set("queries", []); render(); });
+    if (Object.keys(Store.tables).length) runQuery();
+  }
+  // insights
+  $("#runall")?.addEventListener("click", () => { runAllAgents(); render(); toast("Agents finished"); });
+  $("#rate")?.addEventListener("change", (e) => { const a = AGENTS.find((x) => x.id === "team"); a.params.rate = Math.max(1, +e.target.value || 35); runAgent(a); render(); });
+  v.querySelectorAll("[data-opensql]").forEach((b) => b.addEventListener("click", () => { const [aid, i] = b.dataset.opensql.split(":"); UI.sql = Results[aid].findings[+i].sql; location.hash = "#sql"; }));
+  // playbooks
+  v.querySelectorAll("[data-tool]").forEach((c) => c.addEventListener("change", () => { c.checked ? Store.tools.add(c.dataset.tool) : Store.tools.delete(c.dataset.tool); LS.set("tools", [...Store.tools]); render(); }));
+  $("#consent")?.addEventListener("change", (e) => { LS.set("consent", e.target.checked); render(); });
+}
+
+// downloads and copies, delegated
+function payload(id) {
+  if (id === "result") return { name: "query_result.csv", text: toCSV(UI.lastResult || []) };
+  if (id === "report") return { name: "marketing_review.md", text: reportText(), type: "text/markdown" };
+  if (id.startsWith("play:")) {
+    const [, pid, tid] = id.split(":"); const p = PLAYS.find((x) => x.id === pid);
+    const r = buildExport(p, tid, { requireConsent: LS.get("consent", true) });
+    return { name: `${pid}_${tid}_${new Date().toISOString().slice(0, 10)}.csv`, text: toCSV(r.rows) };
+  }
+}
+document.addEventListener("click", (e) => {
+  const dl = e.target.closest("[data-dl]"), cp = e.target.closest("[data-copy]"), dx = e.target.closest("[data-dlx]");
+  if (dl) { const p = payload(dl.dataset.dl); downloadText(p.name, p.text, p.type); }
+  if (cp) { copyText(payload(cp.dataset.copy).text); }
+  if (dx && UI.lastResult) {
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(UI.lastResult), "Result");
+    const buf = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+    saveFile("query_result.xlsx", new Blob([buf]), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  }
+  if (e.target.id === "savetable" && UI.lastResult) {
+    const name = $("#saveas").value.trim(); if (!name) { toast("Give the table a name first"); return; }
+    const t = registerTable(name, UI.lastResult.map((r) => ({ ...r })), { source: "saved query", role: null, derived: true });
+    t.derived = false; t.role = null; t.mapping = {}; t.fromQuery = true; updateStatus(); toast(`Saved as ${t.name}`); render();
+  }
+});
+
+// ---------- import ----------
+async function readFile(file) {
+  const ext = file.name.split(".").pop().toLowerCase();
+  if (ext === "json") {
+    const data = JSON.parse(await file.text()); const rows = Array.isArray(data) ? data : Object.values(data).find(Array.isArray) || [];
+    return [[file.name, rows.filter((r) => r && typeof r === "object")]];
+  }
+  if (ext === "csv" || ext === "tsv" || ext === "txt") {
+    let text = await file.text(); if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+    const wb = XLSX.read(text, { type: "string", raw: true, FS: ext === "tsv" ? "\t" : undefined });
+    return [[file.name, XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: null, raw: true })]];
+  }
+  const wb = XLSX.read(await file.arrayBuffer(), { type: "array", cellDates: true });
+  return wb.SheetNames.map((s) => [wb.SheetNames.length > 1 ? `${file.name.replace(/\.[^.]+$/, "")}_${s}` : file.name, XLSX.utils.sheet_to_json(wb.Sheets[s], { defval: null, raw: true })]).filter(([, r]) => r.length);
+}
+
+async function importFiles(files) {
+  const added = []; const errors = [];
+  for (const f of files) {
+    try { for (const [name, rows] of await readFile(f)) { if (!rows.length) { errors.push(`${name}: no rows`); continue; } added.push(registerTable(name, rows, { source: f.name })); } }
+    catch (e) { errors.push(`${f.name}: ${e.message || e}`); }
+  }
+  if (added.length && Store.sample) { Store.sample = false; }
+  refreshAll(); render();
+  toast(added.length ? `Imported ${added.map((t) => t.name).join(", ")}${errors.length ? ` · ${errors.length} failed` : ""}` : `Nothing imported. ${errors.join("; ")}`);
+}
+
+function loadSample(kind = "club") {
+  for (const t of Object.values(Store.tables)) dropTable(t.name);
+  const s = kind === "club" ? makeClubSample() : makeSample();
+  for (const [name, rows] of Object.entries(s)) registerTable(name, rows, { source: name + (kind === "club" ? ` (${CLUB.name}, fictional)` : " (fictional)") });
+  UI.sql = ""; UI.lastResult = null;
+  Store.sample = true; refreshAll(); runAllAgents();
+  if (!Store.tools.size) { ["klaviyo", "meta", "google"].forEach((t) => Store.tools.add(t)); LS.set("tools", [...Store.tools]); }
+  toast(kind === "club" ? `Sample loaded: ${CLUB.name}, a fictional Championship club` : "Sample loaded: a fictional online shop"); if (UI.view === "import") location.hash = "#insights"; else render();
+}
+
+// ---------- keep in this browser (IndexedDB) ----------
+function idb() { return new Promise((res, rej) => { const r = indexedDB.open("mu_studio", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function idbSet(k, v) { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction("kv", "readwrite"); tx.objectStore("kv").put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
+async function idbGet(k) { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction("kv"); const q = tx.objectStore("kv").get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+
+async function saveLocal() {
+  try {
+    const tables = sourceTables().map((t) => ({ name: t.name, rows: t.rows, source: t.source, role: t.role, mapping: t.mapping, shareSafe: !!t.shareSafe }));
+    await idbSet("state", { tables, sample: Store.sample, savedAt: new Date().toISOString() });
+    toast(`Saved ${tables.length} tables in this browser`);
+  } catch (e) { toast("This browser would not allow saving here. Your data is still loaded."); }
+}
+async function restoreLocal(quiet) {
+  try {
+    const s = await idbGet("state");
+    if (!s?.tables?.length) { if (!quiet) toast("Nothing saved in this browser"); return false; }
+    for (const t of sourceTables()) dropTable(t.name);
+    for (const t of s.tables) { const n = registerTable(t.name, t.rows, { source: t.source, role: t.role, mapping: t.mapping, replace: true }); n.role = t.role; n.mapping = t.mapping || {}; n.shareSafe = t.shareSafe; }
+    Store.sample = !!s.sample; refreshAll(); render();
+    toast(`Restored ${s.tables.length} tables saved ${new Date(s.savedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}`);
+    return true;
+  } catch (e) { if (!quiet) toast("Nothing could be restored from this browser"); return false; }
+}
+async function clearAll() {
+  for (const t of Object.values(Store.tables)) dropTable(t.name);
+  Store.sample = false; refreshAll();
+  try { await idbSet("state", null); } catch (e) {}
+  UI.sql = ""; UI.lastResult = null; render(); toast("Cleared from memory and from this browser's storage");
+}
+
+// ---------- start ----------
+function start() {
+  installSqlHelpers();
+  Settings.dayFirst = LS.get("dayFirst", true);
+  for (const t of LS.get("tools", [])) Store.tools.add(t);
+  const input = $("#file-input");
+  input.addEventListener("change", () => { if (input.files.length) importFiles([...input.files]); input.value = ""; });
+  // Drag and drop works anywhere on the page.
+  let depth = 0;
+  document.addEventListener("dragenter", (e) => { if (e.dataTransfer?.types?.includes("Files")) { e.preventDefault(); depth++; $("#drop")?.classList.add("over"); } });
+  document.addEventListener("dragover", (e) => { if (e.dataTransfer?.types?.includes("Files")) e.preventDefault(); });
+  document.addEventListener("dragleave", () => { if (--depth <= 0) { depth = 0; $("#drop")?.classList.remove("over"); } });
+  document.addEventListener("drop", (e) => { if (!e.dataTransfer?.files?.length) return; e.preventDefault(); depth = 0; $("#drop")?.classList.remove("over"); importFiles([...e.dataTransfer.files]); });
+  $("#btn-sample").addEventListener("click", () => loadSample("club"));
+  $("#btn-sample-shop")?.addEventListener("click", () => loadSample("shop"));
+  $("#btn-save").addEventListener("click", saveLocal);
+  $("#btn-restore").addEventListener("click", () => restoreLocal(false));
+  $("#btn-clear").addEventListener("click", clearAll);
+  window.addEventListener("hashchange", render);
+  updateStatus(); render();
+}
+
+/* Football: sponsorship and matchday agent, season ticket plays and SQL recipes.
+   Works on the standard attendance and survey tables plus any imported table that looks like
+   a partner list, an inventory, social posts, social audience or fixtures (found by their columns). */
+"use strict";
+
+function findTable(cols) {
+  return Object.values(Store.tables).find((t) => !t.name.startsWith("std_") && !t.shareSafe && cols.every((c) => t.columns.some((x) => normHeader(x.name) === c))) || null;
+}
+function colOf(t, norm) { return t.columns.find((x) => normHeader(x.name) === norm)?.name; }
+const pctOf = (a, b) => (b ? a / b : null);
+const currentSeason = () => std("attendance").map((r) => r.season).filter(Boolean).sort().pop() || null;
+const previousSeason = () => { const s = [...new Set(std("attendance").map((r) => r.season).filter(Boolean))].sort(); return s.length > 1 ? s[s.length - 2] : null; };
+
+// Season ticket holders per season, from ticket sales (product name contains "season ticket" and the season).
+function seasonTicketHolders(season) {
+  const out = new Set(); if (!season) return out;
+  for (const o of std("orders")) if (o.contact_id && /season ticket/i.test(o.product_category || "") && String(o.product_category).includes(season)) out.add(o.contact_id);
+  return out;
+}
+
+// Category opportunities: survey "plan to change" answers, matched against current partners.
+const SPONSOR_CATS = [
+  { label: "Mobile network", field: "change_mobile", re: /mobile|telecom|network|wireless/i, asset: "Official mobile network partner" },
+  { label: "Cars", field: "change_car", re: /car|motor|auto|vehicle/i, asset: "Front-of-shirt partner audience or official car partner" },
+  { label: "Energy", field: "change_energy", re: /energy|power|electric/i, asset: "Official energy partner" },
+  { label: "Broadband", field: "change_broadband", re: /broadband|internet|fibre|fiber/i, asset: "Official broadband partner" },
+  { label: "Banking", field: "change_bank", re: /bank|financial|fintech/i, asset: "Official banking partner" },
+];
+
+AGENTS.push({
+  id: "sponsor", name: "Sponsorship & matchday", needs: [], icon: "◎",
+  purpose: "Turns attendance, fan survey, social and partner data into evidence for sponsors: who the fans are, which categories are in the market, and which partners need attention.",
+  run() {
+    const att = std("attendance"), sv = std("survey"), contacts = std("contacts");
+    const sponsors = findTable(["partner", "category", "annual_fee"]);
+    const inv = findTable(["asset", "status", "rate_card_per_season"]);
+    const posts = findTable(["post_type", "partner_tagged", "impressions", "engagements"]);
+    const aud = findTable(["platform", "followers"]);
+    const fixtures = findTable(["opponent", "attendance", "venue"]);
+    if (!att.length && !sv.length && !sponsors && !fixtures) return { missing: "Import attendance (scans per fan), a fan survey, a partner list or fixtures with attendance. Load the football club sample to see it working." };
+    const findings = [], charts = [], kpis = [];
+    let table = null;
+    const today = new Date().toISOString().slice(0, 10);
+    const byId = new Map(contacts.map((c) => [c.contact_id, c]));
+
+    // --- crowd ---
+    if (fixtures) {
+      const c = (n) => colOf(fixtures, n);
+      const home = fixtures.rows.filter((r) => /home/i.test(r[c("venue")]) && parseNumber(r[c("attendance")]) > 0 && /championship|league|premier/i.test(r[c("competition")] || "league"));
+      const seasons = [...new Set(home.map((r) => r[c("season")]).filter(Boolean))].sort();
+      const avg = (rows) => rows.length ? sum(rows.map((r) => parseNumber(r[c("attendance")]))) / rows.length : null;
+      const cur = seasons.length ? home.filter((r) => r[c("season")] === seasons[seasons.length - 1]) : home;
+      const prev = seasons.length > 1 ? home.filter((r) => r[c("season")] === seasons[seasons.length - 2]) : [];
+      kpis.push(["Average home league crowd", fmtN(avg(cur))]);
+      if (prev.length) { const ch = avg(cur) / avg(prev) - 1; findings.push(F(ch >= 0 ? "good" : "warn", `Home league crowds ${ch >= 0 ? "up" : "down"} ${fmtPct(Math.abs(ch))} on last season`, `${fmtN(avg(cur))} this season against ${fmtN(avg(prev))}. Sponsors pay for audience, so quote the current figure and the trend in every proposal.`,
+        `SELECT Season, COUNT(*) AS home_games, ROUND(AVG(Attendance)) AS avg_attendance, MAX(Attendance) AS best FROM ${sqlName(fixtures.name)} WHERE Venue = 'Home' AND Competition = 'Championship' AND Attendance > 0 GROUP BY Season`)); }
+      const kickoff = c("kick_off"), tv = c("tv");
+      if (kickoff) {
+        const mid = home.filter((r) => /19:|20:/.test(r[kickoff]) && !(tv && r[tv]));
+        const sat3 = home.filter((r) => r[kickoff] === "15:00");
+        if (mid.length && sat3.length) { const gap = 1 - avg(mid) / avg(sat3);
+          findings.push(F("info", `Evening games draw ${fmtPct(gap, 0)} fewer than Saturday 3pm`, `${fmtN(avg(mid))} against ${fmtN(avg(sat3))}. Package evening fixtures for partners as ticket giveaways or staff nights: empty seats cost the club nothing and give the partner a reason to activate.`,
+            `SELECT [Kick-off], COUNT(*) AS games, ROUND(AVG(Attendance)) AS avg_attendance FROM ${sqlName(fixtures.name)} WHERE Venue = 'Home' AND Attendance > 0 GROUP BY [Kick-off]`)); }
+      }
+    }
+    // --- reach and frequency ---
+    const season = currentSeason();
+    if (att.length && season) {
+      const curAtt = att.filter((r) => r.season === season && r.games_attended > 0);
+      const avail = Math.max(...att.filter((r) => r.season === season).map((r) => r.games_available || 0), 1);
+      const buckets = { "1 game": 0, "2–3 games": 0, "4–6 games": 0, "Most games (7+)": 0 };
+      const share = avail >= 10 ? [1, 3, Math.round(avail * 0.5)] : [1, 3, Math.round(avail * 0.75)];
+      const labels = ["1 game", `2–${share[1]} games`, `${share[1] + 1}–${share[2]} games`, `${share[2] + 1}+ games`];
+      const counts = [0, 0, 0, 0];
+      for (const r of curAtt) { const g = r.games_attended; counts[g <= 1 ? 0 : g <= share[1] ? 1 : g <= share[2] ? 2 : 3]++; }
+      const reach = curAtt.length, visits = sum(curAtt.map((r) => r.games_attended));
+      kpis.push(["Different fans in the ground", fmtN(reach)], ["Average visits per fan", (visits / reach).toFixed(1)]);
+      charts.push({ title: `How often fans came, ${season} (${avail} home league games)`, items: labels.map((l, i) => ({ label: l, value: counts[i], display: fmtN(counts[i]) })) });
+      findings.push(F("info", `${fmtN(reach)} different fans came to at least one game in ${season}`, `${fmtPct(counts[3] / reach, 0)} came to more than ${share[2]} games, so pitchside and concourse partners reach a core audience again and again; the other ${fmtPct(1 - counts[3] / reach, 0)} are occasional fans that digital and ticketing assets reach better.`,
+        `SELECT CASE WHEN games_attended >= ${share[2] + 1} THEN 'most games' WHEN games_attended >= 2 THEN 'some games' ELSE 'one game' END AS frequency, COUNT(*) AS fans\nFROM std_attendance WHERE season = '${season}' AND games_attended > 0\nGROUP BY CASE WHEN games_attended >= ${share[2] + 1} THEN 'most games' WHEN games_attended >= 2 THEN 'some games' ELSE 'one game' END`));
+      const early = curAtt.filter((r) => r.mins_before_kickoff >= 30).length;
+      if (early) findings.push(F("info", `${fmtPct(early / reach, 0)} of fans are inside the ground 30+ minutes before kick-off`, "That pre-match window is the time partners can sample products, run competitions or sell on the concourse. Use it as a measured asset in food, drink and fan-zone proposals.",
+        `SELECT gate, COUNT(*) AS fans, ROUND(AVG(mins_before_kickoff)) AS avg_minutes_early FROM std_attendance WHERE season = '${season}' AND games_attended > 0 GROUP BY gate`));
+      // where attendees live
+      const dist = {}; let known = 0;
+      for (const r of curAtt) { const c = byId.get(r.contact_id); const d = postcodeDistrict(c?.postcode); if (d) { known++; dist[d] = (dist[d] || 0) + 1; } }
+      const top = Object.entries(dist).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      if (top.length) {
+        charts.push({ title: "Where match-goers live (postcode district)", items: top.map(([d, n]) => ({ label: d, value: n, display: fmtPct(n / known, 0) })) });
+        const top5 = sum(top.slice(0, 5).map((x) => x[1]));
+        findings.push(F("info", `${fmtPct(top5 / known, 0)} of match-goers live in five postcode districts`, `${top.slice(0, 5).map((x) => x[0]).join(", ")}. Local businesses (car dealers, gyms, estate agents, housebuilders) can buy exactly the area they serve; give them this map.`, null));
+      }
+      // season ticket renewals vs attendance
+      const prevS = previousSeason();
+      const stPrev = seasonTicketHolders(prevS), stCur = seasonTicketHolders(season);
+      if (prevS && stPrev.size && stCur.size) {
+        const prevAtt = new Map(att.filter((r) => r.season === prevS).map((r) => [r.contact_id, r]));
+        let lowN = 0, lowR = 0, hiN = 0, hiR = 0;
+        for (const id of stPrev) { const a = prevAtt.get(id); const rate = a && a.games_available ? a.games_attended / a.games_available : 0; const renewed = stCur.has(id);
+          if (rate < 0.5) { lowN++; if (renewed) lowR++; } else { hiN++; if (renewed) hiR++; } }
+        if (lowN && hiN) {
+          const curAll = att.filter((r) => r.season === season && stCur.has(r.contact_id));
+          const atRisk = curAll.filter((r) => r.games_available >= 4 && r.games_attended / r.games_available < 0.5).length;
+          const stPrice = median(std("orders").filter((o) => /season ticket/i.test(o.product_category || "") && String(o.product_category).includes(season)).map((o) => o.amount));
+          Results._renewal = { prev: prevS, cur: season, lowRate: lowR / lowN, hiRate: hiR / hiN, atRisk, stPrice };
+          findings.push(F(atRisk > 300 ? "critical" : "warn", `${fmtN(atRisk)} season ticket holders have come to fewer than half the games so far`, `Last season, holders who came to under half the games renewed at ${fmtPct(lowR / lowN, 0)}, against ${fmtPct(hiR / hiN, 0)} for regulars. At a median price of ${fmtGBP(stPrice)}, that is about ${fmtGBP(atRisk * (hiR / hiN - lowR / lowN) * stPrice)} of renewals at risk. See the playbook "Keep season ticket holders who have stopped coming".`,
+            `SELECT a.contact_id, a.games_attended, a.games_available, c.email, c.membership\nFROM std_attendance a JOIN std_contacts c ON c.contact_id = a.contact_id\nWHERE a.season = '${season}' AND c.membership LIKE 'Season%' AND a.games_attended < a.games_available / 2\nORDER BY a.games_attended`));
+        }
+      }
+    }
+    // --- survey: categories in the market ---
+    if (sv.length) {
+      const adults = contacts.filter((c) => c.age == null || c.age >= 18).length || sv.length;
+      const rows = [];
+      for (const cat of SPONSOR_CATS) {
+        const answered = sv.filter((r) => r[cat.field] != null); if (!answered.length) continue;
+        const rate = answered.filter((r) => r[cat.field] === true).length / answered.length;
+        const partner = sponsors ? sponsors.rows.find((p) => cat.re.test(String(p[colOf(sponsors, "category")] || "") + " " + String(p[colOf(sponsors, "partner")] || ""))) : null;
+        const pname = partner ? partner[colOf(sponsors, "partner")] : "";
+        const end = partner ? parseDate(partner[colOf(sponsors, "contract_end")]) : null;
+        rows.push({ category: cat.label, in_market_pct: fmtPct(rate, 0), in_market_fans: Math.round(rate * adults), current_partner: pname || "none", status: pname ? (end && end < today.slice(0, 4) + "-12-31" ? "Partner, contract ending" : "Partner: offer this audience") : "Open category", pitch: pname ? "Hashed audience of in-market fans via Meta / Google Customer Match" : cat.asset, _rate: rate, _open: !pname });
+      }
+      rows.sort((a, b) => b.in_market_fans - a.in_market_fans);
+      if (rows.length) {
+        table = { title: "Sponsor categories with fans in the market (next 12 months, from the fan survey, scaled to adult supporters)", columns: ["category", "in_market_pct", "in_market_fans", "current_partner", "status", "pitch"], rows };
+        charts.push({ title: "Fans planning to switch in the next 12 months", items: rows.map((r) => ({ label: r.category, value: r.in_market_fans, display: `${fmtN(r.in_market_fans)} (${r.in_market_pct})` })) });
+        const open = rows.filter((r) => r._open);
+        if (open.length) findings.push(F("critical", `Unsold category with the most fans in the market: ${open[0].category}`, `${open[0].in_market_pct} of surveyed fans plan to switch ${open[0].category.toLowerCase()} provider in the next 12 months, about ${fmtN(open[0].in_market_fans)} adult supporters. No current partner covers it. ${open.length > 1 ? `Also open: ${open.slice(1).map((r) => `${r.category} (${fmtN(r.in_market_fans)})`).join(", ")}.` : ""}`,
+          `SELECT COUNT(*) AS responses,\n  SUM(CASE WHEN change_mobile = true THEN 1 ELSE 0 END) AS mobile,\n  SUM(CASE WHEN change_car = true THEN 1 ELSE 0 END) AS car,\n  SUM(CASE WHEN change_energy = true THEN 1 ELSE 0 END) AS energy,\n  SUM(CASE WHEN change_broadband = true THEN 1 ELSE 0 END) AS broadband,\n  SUM(CASE WHEN change_bank = true THEN 1 ELSE 0 END) AS bank\nFROM std_survey`));
+        kpis.push(["Open categories with demand", open.length]);
+      }
+      // mobile networks
+      const nets = {}; for (const r of sv) if (r.mobile_network) nets[r.mobile_network] = (nets[r.mobile_network] || 0) + 1;
+      const netList = Object.entries(nets).sort((a, b) => b[1] - a[1]); const nn = sum(netList.map((x) => x[1]));
+      if (netList.length) {
+        charts.push({ title: "Mobile network (fan survey)", items: netList.map(([k, v]) => ({ label: k, value: v, display: fmtPct(v / nn, 0) })) });
+        const young = sv.filter((r) => ["18-24", "25-34"].includes(r.age_band)); const yn = {}; for (const r of young) if (r.mobile_network) yn[r.mobile_network] = (yn[r.mobile_network] || 0) + 1;
+        const challenger = Object.entries(yn).filter(([k]) => k !== netList[0][0]).sort((a, b) => b[1] - a[1])[0];
+        const signal = sv.filter((r) => /signal|wi-?fi/i.test(r.frustration || "")).length;
+        findings.push(F("info", `${netList[0][0]} is the biggest network among fans (${fmtPct(netList[0][1] / nn, 0)})`, `Pitch ${netList[0][0]} on keeping its customers; pitch challengers on winning them${challenger ? `: ${challenger[0]} is strong with fans under 35 (${fmtPct(challenger[1] / young.length, 0)})` : ""}. ${signal ? `${fmtPct(signal / sv.length, 0)} of fans name poor signal in the ground as their biggest frustration, so a network partner fixing it is an activation fans will notice.` : ""}`,
+          `SELECT mobile_network, COUNT(*) AS fans FROM std_survey GROUP BY mobile_network ORDER BY fans DESC`));
+      }
+      // frustrations
+      const fr = {}; for (const r of sv) if (r.frustration) fr[r.frustration] = (fr[r.frustration] || 0) + 1;
+      const topF = Object.entries(fr).sort((a, b) => b[1] - a[1]);
+      if (topF.length) {
+        const sc = sv.map((r) => r.score).filter((x) => x != null); const promoters = sc.filter((x) => x >= 9).length, detr = sc.filter((x) => x <= 6).length;
+        if (sc.length) kpis.push(["Matchday NPS", Math.round((promoters - detr) / sc.length * 100)]);
+        const foodInv = inv && inv.rows.find((r) => /food/i.test(r[colOf(inv, "asset")]) && /avail/i.test(r[colOf(inv, "status")]));
+        findings.push(F("warn", `Biggest matchday frustration: ${topF[0][0].toLowerCase()} (${fmtPct(topF[0][1] / sv.length, 0)})`, `Then ${topF.slice(1, 3).map(([k, v]) => `${k.toLowerCase()} (${fmtPct(v / sv.length, 0)})`).join(" and ")}. Fixing a fan problem is the strongest sponsor story: ${/queue|food/i.test(topF[0][0]) ? `a food or payments partner funding faster kiosks${foodInv ? ` (the "${foodInv[colOf(inv, "asset")]}" package is unsold)` : ""}` : /park|traffic/i.test(topF[0][0]) ? "a car, travel or parking partner funding park-and-ride" : "a partner who solves it on the day"}.`,
+          `SELECT frustration, COUNT(*) AS fans, ROUND(AVG(score), 1) AS avg_score FROM std_survey GROUP BY frustration ORDER BY fans DESC`));
+      }
+    }
+    // --- partner content and renewals ---
+    if (posts) {
+      const p = (n) => colOf(posts, n);
+      const rate = (rows) => sum(rows.map((r) => r[p("engagements")])) / Math.max(1, sum(rows.map((r) => r[p("impressions")])));
+      const tagged = posts.rows.filter((r) => r[p("partner_tagged")]), plain = posts.rows.filter((r) => !r[p("partner_tagged")]);
+      if (tagged.length && plain.length) {
+        const gap = rate(tagged) / rate(plain) - 1;
+        const byP = {}; for (const r of tagged) (byP[r[p("partner_tagged")]] ||= []).push(r);
+        const ranked = Object.entries(byP).map(([k, v]) => [k, rate(v), sum(v.map((r) => r[p("impressions")])), v.length]).sort((a, b) => b[1] - a[1]);
+        charts.push({ title: "Engagement rate on posts tagging each partner", items: ranked.map(([k, r]) => ({ label: k, value: r, display: fmtPct(r, 1) })) });
+        findings.push(F(gap < -0.05 ? "warn" : "good", `Posts that tag a partner get ${fmtPct(Math.abs(gap), 0)} ${gap < 0 ? "less" : "more"} engagement than other posts`, `${fmtN(sum(tagged.map((r) => r[p("impressions")])))} partner impressions delivered since ${tagged.map((r) => r[p("post_date")]).sort()[0]}. ${gap < 0 ? `Partners notice weak engagement at renewal. Best performer: ${ranked[0][0]} (${fmtPct(ranked[0][1], 1)}); weakest: ${ranked[ranked.length - 1][0]} (${fmtPct(ranked[ranked.length - 1][1], 1)}). Move partner messages into the formats fans already like (goal clips, behind the scenes) rather than standalone adverts.` : "Keep using this in renewal conversations."}`,
+          `SELECT [Partner Tagged] AS partner, [Post Type] AS post_type, COUNT(*) AS posts, SUM(Impressions) AS impressions,\n  ROUND(SAFE_DIV(SUM(Engagements), SUM(Impressions)) * 100, 2) AS engagement_rate_pct\nFROM ${sqlName(posts.name)}\nGROUP BY [Partner Tagged], [Post Type]\nORDER BY engagement_rate_pct DESC`));
+        kpis.push(["Partner impressions on social", fmtN(sum(tagged.map((r) => r[p("impressions")])))]);
+      }
+    }
+    if (aud) {
+      const a = (n) => colOf(aud, n); const total = sum(aud.rows.map((r) => r[a("followers")]));
+      kpis.push(["Social followers", fmtN(total)]);
+      const y = colOf(aud, "age_18_24"), y2 = colOf(aud, "age_25_34");
+      if (y && y2 && contacts.length && att.length) {
+        const socialYoung = sum(aud.rows.map((r) => r[a("followers")] * ((r[y] || 0) + (r[y2] || 0)) / 100)) / total;
+        const goers = att.filter((r) => r.season === season && r.games_attended > 0).map((r) => byId.get(r.contact_id)).filter((c) => c?.age != null);
+        const groundYoung = goers.filter((c) => c.age >= 18 && c.age <= 34).length / Math.max(1, goers.length);
+        findings.push(F("info", `Social reaches younger fans than the stadium: ${fmtPct(socialYoung, 0)} of followers are 18–34, against ${fmtPct(groundYoung, 0)} of match-goers`, "Brands chasing under-35s (mobile, fintech, gaming, drinks) should buy social and app assets; brands chasing families and homeowners (cars, energy, housebuilders) get more from the stadium and email.", null));
+      }
+    }
+    if (sponsors) {
+      const s = (n) => colOf(sponsors, n);
+      const endIn = (r) => { const e = parseDate(r[s("contract_end")]); return e && e >= today ? daysBetween(today, e) : null; };
+      const soon = sponsors.rows.filter((r) => endIn(r) != null && endIn(r) <= 270);
+      const urgent = sponsors.rows.filter((r) => (endIn(r) != null && endIn(r) <= 90) || /risk/i.test(r[s("renewal_status")] || ""));
+      const later = soon.filter((r) => !urgent.includes(r));
+      const fee = (rows) => sum(rows.map((r) => parseNumber(r[s("annual_fee")])));
+      const desc = (r) => `${r[s("partner")]} (${fmtGBP(parseNumber(r[s("annual_fee")]))}, ends ${parseDate(r[s("contract_end")])}${r[s("renewal_status")] ? ", " + String(r[s("renewal_status")]).toLowerCase() : ""})`;
+      if (soon.length || urgent.length) findings.push(F(urgent.length ? "critical" : "warn", `${fmtGBP(fee([...new Set([...soon, ...urgent])]))} a year of partner income ends within 9 months`, `${urgent.length ? `Act first: ${urgent.map(desc).join("; ")}. ` : ""}${later.length ? `Then ${later.length} more, ${fmtGBP(fee(later))} in total, including ${later.sort((a, b) => parseNumber(b[s("annual_fee")]) - parseNumber(a[s("annual_fee")])).slice(0, 2).map(desc).join(" and ")}. ` : ""}Send each one a results pack now: reach, frequency, impressions delivered and leads, with the SQL behind every number.`,
+        `SELECT * FROM ${sqlName(sponsors.name)} WHERE [Contract End] <= '${new Date(Date.now() + 270 * 864e5).toISOString().slice(0, 10)}' OR [Renewal Status] LIKE '%risk%' ORDER BY [Contract End]`));
+      kpis.push(["Partner income per year", fmtGBP(sum(sponsors.rows.map((r) => parseNumber(r[s("annual_fee")]))))]);
+    }
+    if (inv) {
+      const i = (n) => colOf(inv, n);
+      const open = inv.rows.filter((r) => /avail/i.test(r[i("status")]));
+      if (open.length) { const v = sum(open.map((r) => parseNumber(r[i("rate_card_per_season")])));
+        kpis.push(["Unsold inventory (rate card)", fmtGBP(v)]);
+        findings.push(F("info", `${open.length} assets unsold, worth ${fmtGBP(v)} a season at rate card`, `Largest: ${open.sort((a, b) => parseNumber(b[i("rate_card_per_season")]) - parseNumber(a[i("rate_card_per_season")])).slice(0, 3).map((r) => `${r[i("asset")]} (${fmtGBP(parseNumber(r[i("rate_card_per_season")]))})`).join(", ")}. Match each one to a category in the table below.`,
+          `SELECT * FROM ${sqlName(inv.name)} WHERE Status = 'Available' ORDER BY [Rate Card (£ per season)] DESC`)); }
+    }
+    return { kpis: kpis.slice(0, 8), findings: findings.sort(sevSort), charts, table, note: "Survey figures are scaled from respondents to all adult supporters on the database; treat them as estimates and quote the survey size in proposals." };
+  },
+});
+
+// ---------- plays for clubs ----------
+function stRenewalAudience() {
+  const season = currentSeason(); if (!season) return [];
+  const st = seasonTicketHolders(season); const byId = new Map(std("contacts").map((c) => [c.contact_id, c]));
+  return std("attendance").filter((r) => r.season === season && st.has(r.contact_id) && r.games_available >= 4 && r.games_attended / r.games_available < 0.5)
+    .map((r) => ({ ...(byId.get(r.contact_id) || { contact_id: r.contact_id }), _segment: "st-low-attendance" })).filter((c) => c.email || c.phone);
+}
+function lapsedGoersAudience() {
+  const season = currentSeason(), prev = previousSeason(); if (!season || !prev) return [];
+  const now = new Set(std("attendance").filter((r) => r.season === season && r.games_attended > 0).map((r) => r.contact_id));
+  const byId = new Map(std("contacts").map((c) => [c.contact_id, c]));
+  return std("attendance").filter((r) => r.season === prev && r.games_attended >= 2 && !now.has(r.contact_id))
+    .map((r) => ({ ...(byId.get(r.contact_id) || { contact_id: r.contact_id }), _segment: "lapsed-match-goer" })).filter((c) => c.email || c.phone);
+}
+PLAYS.unshift(
+  { id: "strenew", title: "Keep season ticket holders who have stopped coming", segments: [], channels: ["email", "ads"], audience: stRenewalAudience,
+    when: () => has("attendance") && stRenewalAudience().length > 0,
+    why: () => { const r = Results._renewal; return `${fmtN(stRenewalAudience().length)} holders have used fewer than half their seats this season.${r ? ` Last season, holders like these renewed at ${fmtPct(r.lowRate, 0)} against ${fmtPct(r.hiRate, 0)} for regulars.` : ""}`; },
+    impact: () => { const r = Results._renewal; return r ? `Closing a quarter of the renewal gap keeps about ${fmtGBP(stRenewalAudience().length * (r.hiRate - r.lowRate) * 0.25 * r.stPrice)} of season ticket income.` : null; },
+    cadence: ["Week 1: \"We've missed you at Brookfield Park\": remind them about ticket exchange so a friend can use the seat.", "Week 3: invitation to a fan event, open training or a behind-the-scenes tour.", "Before the renewal window: early-bird price and payment-by-instalments reminder."],
+    adsUse: "Show matchday atmosphere and big upcoming fixtures to this audience; exclude it from any new-season-ticket prospecting." },
+  { id: "lapsedgoers", title: "Bring back last season's match-goers", segments: [], channels: ["email", "ads"], audience: lapsedGoersAudience,
+    when: () => has("attendance") && lapsedGoersAudience().length > 0,
+    why: () => `${fmtN(lapsedGoersAudience().length)} fans came to two or more games last season and none so far this season.`,
+    impact: () => { const n = lapsedGoersAudience().length; return `If 10% come to one game with one guest at around £32 a ticket: ${fmtGBP(n * 0.1 * 2 * 32)} in tickets plus food, drink and shop spend.`; },
+    cadence: ["Next big home game: early access before general sale.", "Evening fixture: bring-a-friend offer (two for one).", "After the visit: thank-you with the next fixture list."],
+    adsUse: "Target this audience in the 10 days before each home game with the fixture and the price; exclude everyone who already has a ticket." },
+);
+
+// Recipes for club data (shown only when the tables they use exist).
+RECIPES.push(
+  ["Home crowds by match", "SELECT [Date], Opponent, Competition, [Kick-off], TV, Attendance, [Away Fans], Result\nFROM [matches]\nWHERE Venue = 'Home' AND Attendance > 0\nORDER BY [Date]"],
+  ["Season ticket renewals by attendance", "-- Did last season's season ticket holders renew? Grouped by how often they came.\nSELECT CASE WHEN a.games_attended * 2 < a.games_available THEN 'under half' ELSE 'half or more' END AS attendance,\n  COUNT(*) AS holders,\n  SUM(CASE WHEN r.contact_id IS NULL THEN 0 ELSE 1 END) AS renewed\nFROM std_attendance a\nJOIN (SELECT DISTINCT contact_id FROM std_orders WHERE product_category = 'Season Ticket 2025/26') p ON p.contact_id = a.contact_id\nLEFT JOIN (SELECT DISTINCT contact_id FROM std_orders WHERE product_category = 'Season Ticket 2026/27') r ON r.contact_id = a.contact_id\nWHERE a.season = '2025/26'\nGROUP BY CASE WHEN a.games_attended * 2 < a.games_available THEN 'under half' ELSE 'half or more' END"],
+  ["Ticket revenue by product", "SELECT product_category AS product, COUNT(*) AS orders, SUM(quantity) AS tickets, ROUND(SUM(amount), 2) AS revenue\nFROM std_orders\nWHERE order_id LIKE 'T%'\nGROUP BY product_category\nORDER BY revenue DESC"],
+  ["Fans in the market by category", "SELECT age_band,\n  COUNT(*) AS responses,\n  SUM(CASE WHEN change_mobile = true THEN 1 ELSE 0 END) AS mobile,\n  SUM(CASE WHEN change_car = true THEN 1 ELSE 0 END) AS car,\n  SUM(CASE WHEN change_energy = true THEN 1 ELSE 0 END) AS energy,\n  SUM(CASE WHEN change_broadband = true THEN 1 ELSE 0 END) AS broadband\nFROM std_survey\nGROUP BY age_band\nORDER BY age_band"],
+  ["Mobile network by age", "SELECT age_band, mobile_network, COUNT(*) AS fans\nFROM std_survey\nGROUP BY age_band, mobile_network\nORDER BY age_band, fans DESC"],
+  ["Partner post performance", "SELECT [Partner Tagged] AS partner, COUNT(*) AS posts, SUM(Impressions) AS impressions,\n  ROUND(SAFE_DIV(SUM(Engagements), SUM(Impressions)) * 100, 2) AS engagement_rate_pct\nFROM [social_posts]\nGROUP BY [Partner Tagged]\nORDER BY engagement_rate_pct DESC"],
+  ["Match-goers by postcode district", "SELECT DISTRICT(c.postcode) AS district, COUNT(*) AS fans\nFROM std_attendance a JOIN std_contacts c ON c.contact_id = a.contact_id\nWHERE a.season = '2026/27' AND a.games_attended > 0\nGROUP BY DISTRICT(c.postcode)\nORDER BY fans DESC\nLIMIT 30"],
+);
+
+start();
+
+</script>
+</body>
+</html>
