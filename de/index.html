@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Torcidata · Fandaten-Analyse für Fußball- und Sportvereine</title>
-<meta name="description" content="Fandaten-Analyse für Fußball- und Sportvereine: Finden Sie die Dauerkarteninhaber, die Sie zu verlieren drohen, und die Sponsoring-Kategorien, die unverkauft bleiben.">
+<meta name="description" content="Fandaten-Analyse für Fußball- und Sportvereine: Finden Sie Dauerkarteninhaber, die Sie zu verlieren drohen, und unverkaufte Sponsoring-Kategorien.">
 <link rel="canonical" href="https://torcidata.com/de/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#07101a">
@@ -33,7 +33,7 @@
 <link rel="alternate" hreflang="es" href="https://torcidata.com/es/">
 <link rel="alternate" hreflang="fr" href="https://torcidata.com/fr/">
 <link rel="alternate" hreflang="it" href="https://torcidata.com/it/">
-<link rel="alternate" hreflang="no" href="https://torcidata.com/no/">
+<link rel="alternate" hreflang="nb" href="https://torcidata.com/no/">
 <link rel="alternate" hreflang="pt" href="https://torcidata.com/pt/">
 <link rel="alternate" hreflang="x-default" href="https://torcidata.com/">
 <!-- /hreflang -->
@@ -41,6 +41,105 @@
 <link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/space-grotesk-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://torcidata.com/#organization",
+      "name": "Torcidata",
+      "url": "https://torcidata.com/",
+      "logo": "https://torcidata.com/assets/brand/apple-touch-icon.png",
+      "image": "https://torcidata.com/assets/brand/torcidata-og-image.png",
+      "description": "Actionable fan data for professional sports clubs and teams: season ticket renewals and sponsor revenue, with analysis that runs on the club’s own computer.",
+      "email": "sales@torcidata.com",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Funchal",
+        "addressRegion": "Madeira",
+        "addressCountry": "PT"
+      },
+      "areaServed": [
+        "Europe",
+        "North America",
+        "South America"
+      ],
+      "knowsAbout": [
+        "Fan data analytics",
+        "Season ticket renewals",
+        "Sports sponsorship",
+        "Football club data"
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "contactType": "sales",
+          "email": "sales@torcidata.com",
+          "availableLanguage": [
+            "English",
+            "Portuguese"
+          ]
+        },
+        {
+          "@type": "ContactPoint",
+          "contactType": "data protection",
+          "email": "data@torcidata.com",
+          "availableLanguage": [
+            "English",
+            "Portuguese"
+          ]
+        }
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://torcidata.com/#website",
+      "url": "https://torcidata.com/",
+      "name": "Torcidata",
+      "inLanguage": "en-GB",
+      "publisher": {
+        "@id": "https://torcidata.com/#organization"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://torcidata.com/studio/#app",
+      "name": "Torcidata Studio",
+      "url": "https://torcidata.com/studio/",
+      "applicationCategory": "BusinessApplication",
+      "applicationSubCategory": "Sports analytics",
+      "operatingSystem": "Web browser",
+      "description": "A browser-only workbench for sports club fan data. Drag in ticketing, membership and shop exports, run the insight agents and see findings in minutes. Nothing leaves the browser.",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR",
+        "description": "Live demo with a fictional club"
+      },
+      "publisher": {
+        "@id": "https://torcidata.com/#organization"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://torcidata.com/de/#webpage",
+      "url": "https://torcidata.com/de/",
+      "name": "Torcidata · Fandaten-Analyse für Fußball- und Sportvereine",
+      "description": "Fandaten-Analyse für Fußball- und Sportvereine: Finden Sie Dauerkarteninhaber, die Sie zu verlieren drohen, und unverkaufte Sponsoring-Kategorien.",
+      "inLanguage": "de",
+      "isPartOf": {
+        "@id": "https://torcidata.com/#website"
+      },
+      "about": {
+        "@id": "https://torcidata.com/#organization"
+      },
+      "primaryImageOfPage": "https://torcidata.com/assets/brand/torcidata-og-image.png"
+    }
+  ]
+}
+</script>
 <style>
 @font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(../assets/fonts/inter-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(../assets/fonts/inter-latin-500-normal.woff2) format('woff2')}
@@ -75,7 +174,7 @@ html{scroll-behavior:smooth}
 <body>
 <div style="font-family: Inter, system-ui, sans-serif; color: #121614; background: #ffffff; font-size: 17px; line-height: 1.55">
 
-<a href="../studio/" style="display: block; background: #c8f25a; color: #0b0f0d; text-decoration: none; font-size: 14px; font-weight: 500; text-align: center; padding: 12px 16px">Live-Demo: Entdecken Sie die Daten eines fiktiven Vereins in Ihrem Browser →</a>
+<a href="../studio/" hreflang="en" style="display: block; background: #c8f25a; color: #0b0f0d; text-decoration: none; font-size: 14px; font-weight: 500; text-align: center; padding: 12px 16px">Live-Demo: Entdecken Sie die Daten eines fiktiven Vereins in Ihrem Browser →</a>
 
 <section style="background: #07101a; color: #f2f4f1; position: relative; overflow: hidden">
 <div class="wrap" style="position: relative">
@@ -84,11 +183,11 @@ html{scroll-behavior:smooth}
 <div class="navlinks">
 <a href="#findings" style="color: #c9cfca; text-decoration: none; font-size: 15px">Was wir finden</a>
 <a href="#how" style="color: #c9cfca; text-decoration: none; font-size: 15px">So arbeiten wir</a>
-<a href="../studio/" style="color: #c9cfca; text-decoration: none; font-size: 15px">Live-Demo</a>
+<a href="../studio/" hreflang="en" style="color: #c9cfca; text-decoration: none; font-size: 15px">Live-Demo</a>
 <a href="#founder" style="color: #c9cfca; text-decoration: none; font-size: 15px">Team</a>
 </div>
 <div class="nav-actions" style="display: flex; align-items: center; gap: 12px">
-<!-- lang-switch --><details class="lang-switch"><summary aria-label="Sprache: Deutsch"><span aria-hidden="true">DE</span></summary><div class="lang-menu"><a href="../" hreflang="en" lang="en-GB" class="lang-item">English</a><a href="../ar/" hreflang="ar" lang="ar" class="lang-item">العربية</a><a href="../de/" hreflang="de" lang="de" aria-current="page" class="lang-item">Deutsch</a><a href="../es/" hreflang="es" lang="es" class="lang-item">Español</a><a href="../fr/" hreflang="fr" lang="fr" class="lang-item">Français</a><a href="../it/" hreflang="it" lang="it" class="lang-item">Italiano</a><a href="../no/" hreflang="no" lang="nb" class="lang-item">Norsk</a><a href="../pt/" hreflang="pt" lang="pt-PT" class="lang-item">Português</a></div></details><!-- /lang-switch -->
+<!-- lang-switch --><details class="lang-switch"><summary aria-label="Sprache: Deutsch"><span aria-hidden="true">DE</span></summary><div class="lang-menu"><a href="../" hreflang="en" lang="en" class="lang-item">English</a><a href="../ar/" hreflang="ar" lang="ar" class="lang-item">العربية</a><a href="../de/" hreflang="de" lang="de" aria-current="page" class="lang-item">Deutsch</a><a href="../es/" hreflang="es" lang="es" class="lang-item">Español</a><a href="../fr/" hreflang="fr" lang="fr" class="lang-item">Français</a><a href="../it/" hreflang="it" lang="it" class="lang-item">Italiano</a><a href="../no/" hreflang="nb" lang="nb" class="lang-item">Norsk</a><a href="../pt/" hreflang="pt" lang="pt" class="lang-item">Português</a></div></details><!-- /lang-switch -->
 <a href="#contact" style="background: #f2f4f1; color: #0b0f0d; text-decoration: none; font-weight: 600; font-size: 15px; padding: 12px 20px; border-radius: 999px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">Kontakt aufnehmen</a>
 </div>
 </nav>
@@ -147,7 +246,7 @@ html{scroll-behavior:smooth}
 <span role="cell" style="font-weight: 500">Jedes Ergebnis wird mit der zugrunde liegenden Abfrage geliefert.</span>
 </div>
 </div>
-<p style="margin: 20px 0 0; font-size: 14px; color: #4c554f">Kingsmere Athletic ist fiktiv. Ihre Analyse nutzt Ihre eigenen Exporte. <a href="../studio/">Führen Sie dieselbe Analyse in der Live-Demo durch</a> oder <a href="../data/kingsmere_athletic_dataset.zip">laden Sie die Demodaten herunter</a>.</p>
+<p style="margin: 20px 0 0; font-size: 14px; color: #4c554f">Kingsmere Athletic ist fiktiv. Ihre Analyse nutzt Ihre eigenen Exporte. <a href="../studio/" hreflang="en">Führen Sie dieselbe Analyse in der Live-Demo durch</a> oder <a href="../data/kingsmere_athletic_dataset.zip" hreflang="en">laden Sie die Demodaten herunter</a>.</p>
 </div>
 </section>
 
@@ -224,7 +323,7 @@ html{scroll-behavior:smooth}
 <h2 style="margin: 0 0 12px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 30px; line-height: 1.2">Die Werkbank hinter jeder Analyse</h2>
 <p style="margin: 0; color: #3a423d; max-width: 640px">Ziehen Sie Ihre Exporte hinein, starten Sie die Agenten und sehen Sie Ergebnisse in Minuten, auf Ihrem eigenen Laptop. Ihr Team nutzt es nach der Analyse weiter.</p>
 </div>
-<div style="display: flex; flex-wrap: wrap; gap: 12px"><a href="../studio/" style="background: #0f3d2e; color: #ffffff; font-weight: 600; text-decoration: none; border-radius: 999px; padding: 12px 22px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">Live-Demo öffnen →</a><a href="../data/kingsmere_athletic_dataset.zip" style="color: #0f3d2e; font-weight: 600; text-decoration: none; border: 1px solid #0f3d2e; border-radius: 999px; padding: 12px 22px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">Demodaten herunterladen</a></div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px"><a href="../studio/" hreflang="en" style="background: #0f3d2e; color: #ffffff; font-weight: 600; text-decoration: none; border-radius: 999px; padding: 12px 22px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">Live-Demo öffnen →</a><a href="../data/kingsmere_athletic_dataset.zip" hreflang="en" style="color: #0f3d2e; font-weight: 600; text-decoration: none; border: 1px solid #0f3d2e; border-radius: 999px; padding: 12px 22px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">Demodaten herunterladen</a></div>
 </div>
 </div>
 </section>
@@ -235,7 +334,7 @@ html{scroll-behavior:smooth}
 <div style="flex: 1 1 520px">
 <p style="margin: 0 0 8px; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #1f6b4f">Team</p>
 <h2 style="margin: 0 0 12px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 30px; line-height: 1.2">Gründergeführt, mit Analytik auf Bankenniveau</h2>
-<p style="margin: 0; color: #3a423d; max-width: 640px">Unser Gründer leitete operative Bereiche im Fintech, wo Zahlungen, Compliance und Daten stimmen mussten. Unsere Leiterin für Datenanalyse war zuvor Head of Banking Operations and Loan Analytics bei der Société Générale. Mit Sitz in Portugal arbeiten wir mit Profivereinen und -teams auf beiden Seiten des Atlantiks.</p>
+<p style="margin: 0; color: #3a423d; max-width: 640px">Unser Gründer leitete operative Bereiche im Fintech, wo Zahlungen, Compliance und Daten stimmen mussten. Unsere Leiterin für Datenanalyse war zuvor Leiterin Bankbetrieb und Kreditanalyse bei der Société Générale. Mit Sitz in Portugal arbeiten wir mit Profivereinen und -teams auf beiden Seiten des Atlantiks.</p>
 </div>
 <a href="#contact" style="color: #0f3d2e; font-weight: 600; text-decoration: none; border: 1px solid #0f3d2e; border-radius: 999px; padding: 12px 22px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">Das Team kennenlernen →</a>
 </div>
@@ -246,7 +345,7 @@ html{scroll-behavior:smooth}
 <div class="wrap" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 40px">
 <h2 class="big-h2" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 52px; line-height: 1.06; letter-spacing: -0.02em; flex: 2 1 560px">Sagen Sie uns, welche Plätze leer und welche Kategorien unverkauft sind.</h2>
 <div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 14px">
-<a href="mailto:sales@torcidata.com?subject=Torcidata%20demo" style="background: #0b0f0d; color: #f2f4f1; text-decoration: none; font-weight: 600; padding: 16px 26px; border-radius: 999px; min-height: 52px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center">20-minütige Demo buchen</a>
+<a href="mailto:sales@torcidata.com?subject=Torcidata%20Demo" style="background: #0b0f0d; color: #f2f4f1; text-decoration: none; font-weight: 600; padding: 16px 26px; border-radius: 999px; min-height: 52px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center">20-minütige Demo buchen</a>
 <p style="margin: 0; font-size: 16px">Vertrieb und Demos: <a href="mailto:sales@torcidata.com" style="color: #0b0f0d; font-weight: 600">sales@torcidata.com</a></p>
 <p style="margin: 0; font-size: 16px">Daten und Datenschutz: <a href="mailto:data@torcidata.com" style="color: #0b0f0d; font-weight: 600">data@torcidata.com</a></p>
 <p style="margin: 0; font-size: 16px">Mit Sitz in Portugal · Wir arbeiten mit Vereinen und Teams auf beiden Seiten des Atlantiks</p>
@@ -276,7 +375,7 @@ html{scroll-behavior:smooth}
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px">
 <span style="color: #f2f4f1; font-weight: 600">Unternehmen</span>
-<a href="../studio/" style="color: #c9cfca; text-decoration: none">Live-Demo</a>
+<a href="../studio/" hreflang="en" style="color: #c9cfca; text-decoration: none">Live-Demo</a>
 <a href="#founder" style="color: #c9cfca; text-decoration: none">Team</a>
 <a href="#contact" style="color: #c9cfca; text-decoration: none">Kontakt</a>
 <a href="#privacy" style="color: #c9cfca; text-decoration: none">Datenschutz</a>
@@ -286,7 +385,7 @@ html{scroll-behavior:smooth}
 <span id="privacy">© 2026 Torcidata · Diese Website setzt keine Cookies und lädt nichts von Dritten.</span>
 <span>Portugal · Beide Seiten des Atlantiks</span>
 </div>
-<!-- lang-footer --><nav aria-label="Sprachen" style="display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 48px; padding-top: 24px; border-top: 1px solid #2a312d"><a href="../" hreflang="en" lang="en-GB" style="color: #c9cfca; text-decoration: none">English</a><a href="../ar/" hreflang="ar" lang="ar" style="color: #c9cfca; text-decoration: none">العربية</a><a href="../de/" hreflang="de" lang="de" aria-current="page" style="color: #f2f4f1; font-weight: 600; text-decoration: none">Deutsch</a><a href="../es/" hreflang="es" lang="es" style="color: #c9cfca; text-decoration: none">Español</a><a href="../fr/" hreflang="fr" lang="fr" style="color: #c9cfca; text-decoration: none">Français</a><a href="../it/" hreflang="it" lang="it" style="color: #c9cfca; text-decoration: none">Italiano</a><a href="../no/" hreflang="no" lang="nb" style="color: #c9cfca; text-decoration: none">Norsk</a><a href="../pt/" hreflang="pt" lang="pt-PT" style="color: #c9cfca; text-decoration: none">Português</a></nav><!-- /lang-footer -->
+<!-- lang-footer --><nav aria-label="Sprachen" style="display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 48px; padding-top: 24px; border-top: 1px solid #2a312d"><a href="../" hreflang="en" lang="en" style="color: #c9cfca; text-decoration: none">English</a><a href="../ar/" hreflang="ar" lang="ar" style="color: #c9cfca; text-decoration: none">العربية</a><a href="../de/" hreflang="de" lang="de" aria-current="page" style="color: #f2f4f1; font-weight: 600; text-decoration: none">Deutsch</a><a href="../es/" hreflang="es" lang="es" style="color: #c9cfca; text-decoration: none">Español</a><a href="../fr/" hreflang="fr" lang="fr" style="color: #c9cfca; text-decoration: none">Français</a><a href="../it/" hreflang="it" lang="it" style="color: #c9cfca; text-decoration: none">Italiano</a><a href="../no/" hreflang="nb" lang="nb" style="color: #c9cfca; text-decoration: none">Norsk</a><a href="../pt/" hreflang="pt" lang="pt" style="color: #c9cfca; text-decoration: none">Português</a></nav><!-- /lang-footer -->
 </div>
 </footer>
 

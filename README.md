@@ -12,8 +12,8 @@ Everything runs in the visitor's browser. The site sets no cookies, loads nothin
 
 ## Languages
 
-The home page is published in English (`/`), Arabic (`/ar/`), German (`/de/`), Spanish (`/es/`), French (`/fr/`), Italian (`/it/`), Norwegian (`/no/`) and Portuguese (`/pt/`). The translated pages are generated, so don't edit them by hand:
+The home page is published in English (`/`), Arabic (`/ar/`), German (`/de/`), Spanish (`/es/`), French (`/fr/`), Italian (`/it/`), Norwegian (`/no/`) and Portuguese (`/pt/`). The translated pages and `sitemap.xml` are generated, so don't edit them by hand:
 
 1. Edit `index.html` (English).
-2. Run `python3 tools/build_i18n.py extract` to list the strings, and add any new or changed ones to every `i18n/<lang>.json`.
-3. Run `python3 tools/build_i18n.py build`. It rewrites each `<lang>/index.html`, the language switcher and the hreflang tags, and stops if a translation is missing.
+2. Run `python3 tools/build_i18n.py extract` to list the strings, and add any new or changed ones to every `i18n/<lang>.json`. A sentence that contains a link or bold text is one string, with the tags written as `<a1>…</a1>`, `<b1>…</b1>`; translations can move them anywhere in the sentence.
+3. Run `python3 tools/build_i18n.py check` to see what is missing, then `python3 tools/build_i18n.py build`. It rewrites each `<lang>/index.html`, the language menu, hreflang tags, structured data and `sitemap.xml`. If any translation is missing it writes nothing and exits with an error.
