@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Torcidata · Análisis de datos de aficionados para clubes de fútbol y deporte</title>
-<meta name="description" content="Datos de aficionados para clubes de fútbol y deporte: encuentra a los abonados que estás a punto de perder y los patrocinios que dejas sin vender.">
+<title>Torcidata · Datos de aficionados que llevan patrocinadores a los equipos, y equipos a los patrocinadores</title>
+<meta name="description" content="Datos de aficionados para equipos deportivos profesionales de fútbol, baloncesto, fútbol sala, voleibol y más, masculinos y femeninos: encuentra a los aficionados que estás a punto de perder y las marcas que encajan con tu público.">
 <link rel="canonical" href="https://torcidata.com/es/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#07101a">
@@ -13,15 +13,15 @@
 <meta property="og:site_name" content="Torcidata">
 <meta property="og:locale" content="es_ES">
 <meta property="og:url" content="https://torcidata.com/es/">
-<meta property="og:title" content="Torcidata · Análisis de datos de aficionados para clubes de fútbol y deporte">
-<meta property="og:description" content="Encuentra a los abonados que estás a punto de perder y las categorías de patrocinio que dejas sin vender. Tus datos nunca salen de tu club.">
+<meta property="og:title" content="Torcidata · Datos de aficionados que llevan patrocinadores a los equipos, y equipos a los patrocinadores">
+<meta property="og:description" content="Encontramos a los aficionados que un equipo está a punto de perder y las marcas que encajan con su público, y unimos patrocinadores y equipos. Tus datos nunca salen de tu equipo.">
 <meta property="og:image" content="https://torcidata.com/assets/brand/torcidata-og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Torcidata: encuentra a los abonados que estás a punto de perder y las categorías de patrocinio que dejas sin vender.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Torcidata · Análisis de datos de aficionados para clubes de fútbol y deporte">
-<meta name="twitter:description" content="Encuentra a los abonados que estás a punto de perder y las categorías de patrocinio que dejas sin vender. Tus datos nunca salen de tu club.">
+<meta name="twitter:title" content="Torcidata · Datos de aficionados que llevan patrocinadores a los equipos, y equipos a los patrocinadores">
+<meta name="twitter:description" content="Encontramos a los aficionados que un equipo está a punto de perder y las marcas que encajan con su público, y unimos patrocinadores y equipos. Tus datos nunca salen de tu equipo.">
 <meta name="twitter:image" content="https://torcidata.com/assets/brand/torcidata-og-image.png">
 <meta name="twitter:image:alt" content="Torcidata: encuentra a los abonados que estás a punto de perder y las categorías de patrocinio que dejas sin vender.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
@@ -52,7 +52,7 @@
       "url": "https://torcidata.com/",
       "logo": "https://torcidata.com/assets/brand/apple-touch-icon.png",
       "image": "https://torcidata.com/assets/brand/torcidata-og-image.png",
-      "description": "Actionable fan data for professional sports clubs and teams: season ticket renewals and sponsor revenue, with analysis that runs on the club’s own computer.",
+      "description": "Fan data for professional sports teams, men’s and women’s: ticket renewals, fan revenue and data-backed sponsor matches, with analysis that runs on the team’s own computer.",
       "email": "sales@torcidata.com",
       "address": {
         "@type": "PostalAddress",
@@ -69,7 +69,9 @@
         "Fan data analytics",
         "Season ticket renewals",
         "Sports sponsorship",
-        "Football club data"
+        "Sponsor matching",
+        "Women’s sport",
+        "Professional sports team data"
       ],
       "contactPoint": [
         {
@@ -110,14 +112,8 @@
       "applicationCategory": "BusinessApplication",
       "applicationSubCategory": "Sports analytics",
       "operatingSystem": "Web browser",
-      "description": "A browser-only workbench for sports club fan data. Drag in ticketing, membership and shop exports, run the insight agents and see findings in minutes. Nothing leaves the browser.",
+      "description": "A browser-only workbench for sports team fan data. Drag in ticketing, membership and shop exports, run the insight agents and see findings in minutes. Nothing leaves the browser.",
       "isAccessibleForFree": true,
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "EUR",
-        "description": "Live demo with a fictional club"
-      },
       "publisher": {
         "@id": "https://torcidata.com/#organization"
       }
@@ -126,8 +122,8 @@
       "@type": "WebPage",
       "@id": "https://torcidata.com/es/#webpage",
       "url": "https://torcidata.com/es/",
-      "name": "Torcidata · Análisis de datos de aficionados para clubes de fútbol y deporte",
-      "description": "Datos de aficionados para clubes de fútbol y deporte: encuentra a los abonados que estás a punto de perder y los patrocinios que dejas sin vender.",
+      "name": "Torcidata · Datos de aficionados que llevan patrocinadores a los equipos, y equipos a los patrocinadores",
+      "description": "Datos de aficionados para equipos deportivos profesionales de fútbol, baloncesto, fútbol sala, voleibol y más, masculinos y femeninos: encuentra a los aficionados que estás a punto de perder y las marcas que encajan con tu público.",
       "inLanguage": "es",
       "isPartOf": {
         "@id": "https://torcidata.com/#website"
@@ -151,9 +147,15 @@
 body{margin:0;background:#ffffff}
 a{color:#0f3d2e}a:hover{color:#1f6b4f}
 .wrap{max-width:1200px;margin:0 auto;padding-left:40px;padding-right:40px;box-sizing:border-box}
-.findrow{display:grid;grid-template-columns:220px minmax(0,1fr) minmax(0,360px);gap:32px;align-items:start}
+.findrow{display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;align-items:start}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:2px solid #c8f25a}
+.stat{padding:28px 28px 32px 0;border-bottom:1px solid #2f3632}
+[dir=rtl] .stat b[dir=ltr]{text-align:right}
+.bar{display:grid;grid-template-columns:140px minmax(0,1fr) 56px;gap:16px;align-items:center;font-size:15px}
 .navlinks{display:flex;gap:32px;align-items:center}
 @media (max-width:860px){
+.stats{grid-template-columns:minmax(0,1fr)}
+.bar{grid-template-columns:110px minmax(0,1fr) 48px;gap:10px}
 .wrap{padding-left:16px;padding-right:16px}
 .findrow{grid-template-columns:minmax(0,1fr);gap:8px}
 .navlinks{display:none}
@@ -174,7 +176,7 @@ html{scroll-behavior:smooth}
 <body>
 <div style="font-family: Inter, system-ui, sans-serif; color: #121614; background: #ffffff; font-size: 17px; line-height: 1.55">
 
-<a href="../studio/" hreflang="en" style="display: block; background: #c8f25a; color: #0b0f0d; text-decoration: none; font-size: 14px; font-weight: 500; text-align: center; padding: 12px 16px">Demo en vivo: explora los datos de un club ficticio en tu navegador →</a>
+<a href="../studio/" hreflang="en" style="display: block; background: #c8f25a; color: #0b0f0d; text-decoration: none; font-size: 14px; font-weight: 500; text-align: center; padding: 12px 16px">Demo en vivo: explora los datos de un equipo de ejemplo en tu navegador →</a>
 
 <section style="background: #07101a; color: #f2f4f1; position: relative; overflow: hidden">
 <div class="wrap" style="position: relative">
@@ -182,6 +184,7 @@ html{scroll-behavior:smooth}
 <a href="#top" style="display: inline-flex; align-items: center; min-height: 44px"><img src="../assets/brand/torcidata-logo-transparent-for-dark.svg" alt="Torcidata" width="129" height="32" style="display: block; height: 32px; width: auto"></a>
 <div class="navlinks">
 <a href="#findings" style="color: #c9cfca; text-decoration: none; font-size: 15px">Qué encontramos</a>
+<a href="#data" style="color: #c9cfca; text-decoration: none; font-size: 15px">Datos reales</a>
 <a href="#how" style="color: #c9cfca; text-decoration: none; font-size: 15px">Cómo trabajamos</a>
 <a href="../studio/" hreflang="en" style="color: #c9cfca; text-decoration: none; font-size: 15px">Demo en vivo</a>
 <a href="#founder" style="color: #c9cfca; text-decoration: none; font-size: 15px">Equipo</a>
@@ -195,8 +198,9 @@ html{scroll-behavior:smooth}
 <iframe src="../opening/embed.html" title="Animación de apertura de Torcidata: los aficionados de un estadio envían datos que se convierten en el logotipo de Torcidata" style="display: block; width: 100%; height: 100%; border: 0" loading="eager"></iframe>
 </div>
 <div id="top" style="padding-top: 64px; padding-bottom: 120px; max-width: 920px">
-<h1 class="hero-h1" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 64px; line-height: 1.04; letter-spacing: -0.03em">Encuentra a los abonados que estás a punto de perder y las categorías de patrocinio que dejas sin vender.</h1>
-<p style="margin: 28px 0 0; font-size: 21px; line-height: 1.5; color: #c9cfca; max-width: 640px">Dos semanas. Tus propios datos. Nunca salen de tus instalaciones.</p>
+<h1 class="hero-h1" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 64px; line-height: 1.04; letter-spacing: -0.03em">Datos de aficionados que llevan patrocinadores a los equipos, y equipos a los patrocinadores.</h1>
+<p style="margin: 28px 0 0; font-size: 21px; line-height: 1.5; color: #c9cfca; max-width: 720px">Para equipos profesionales de fútbol, baloncesto, fútbol sala, voleibol y más, masculinos y femeninos. Encontramos a los aficionados que estás a punto de perder y las marcas que encajan con tu público.</p>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.5; color: #aab2ac; max-width: 720px">Dos semanas. Tus propios datos. Nunca salen de tu equipo.</p>
 <div style="display: flex; flex-wrap: wrap; gap: 16px; margin-top: 40px">
 <a href="#findings" style="background: #c8f25a; color: #0b0f0d; text-decoration: none; font-weight: 600; padding: 14px 24px; border-radius: 999px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center">Ver qué encontramos</a>
 <a href="#contact" style="border: 1px solid #5d665f; color: #f2f4f1; text-decoration: none; font-weight: 500; padding: 14px 24px; border-radius: 999px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center">Reserva una demo de 20 minutos</a>
@@ -209,44 +213,88 @@ html{scroll-behavior:smooth}
 <div class="wrap">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 48px">
 <h2 class="big-h2" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 44px; line-height: 1.1; letter-spacing: -0.02em; max-width: 640px">Lo que un análisis encuentra en tus datos</h2>
-<p style="margin: 0; color: #4c554f; max-width: 420px">Ejemplos de Kingsmere Athletic, nuestro club de demostración de la Championship inglesa, creado con datos realistas.</p>
+<p style="margin: 0; color: #4c554f; max-width: 420px">A partir de las exportaciones que tu equipo ya tiene: taquilla, socios, tienda, CRM, email, publicidad y encuestas a aficionados.</p>
 </div>
 <div role="table" aria-label="Qué encontramos" style="border-top: 2px solid #121614">
 <div role="row" class="findrow" style="padding-top: 14px; padding-bottom: 14px; border-bottom: 1px solid #d9ddd9; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #4c554f">
-<span role="columnheader">Área</span><span role="columnheader">Qué encontramos</span><span role="columnheader">En el club de demostración</span>
+<span role="columnheader">Área</span><span role="columnheader">Qué encontramos</span>
 </div>
 <div role="row" class="findrow" style="padding-top: 28px; padding-bottom: 28px; border-bottom: 1px solid #d9ddd9">
-<span role="cell" style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px">Abonos de temporada</span>
-<span role="cell">Abonados que han dejado de venir, y lo que su ausencia anticipa sobre la renovación.</span>
-<span role="cell" style="font-weight: 500"><b style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; color: #0f3d2e">956 abonados</b> van a menos de la mitad de los partidos. Unas 159.000 £ en renovaciones en riesgo.</span>
+<span role="cell" style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px">Abonos y entradas</span>
+<span role="cell">Abonados que han dejado de venir, lo que su ausencia anticipa sobre la renovación, y los partidos con entradas por vender.</span>
 </div>
 <div role="row" class="findrow" style="padding-top: 28px; padding-bottom: 28px; border-bottom: 1px solid #d9ddd9">
 <span role="cell" style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px">Categorías de patrocinio</span>
 <span role="cell">Categorías en las que los aficionados están dispuestos a cambiar de proveedor y no hay ningún patrocinador firmado.</span>
-<span role="cell" style="font-weight: 500"><b style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; color: #0f3d2e">4.600 aficionados</b> planean cambiar de operador móvil. Sin patrocinador de telefonía.</span>
 </div>
 <div role="row" class="findrow" style="padding-top: 28px; padding-bottom: 28px; border-bottom: 1px solid #d9ddd9">
 <span role="cell" style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px">Renovaciones de patrocinadores</span>
 <span role="cell">Qué contratos vencen pronto, con un informe de resultados que cada patrocinador puede comprobar por sí mismo.</span>
-<span role="cell" style="font-weight: 500">Alcance, visitas por aficionado, impresiones y leads para cada patrocinador.</span>
 </div>
 <div role="row" class="findrow" style="padding-top: 28px; padding-bottom: 28px; border-bottom: 1px solid #d9ddd9">
-<span role="cell" style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px">Día de partido</span>
-<span role="cell">Qué frustra a los aficionados el día del partido, y cuándo están en el estadio para que los patrocinadores lleguen a ellos.</span>
-<span role="cell" style="font-weight: 500"><b style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; color: #0f3d2e">81 %</b> están dentro del estadio 30 minutos o más antes del inicio.</span>
+<span role="cell" style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px">Día de partido y tienda</span>
+<span role="cell">Lo que frustra a los aficionados el día de partido, lo que compran en la tienda y en el estadio, y cuándo están dentro para que los socios lleguen a ellos.</span>
 </div>
 <div role="row" class="findrow" style="padding-top: 28px; padding-bottom: 28px; border-bottom: 1px solid #d9ddd9">
 <span role="cell" style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px">Audiencias</span>
 <span role="cell">A quién llegas en redes sociales frente a quién va al estadio, para que cada marca compre el soporte adecuado.</span>
-<span role="cell" style="font-weight: 500"><b style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; color: #0f3d2e">52 %</b> de los seguidores tienen entre 18 y 34 años, frente al 24 % de los asistentes al estadio.</span>
 </div>
 <div role="row" class="findrow" style="padding-top: 28px; padding-bottom: 28px; border-bottom: 1px solid #d9ddd9">
 <span role="cell" style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px">Inversión y tiempo del equipo</span>
-<span role="cell">Campañas publicitarias y emails con bajo rendimiento, y horas perdidas en informes manuales.</span>
-<span role="cell" style="font-weight: 500">Cada hallazgo viene acompañado de la consulta que lo respalda.</span>
+<span role="cell">Campañas y emails que rinden poco, y horas perdidas en informes manuales. Cada hallazgo incluye la consulta que lo produjo.</span>
 </div>
 </div>
-<p style="margin: 20px 0 0; font-size: 14px; color: #4c554f">Kingsmere Athletic es ficticio. Tu análisis usa tus propias exportaciones. <a href="../studio/" hreflang="en">Ejecuta el mismo análisis en la demo en vivo</a> o <a href="../data/kingsmere_athletic_dataset.zip" hreflang="en">descarga los datos de demostración</a>.</p>
+<p style="margin: 20px 0 0; font-size: 14px; color: #4c554f">Tu análisis usa tus propias exportaciones. Para ver cómo funciona, <a href="../studio/" hreflang="en">haz el análisis con datos de ejemplo en la demo en vivo</a> o <a href="../data/kingsmere_athletic_dataset.zip" hreflang="en">descarga los datos de ejemplo</a>.</p>
+</div>
+</section>
+
+<section id="data" style="background: #07101a; color: #f2f4f1; padding-top: 112px; padding-bottom: 112px">
+<div class="wrap">
+<p style="margin: 0 0 12px; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #c8f25a">Datos reales · Liga Portugal 2025/26</p>
+<h2 class="big-h2" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 44px; line-height: 1.1; letter-spacing: -0.02em; max-width: 820px">Lo que ya muestran los datos públicos</h2>
+<p style="margin: 20px 0 56px; color: #c9cfca; max-width: 720px">La asistencia de cada partido de liga de una temporada, a partir de datos abiertos. Imagina lo que añaden los datos de taquilla, tienda y aficionados del propio equipo.</p>
+<div class="stats">
+<div class="stat"><b style="display: block; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 52px; line-height: 1; letter-spacing: -0.02em; color: #c8f25a">1,8 M</b><p style="margin: 14px 0 0; color: #c9cfca; max-width: 320px">asientos vacíos en 306 partidos de liga, un tercio de todo el aforo</p></div>
+<div class="stat"><b style="display: block; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 52px; line-height: 1; letter-spacing: -0.02em; color: #c8f25a" dir="ltr">67%</b><p style="margin: 14px 0 0; color: #c9cfca; max-width: 320px">de ocupación media de los estadios en la temporada, frente al 97% de la Premier League y la Bundesliga</p></div>
+<div class="stat"><b style="display: block; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 52px; line-height: 1; letter-spacing: -0.02em; color: #c8f25a">14 de 18</b><p style="margin: 14px 0 0; color: #c9cfca; max-width: 320px">clubes llenaron de media menos del 60% de sus asientos</p></div>
+<div class="stat"><b style="display: block; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 52px; line-height: 1; letter-spacing: -0.02em; color: #c8f25a" dir="ltr">2.3–2.5×</b><p style="margin: 14px 0 0; color: #c9cfca; max-width: 320px">la asistencia habitual de un club cuando lo visita uno de los tres grandes del país</p></div>
+<div class="stat"><b style="display: block; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 52px; line-height: 1; letter-spacing: -0.02em; color: #c8f25a">3,7 M</b><p style="margin: 14px 0 0; color: #c9cfca; max-width: 320px">aficionados pasaron por los tornos, conocidos por la liga solo como totales</p></div>
+<div class="stat"><b style="display: block; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 52px; line-height: 1; letter-spacing: -0.02em; color: #c8f25a" dir="ltr">18–91%</b><p style="margin: 14px 0 0; color: #c9cfca; max-width: 320px">de diferencia en la ocupación media entre el estadio más vacío y el más lleno, en la misma liga</p></div>
+</div>
+<div style="margin-top: 64px; display: flex; flex-direction: column; gap: 14px; max-width: 820px" role="img" aria-label="Ocupación media de los estadios, 2025/26: Bundesliga 97%, Premier League 97%, Ligue 1 84%, LaLiga 81%, Serie A 79%, Liga Portugal 67%">
+<p style="margin: 0 0 6px; font-weight: 600">Ocupación media de los estadios, 2025/26</p>
+<div class="bar"><span style="color: #c9cfca">Bundesliga</span><span style="display: block; height: 14px; border-radius: 999px; background: #1a221e"><span style="display: block; height: 14px; border-radius: 999px; width: 97.5%; background: #5d665f"></span></span><span style="text-align: end; font-variant-numeric: tabular-nums; color: #c9cfca">97%</span></div>
+<div class="bar"><span style="color: #c9cfca">Premier League</span><span style="display: block; height: 14px; border-radius: 999px; background: #1a221e"><span style="display: block; height: 14px; border-radius: 999px; width: 96.9%; background: #5d665f"></span></span><span style="text-align: end; font-variant-numeric: tabular-nums; color: #c9cfca">97%</span></div>
+<div class="bar"><span style="color: #c9cfca">Ligue 1</span><span style="display: block; height: 14px; border-radius: 999px; background: #1a221e"><span style="display: block; height: 14px; border-radius: 999px; width: 83.7%; background: #5d665f"></span></span><span style="text-align: end; font-variant-numeric: tabular-nums; color: #c9cfca">84%</span></div>
+<div class="bar"><span style="color: #c9cfca">LaLiga</span><span style="display: block; height: 14px; border-radius: 999px; background: #1a221e"><span style="display: block; height: 14px; border-radius: 999px; width: 81.3%; background: #5d665f"></span></span><span style="text-align: end; font-variant-numeric: tabular-nums; color: #c9cfca">81%</span></div>
+<div class="bar"><span style="color: #c9cfca">Serie A</span><span style="display: block; height: 14px; border-radius: 999px; background: #1a221e"><span style="display: block; height: 14px; border-radius: 999px; width: 79.3%; background: #5d665f"></span></span><span style="text-align: end; font-variant-numeric: tabular-nums; color: #c9cfca">79%</span></div>
+<div class="bar"><span style="color: #f2f4f1; font-weight: 600">Liga Portugal</span><span style="display: block; height: 14px; border-radius: 999px; background: #1a221e"><span style="display: block; height: 14px; border-radius: 999px; width: 67.1%; background: #c8f25a"></span></span><span style="text-align: end; font-variant-numeric: tabular-nums; color: #c8f25a; font-weight: 600">67%</span></div>
+</div>
+<p style="margin: 40px 0 0; font-size: 14px; color: #aab2ac">Fuente: transfermarkt-datasets (CC0), versión del 6 de julio de 2026; aforos según Transfermarkt. Las cifras por club son orientativas.</p>
+</div>
+</section>
+
+<section id="sides" style="padding-top: 112px; padding-bottom: 112px">
+<div class="wrap">
+<h2 class="big-h2" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 44px; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 20px; max-width: 820px">Un match, dos lados</h2>
+<p style="margin: 0 0 56px; color: #3a423d; max-width: 720px">Las mismas pruebas que hacen renovar a los aficionados muestran a las marcas qué equipos les encajan. Por eso llevamos patrocinadores a los equipos, y equipos a los patrocinadores.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px">
+<div style="border: 1px solid #d9ddd9; border-radius: 16px; padding: 36px; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #1f6b4f">Para equipos</p>
+<h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 28px">Llena gradas y vende tus categorías libres</h3>
+<p style="margin: 0; color: #3a423d">Retén a tus abonados, vende más en día de partido, en la tienda y en el estadio, y llega a las reuniones con patrocinadores con pruebas que las marcas pueden comprobar.</p>
+</div>
+<div style="border: 1px solid #d9ddd9; border-radius: 16px; padding: 36px; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #1f6b4f">Para marcas</p>
+<h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 28px">Encuentra los equipos cuyos aficionados encajan contigo</h3>
+<p style="margin: 0; color: #3a423d">Dinos a qué público quieres llegar. Te conectamos con equipos según los datos de sus aficionados, no por totales de asistencia y número de seguidores.</p>
+</div>
+<div style="border: 1px solid #d9ddd9; border-radius: 16px; padding: 36px; display: flex; flex-direction: column; gap: 14px; background: #f1f3f0">
+<p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #1f6b4f">Equipos femeninos</p>
+<h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 28px">Un activo de patrocinio por derecho propio</h3>
+<p style="margin: 0; color: #3a423d">Se venden por su propio público, no en paquete con el equipo masculino. Pocos tienen las pruebas sobre sus aficionados que piden las marcas. Nosotros las construimos.</p>
+</div>
+</div>
 </div>
 </section>
 
@@ -270,7 +318,7 @@ html{scroll-behavior:smooth}
 
 <section style="padding-top: 112px; padding-bottom: 112px">
 <div class="wrap">
-<h2 class="big-h2" style="margin: 0 0 56px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 44px; line-height: 1.1; letter-spacing: -0.02em; max-width: 720px">Diseñado para la forma en que ya trabaja tu club</h2>
+<h2 class="big-h2" style="margin: 0 0 56px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 44px; line-height: 1.1; letter-spacing: -0.02em; max-width: 720px">Pensado para cómo ya trabaja tu equipo</h2>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 40px 32px">
 <div style="border-top: 2px solid #121614; padding-top: 20px">
 <h3 style="margin: 0 0 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 21px">Ningún sistema nuevo</h3>
@@ -294,22 +342,22 @@ html{scroll-behavior:smooth}
 
 <section id="how" style="background: #0b0f0d; color: #f2f4f1; padding-top: 112px; padding-bottom: 112px">
 <div class="wrap">
-<h2 class="big-h2" style="margin: 0 0 56px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 44px; line-height: 1.1; letter-spacing: -0.02em">Cómo trabajamos con tu club</h2>
+<h2 class="big-h2" style="margin: 0 0 56px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 44px; line-height: 1.1; letter-spacing: -0.02em">Cómo trabajamos con tu equipo</h2>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px">
 <div style="border: 1px solid #2f3632; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 14px">
-<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; color: #c8f25a">01</span><span style="font-size: 14px; color: #aab2ac">2 semanas · precio cerrado</span></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; color: #c8f25a">01</span><span style="font-size: 14px; color: #aab2ac">2 semanas</span></div>
 <h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 28px">Análisis</h3>
-<p style="margin: 0; color: #c9cfca">Ordenamos y limpiamos tus exportaciones y te contamos lo que dicen: renovaciones en riesgo, categorías sin vender, inversión desperdiciada y en qué se va el tiempo del equipo.</p>
+<p style="margin: 0; color: #c9cfca">Mapeamos y limpiamos tus exportaciones y te contamos lo que dicen: renovaciones en riesgo, huecos de venta en día de partido y en tienda, categorías sin vender e inversión desperdiciada.</p>
 </div>
 <div style="border: 1px solid #2f3632; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 14px">
-<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; color: #c8f25a">02</span><span style="font-size: 14px; color: #aab2ac">Mensual</span></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; color: #c8f25a">02</span><span style="font-size: 14px; color: #aab2ac">Mensual o semanal</span></div>
 <h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 28px">Gestión</h3>
-<p style="margin: 0; color: #c9cfca">Una rutina semanal actualiza los hallazgos y envía las audiencias adecuadas a tus herramientas de email y publicidad, con un informe que tu junta directiva puede leer.</p>
+<p style="margin: 0; color: #c9cfca">Una rutina periódica actualiza los hallazgos y envía audiencias con consentimiento a tus propias herramientas de email y publicidad, con un informe que tu consejo puede leer.</p>
 </div>
 <div style="border: 1px solid #2f3632; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 14px">
-<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; color: #c8f25a">03</span><span style="font-size: 14px; color: #aab2ac">Comisión sobre acuerdos firmados</span></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; color: #c8f25a">03</span><span style="font-size: 14px; color: #aab2ac">Equipos y marcas</span></div>
 <h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 28px">Venta</h3>
-<p style="margin: 0; color: #c9cfca">Llevamos las pruebas a las marcas de tus categorías libres y te traemos patrocinadores firmados. Solo pagas cuando se firma un acuerdo.</p>
+<p style="margin: 0; color: #c9cfca">Llevamos las pruebas a las marcas de tus categorías libres, y llevamos a las marcas que buscan público a los equipos que encajan.</p>
 </div>
 </div>
 </div>
@@ -321,32 +369,42 @@ html{scroll-behavior:smooth}
 <div style="flex: 1 1 520px">
 <p style="margin: 0 0 8px; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #1f6b4f">Torcidata Studio</p>
 <h2 style="margin: 0 0 12px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 30px; line-height: 1.2">El banco de trabajo detrás de cada análisis</h2>
-<p style="margin: 0; color: #3a423d; max-width: 640px">Arrastra tus exportaciones, ejecuta los agentes y ve los hallazgos en minutos, en tu propio portátil. Tu equipo lo sigue usando después del análisis.</p>
+<p style="margin: 0; color: #3a423d; max-width: 640px">Arrastra tus exportaciones, ejecuta los agentes y ve los hallazgos en minutos, en tu propio portátil. La demo en vivo usa un conjunto de datos de ejemplo. Tu equipo lo sigue usando después del análisis.</p>
 </div>
-<div style="display: flex; flex-wrap: wrap; gap: 12px"><a href="../studio/" hreflang="en" style="background: #0f3d2e; color: #ffffff; font-weight: 600; text-decoration: none; border-radius: 999px; padding: 12px 22px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">Abrir la demo en vivo →</a><a href="../data/kingsmere_athletic_dataset.zip" hreflang="en" style="color: #0f3d2e; font-weight: 600; text-decoration: none; border: 1px solid #0f3d2e; border-radius: 999px; padding: 12px 22px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">Descargar datos de demostración</a></div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px"><a href="../studio/" hreflang="en" style="background: #0f3d2e; color: #ffffff; font-weight: 600; text-decoration: none; border-radius: 999px; padding: 12px 22px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">Abrir la demo en vivo →</a><a href="../data/kingsmere_athletic_dataset.zip" hreflang="en" style="color: #0f3d2e; font-weight: 600; text-decoration: none; border: 1px solid #0f3d2e; border-radius: 999px; padding: 12px 22px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">Descargar datos de ejemplo</a></div>
 </div>
 </div>
 </section>
 
 <section id="founder" style="padding-top: 48px; padding-bottom: 112px">
 <div class="wrap">
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px">
-<div style="flex: 1 1 520px">
 <p style="margin: 0 0 8px; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #1f6b4f">Equipo</p>
-<h2 style="margin: 0 0 12px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 30px; line-height: 1.2">Liderados por nuestro fundador, con analítica de nivel bancario</h2>
-<p style="margin: 0; color: #3a423d; max-width: 640px">Nuestro fundador dirigió operaciones en fintech, donde los pagos, el cumplimiento normativo y los datos tenían que ser exactos. Nuestra responsable de analítica de datos fue directora de Operaciones Bancarias y Análisis de Préstamos en Société Générale. Con sede en Portugal, trabajamos con clubes y equipos profesionales a ambos lados del Atlántico.</p>
+<h2 style="margin: 0 0 40px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 30px; line-height: 1.2">Liderazgo de producto y analítica bancaria, aplicados a los aficionados</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px 32px">
+<div style="border-top: 2px solid #121614; padding-top: 20px; display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 24px">Volodymyr</h3>
+<p style="margin: 0; font-size: 14px; font-weight: 600; color: #1f6b4f">Fundador · producto y crecimiento</p>
+<p style="margin: 0; color: #3a423d">Directivo de producto en fintech y telecomunicaciones con más de 18 años dando vida a nuevos productos y proyectos para empresas de primer nivel, como Sixt, Huawei, Vodafone, Telenor y Aura.</p>
+<p style="margin: 0; color: #3a423d">Aporta de los pagos regulados una toma de decisiones basada en datos y con el cumplimiento por delante (PCI DSS, PSD2, KYC, AML), y por eso los datos de los aficionados se quedan en el equipo. Lanzó una plataforma de gestión del trabajo con IA; ahora se dedica a tiempo completo a Torcidata. Vive en Funchal, Madeira.</p>
 </div>
-<a href="#contact" style="color: #0f3d2e; font-weight: 600; text-decoration: none; border: 1px solid #0f3d2e; border-radius: 999px; padding: 12px 22px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">Conoce al equipo →</a>
+<div style="border-top: 2px solid #121614; padding-top: 20px; display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 24px">Olena</h3>
+<p style="margin: 0; font-size: 14px; font-weight: 600; color: #1f6b4f">Responsable de datos</p>
+<p style="margin: 0; color: #3a423d">Exdirectora de Operaciones Bancarias y Análisis de Préstamos en Société Générale.</p>
+<p style="margin: 0; color: #3a423d">Se asegura de que ninguna señal en los datos de un equipo se pierda, y de que cada una se convierta en una acción para abonos y entradas, ventas en tienda y estadio, y patrocinios basados en datos.</p>
 </div>
+</div>
+<p style="margin: 40px 0 0; color: #3a423d">Con sede en Portugal, trabajamos con equipos profesionales a ambos lados del Atlántico. <a href="#contact">Habla con nosotros</a>.</p>
 </div>
 </section>
 
 <section id="contact" style="background: #c8f25a; color: #0b0f0d; padding-top: 112px; padding-bottom: 112px">
 <div class="wrap" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 40px">
-<h2 class="big-h2" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 52px; line-height: 1.06; letter-spacing: -0.02em; flex: 2 1 560px">Dinos qué asientos están vacíos y qué categorías están sin vender.</h2>
+<h2 class="big-h2" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 52px; line-height: 1.06; letter-spacing: -0.02em; flex: 2 1 560px">Dinos qué asientos están vacíos, qué categorías están sin vender o a qué aficionados quieres llegar.</h2>
 <div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 14px">
 <a href="mailto:sales@torcidata.com?subject=Demo%20de%20Torcidata" style="background: #0b0f0d; color: #f2f4f1; text-decoration: none; font-weight: 600; padding: 16px 26px; border-radius: 999px; min-height: 52px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center">Reserva una demo de 20 minutos</a>
 <p style="margin: 0; font-size: 16px">Ventas y demos: <a href="mailto:sales@torcidata.com" style="color: #0b0f0d; font-weight: 600">sales@torcidata.com</a></p>
+<p style="margin: 0; font-size: 16px">Marcas y socios: <a href="mailto:partners@torcidata.com" style="color: #0b0f0d; font-weight: 600">partners@torcidata.com</a></p>
 <p style="margin: 0; font-size: 16px">Datos y privacidad: <a href="mailto:data@torcidata.com" style="color: #0b0f0d; font-weight: 600">data@torcidata.com</a></p>
 <p style="margin: 0; font-size: 16px">Con sede en Portugal · Trabajamos con clubes y equipos a ambos lados del Atlántico</p>
 </div>
@@ -358,20 +416,22 @@ html{scroll-behavior:smooth}
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 32px">
 <div style="display: flex; flex-direction: column; gap: 10px">
 <img src="../assets/brand/torcidata-logo-transparent-for-dark.svg" alt="Torcidata" width="129" height="32" style="display: block; height: 32px; width: auto">
-<span>Datos de aficionados accionables para clubes y equipos deportivos profesionales.</span>
+<span>Datos de aficionados que llevan patrocinadores a los equipos, y equipos a los patrocinadores.</span>
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px">
 <span style="color: #f2f4f1; font-weight: 600">Qué encontramos</span>
-<a href="#findings" style="color: #c9cfca; text-decoration: none">Abonos de temporada</a>
+<a href="#findings" style="color: #c9cfca; text-decoration: none">Entradas</a>
 <a href="#findings" style="color: #c9cfca; text-decoration: none">Categorías de patrocinio</a>
-<a href="#findings" style="color: #c9cfca; text-decoration: none">Día de partido</a>
+<a href="#findings" style="color: #c9cfca; text-decoration: none">Día de partido y tienda</a>
 <a href="#findings" style="color: #c9cfca; text-decoration: none">Audiencias</a>
+<a href="#data" style="color: #c9cfca; text-decoration: none">Datos reales</a>
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px">
 <span style="color: #f2f4f1; font-weight: 600">Cómo trabajamos</span>
 <a href="#how" style="color: #c9cfca; text-decoration: none">Análisis</a>
 <a href="#how" style="color: #c9cfca; text-decoration: none">Gestión</a>
 <a href="#how" style="color: #c9cfca; text-decoration: none">Venta</a>
+<a href="#sides" style="color: #c9cfca; text-decoration: none">Para marcas</a>
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px">
 <span style="color: #f2f4f1; font-weight: 600">Empresa</span>

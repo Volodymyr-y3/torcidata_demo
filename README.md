@@ -1,6 +1,6 @@
 # Torcidata: demo site
 
-Actionable fan data for professional sports clubs and teams.
+Fan data that brings sponsors to teams, and teams to sponsors: for professional teams in any sport, men’s and women’s.
 
 - `index.html`: the landing page
 - `studio/`: the live demo. A browser-only workbench with a fictional club (Kingsmere Athletic) built in. Click **Football club sample**.
