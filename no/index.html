@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Torcidata · Fandataanalyse for fotball- og idrettsklubber</title>
-<meta name="description" content="Fandataanalyse for fotball- og idrettsklubber: finn sesongkortholderne dere er i ferd med å miste, og sponsorkategoriene dere lar stå usolgt.">
+<title>Torcidata · Supporterdata som bringer sponsorer til lag, og lag til sponsorer</title>
+<meta name="description" content="Supporterdata for profesjonelle idrettslag i fotball, basketball, futsal, volleyball og mer, for menn og kvinner: finn supporterne dere er i ferd med å miste, og merkevarene som passer publikummet deres.">
 <link rel="canonical" href="https://torcidata.com/no/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#07101a">
@@ -13,15 +13,15 @@
 <meta property="og:site_name" content="Torcidata">
 <meta property="og:locale" content="nb_NO">
 <meta property="og:url" content="https://torcidata.com/no/">
-<meta property="og:title" content="Torcidata · Fandataanalyse for fotball- og idrettsklubber">
-<meta property="og:description" content="Finn sesongkortholderne dere er i ferd med å miste, og sponsorkategoriene dere lar stå usolgt. Dataene forlater aldri klubben.">
+<meta property="og:title" content="Torcidata · Supporterdata som bringer sponsorer til lag, og lag til sponsorer">
+<meta property="og:description" content="Vi finner supporterne et lag er i ferd med å miste og merkevarene som passer publikummet, og bringer sponsorer og lag sammen. Dataene forlater aldri laget.">
 <meta property="og:image" content="https://torcidata.com/assets/brand/torcidata-og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Torcidata: finn sesongkortholderne dere er i ferd med å miste, og sponsorkategoriene dere lar stå usolgt.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Torcidata · Fandataanalyse for fotball- og idrettsklubber">
-<meta name="twitter:description" content="Finn sesongkortholderne dere er i ferd med å miste, og sponsorkategoriene dere lar stå usolgt. Dataene forlater aldri klubben.">
+<meta name="twitter:title" content="Torcidata · Supporterdata som bringer sponsorer til lag, og lag til sponsorer">
+<meta name="twitter:description" content="Vi finner supporterne et lag er i ferd med å miste og merkevarene som passer publikummet, og bringer sponsorer og lag sammen. Dataene forlater aldri laget.">
 <meta name="twitter:image" content="https://torcidata.com/assets/brand/torcidata-og-image.png">
 <meta name="twitter:image:alt" content="Torcidata: finn sesongkortholderne dere er i ferd med å miste, og sponsorkategoriene dere lar stå usolgt.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
@@ -52,7 +52,7 @@
       "url": "https://torcidata.com/",
       "logo": "https://torcidata.com/assets/brand/apple-touch-icon.png",
       "image": "https://torcidata.com/assets/brand/torcidata-og-image.png",
-      "description": "Actionable fan data for professional sports clubs and teams: season ticket renewals and sponsor revenue, with analysis that runs on the club’s own computer.",
+      "description": "Fan data for professional sports teams, men’s and women’s: ticket renewals, fan revenue and data-backed sponsor matches, with analysis that runs on the team’s own computer.",
       "email": "sales@torcidata.com",
       "address": {
         "@type": "PostalAddress",
@@ -69,7 +69,9 @@
         "Fan data analytics",
         "Season ticket renewals",
         "Sports sponsorship",
-        "Football club data"
+        "Sponsor matching",
+        "Women’s sport",
+        "Professional sports team data"
       ],
       "contactPoint": [
         {
@@ -110,14 +112,8 @@
       "applicationCategory": "BusinessApplication",
       "applicationSubCategory": "Sports analytics",
       "operatingSystem": "Web browser",
-      "description": "A browser-only workbench for sports club fan data. Drag in ticketing, membership and shop exports, run the insight agents and see findings in minutes. Nothing leaves the browser.",
+      "description": "A browser-only workbench for sports team fan data. Drag in ticketing, membership and shop exports, run the insight agents and see findings in minutes. Nothing leaves the browser.",
       "isAccessibleForFree": true,
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "EUR",
-        "description": "Live demo with a fictional club"
-      },
       "publisher": {
         "@id": "https://torcidata.com/#organization"
       }
@@ -126,8 +122,8 @@
       "@type": "WebPage",
       "@id": "https://torcidata.com/no/#webpage",
       "url": "https://torcidata.com/no/",
-      "name": "Torcidata · Fandataanalyse for fotball- og idrettsklubber",
-      "description": "Fandataanalyse for fotball- og idrettsklubber: finn sesongkortholderne dere er i ferd med å miste, og sponsorkategoriene dere lar stå usolgt.",
+      "name": "Torcidata · Supporterdata som bringer sponsorer til lag, og lag til sponsorer",
+      "description": "Supporterdata for profesjonelle idrettslag i fotball, basketball, futsal, volleyball og mer, for menn og kvinner: finn supporterne dere er i ferd med å miste, og merkevarene som passer publikummet deres.",
       "inLanguage": "nb",
       "isPartOf": {
         "@id": "https://torcidata.com/#website"
@@ -151,9 +147,15 @@
 body{margin:0;background:#ffffff}
 a{color:#0f3d2e}a:hover{color:#1f6b4f}
 .wrap{max-width:1200px;margin:0 auto;padding-left:40px;padding-right:40px;box-sizing:border-box}
-.findrow{display:grid;grid-template-columns:220px minmax(0,1fr) minmax(0,360px);gap:32px;align-items:start}
+.findrow{display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;align-items:start}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:2px solid #c8f25a}
+.stat{padding:28px 28px 32px 0;border-bottom:1px solid #2f3632}
+[dir=rtl] .stat b[dir=ltr]{text-align:right}
+.bar{display:grid;grid-template-columns:140px minmax(0,1fr) 56px;gap:16px;align-items:center;font-size:15px}
 .navlinks{display:flex;gap:32px;align-items:center}
 @media (max-width:860px){
+.stats{grid-template-columns:minmax(0,1fr)}
+.bar{grid-template-columns:110px minmax(0,1fr) 48px;gap:10px}
 .wrap{padding-left:16px;padding-right:16px}
 .findrow{grid-template-columns:minmax(0,1fr);gap:8px}
 .navlinks{display:none}
@@ -174,7 +176,7 @@ html{scroll-behavior:smooth}
 <body>
 <div style="font-family: Inter, system-ui, sans-serif; color: #121614; background: #ffffff; font-size: 17px; line-height: 1.55">
 
-<a href="../studio/" hreflang="en" style="display: block; background: #c8f25a; color: #0b0f0d; text-decoration: none; font-size: 14px; font-weight: 500; text-align: center; padding: 12px 16px">Live-demo: utforsk dataene til en fiktiv klubb i nettleseren →</a>
+<a href="../studio/" hreflang="en" style="display: block; background: #c8f25a; color: #0b0f0d; text-decoration: none; font-size: 14px; font-weight: 500; text-align: center; padding: 12px 16px">Live-demo: utforsk dataene til et eksempellag i nettleseren →</a>
 
 <section style="background: #07101a; color: #f2f4f1; position: relative; overflow: hidden">
 <div class="wrap" style="position: relative">
@@ -182,6 +184,7 @@ html{scroll-behavior:smooth}
 <a href="#top" style="display: inline-flex; align-items: center; min-height: 44px"><img src="../assets/brand/torcidata-logo-transparent-for-dark.svg" alt="Torcidata" width="129" height="32" style="display: block; height: 32px; width: auto"></a>
 <div class="navlinks">
 <a href="#findings" style="color: #c9cfca; text-decoration: none; font-size: 15px">Hva vi finner</a>
+<a href="#data" style="color: #c9cfca; text-decoration: none; font-size: 15px">Ekte data</a>
 <a href="#how" style="color: #c9cfca; text-decoration: none; font-size: 15px">Slik jobber vi</a>
 <a href="../studio/" hreflang="en" style="color: #c9cfca; text-decoration: none; font-size: 15px">Live-demo</a>
 <a href="#founder" style="color: #c9cfca; text-decoration: none; font-size: 15px">Team</a>
@@ -195,8 +198,9 @@ html{scroll-behavior:smooth}
 <iframe src="../opening/embed.html" title="Torcidatas åpningsanimasjon: supporterne på et stadion sender data som blir til Torcidata-logoen" style="display: block; width: 100%; height: 100%; border: 0" loading="eager"></iframe>
 </div>
 <div id="top" style="padding-top: 64px; padding-bottom: 120px; max-width: 920px">
-<h1 class="hero-h1" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 64px; line-height: 1.04; letter-spacing: -0.03em">Finn sesongkortholderne dere er i ferd med å miste, og sponsorkategoriene dere lar stå usolgt.</h1>
-<p style="margin: 28px 0 0; font-size: 21px; line-height: 1.5; color: #c9cfca; max-width: 640px">To uker. Deres egne data. De forlater aldri huset.</p>
+<h1 class="hero-h1" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 64px; line-height: 1.04; letter-spacing: -0.03em">Supporterdata som bringer sponsorer til lag, og lag til sponsorer.</h1>
+<p style="margin: 28px 0 0; font-size: 21px; line-height: 1.5; color: #c9cfca; max-width: 720px">For profesjonelle lag i fotball, basketball, futsal, volleyball og mer, for menn og kvinner. Vi finner supporterne dere er i ferd med å miste, og merkevarene som passer publikummet deres.</p>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.5; color: #aab2ac; max-width: 720px">To uker. Deres egne data. De forlater aldri laget.</p>
 <div style="display: flex; flex-wrap: wrap; gap: 16px; margin-top: 40px">
 <a href="#findings" style="background: #c8f25a; color: #0b0f0d; text-decoration: none; font-weight: 600; padding: 14px 24px; border-radius: 999px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center">Se hva vi finner</a>
 <a href="#contact" style="border: 1px solid #5d665f; color: #f2f4f1; text-decoration: none; font-weight: 500; padding: 14px 24px; border-radius: 999px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center">Book en demo på 20 minutter</a>
@@ -209,44 +213,88 @@ html{scroll-behavior:smooth}
 <div class="wrap">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 48px">
 <h2 class="big-h2" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 44px; line-height: 1.1; letter-spacing: -0.02em; max-width: 640px">Hva en gjennomgang finner i dataene deres</h2>
-<p style="margin: 0; color: #4c554f; max-width: 420px">Eksempler fra Kingsmere Athletic, vår demoklubb fra engelske Championship, bygget på realistiske data.</p>
+<p style="margin: 0; color: #4c554f; max-width: 420px">Fra eksportene laget deres allerede har: billettsalg, medlemskap, butikk, CRM, e-post, annonser og supporterundersøkelser.</p>
 </div>
 <div role="table" aria-label="Hva vi finner" style="border-top: 2px solid #121614">
 <div role="row" class="findrow" style="padding-top: 14px; padding-bottom: 14px; border-bottom: 1px solid #d9ddd9; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #4c554f">
-<span role="columnheader">Område</span><span role="columnheader">Hva vi finner</span><span role="columnheader">I demoklubben</span>
+<span role="columnheader">Område</span><span role="columnheader">Hva vi finner</span>
 </div>
 <div role="row" class="findrow" style="padding-top: 28px; padding-bottom: 28px; border-bottom: 1px solid #d9ddd9">
-<span role="cell" style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px">Sesongkort</span>
-<span role="cell">Kortholdere som har sluttet å komme, og hva fraværet sier om fornyelsen.</span>
-<span role="cell" style="font-weight: 500"><b style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; color: #0f3d2e">956 kortholdere</b> kommer på under halvparten av kampene. Rundt 159 000 £ i fornyelser står i fare.</span>
+<span role="cell" style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px">Sesong- og kampbilletter</span>
+<span role="cell">Sesongkortholdere som har sluttet å komme, hva fraværet sier om fornyelse, og kampene med seter igjen å selge.</span>
 </div>
 <div role="row" class="findrow" style="padding-top: 28px; padding-bottom: 28px; border-bottom: 1px solid #d9ddd9">
 <span role="cell" style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px">Sponsorkategorier</span>
 <span role="cell">Kategorier der supporterne er klare til å bytte leverandør og ingen partner er signert.</span>
-<span role="cell" style="font-weight: 500"><b style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; color: #0f3d2e">4 600 supportere</b> planlegger å bytte mobiloperatør. Ingen mobilpartner.</span>
 </div>
 <div role="row" class="findrow" style="padding-top: 28px; padding-bottom: 28px; border-bottom: 1px solid #d9ddd9">
 <span role="cell" style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px">Partnerfornyelser</span>
 <span role="cell">Hvilke kontrakter som snart løper ut, med en resultatpakke hver partner kan sjekke selv.</span>
-<span role="cell" style="font-weight: 500">Rekkevidde, besøk per supporter, visninger og leads for hver partner.</span>
 </div>
 <div role="row" class="findrow" style="padding-top: 28px; padding-bottom: 28px; border-bottom: 1px solid #d9ddd9">
-<span role="cell" style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px">Kampdag</span>
-<span role="cell">Hva som irriterer supporterne på kampdagen, og når de er på stadion så partnerne kan nå dem.</span>
-<span role="cell" style="font-weight: 500"><b style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; color: #0f3d2e">81 %</b> er på plass minst 30 minutter før avspark.</span>
+<span role="cell" style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px">Kampdag og supporterbutikk</span>
+<span role="cell">Hva som frustrerer supporterne på kampdagen, hva de kjøper i butikken og på arenaen, og når de er inne slik at partnere kan nå dem.</span>
 </div>
 <div role="row" class="findrow" style="padding-top: 28px; padding-bottom: 28px; border-bottom: 1px solid #d9ddd9">
 <span role="cell" style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px">Målgrupper</span>
 <span role="cell">Hvem dere når i sosiale medier sammenlignet med hvem som kommer på stadion, så hver merkevare kjøper riktig flate.</span>
-<span role="cell" style="font-weight: 500"><b style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; color: #0f3d2e">52 %</b> av følgerne er 18–34 år, mot 24 % av kampgjengerne.</span>
 </div>
 <div role="row" class="findrow" style="padding-top: 28px; padding-bottom: 28px; border-bottom: 1px solid #d9ddd9">
 <span role="cell" style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px">Forbruk og arbeidstid</span>
-<span role="cell">Annonsekampanjer og e-poster som underpresterer, og timer som går tapt til manuell rapportering.</span>
-<span role="cell" style="font-weight: 500">Hvert funn leveres med spørringen bak.</span>
+<span role="cell">Kampanjer og e-poster som underpresterer, og timer brukt på manuell rapportering. Hvert funn kommer med spørringen bak.</span>
 </div>
 </div>
-<p style="margin: 20px 0 0; font-size: 14px; color: #4c554f">Kingsmere Athletic er fiktiv. Gjennomgangen deres bruker deres egne eksporter. <a href="../studio/" hreflang="en">Kjør den samme analysen i live-demoen</a> eller <a href="../data/kingsmere_athletic_dataset.zip" hreflang="en">last ned demodataene</a>.</p>
+<p style="margin: 20px 0 0; font-size: 14px; color: #4c554f">Gjennomgangen bruker deres egne eksporter. For å se hvordan det fungerer, <a href="../studio/" hreflang="en">kjør analysen på et eksempeldatasett i live-demoen</a> eller <a href="../data/kingsmere_athletic_dataset.zip" hreflang="en">last ned eksempeldataene</a>.</p>
+</div>
+</section>
+
+<section id="data" style="background: #07101a; color: #f2f4f1; padding-top: 112px; padding-bottom: 112px">
+<div class="wrap">
+<p style="margin: 0 0 12px; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #c8f25a">Ekte data · Liga Portugal 2025/26</p>
+<h2 class="big-h2" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 44px; line-height: 1.1; letter-spacing: -0.02em; max-width: 820px">Hva offentlige data allerede viser</h2>
+<p style="margin: 20px 0 56px; color: #c9cfca; max-width: 720px">Tilskuertall for hver seriekamp i én sesong, fra åpne data. Tenk hva lagets egne billett-, butikk- og supporterdata tilfører.</p>
+<div class="stats">
+<div class="stat"><b style="display: block; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 52px; line-height: 1; letter-spacing: -0.02em; color: #c8f25a">1,8 mill.</b><p style="margin: 14px 0 0; color: #c9cfca; max-width: 320px">tomme seter på 306 seriekamper, en tredjedel av all kapasitet</p></div>
+<div class="stat"><b style="display: block; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 52px; line-height: 1; letter-spacing: -0.02em; color: #c8f25a" dir="ltr">67%</b><p style="margin: 14px 0 0; color: #c9cfca; max-width: 320px">gjennomsnittlig stadionbelegg for sesongen, mot 97 % i Premier League og Bundesliga</p></div>
+<div class="stat"><b style="display: block; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 52px; line-height: 1; letter-spacing: -0.02em; color: #c8f25a">14 av 18</b><p style="margin: 14px 0 0; color: #c9cfca; max-width: 320px">klubber fylte i snitt under 60 % av setene</p></div>
+<div class="stat"><b style="display: block; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 52px; line-height: 1; letter-spacing: -0.02em; color: #c8f25a" dir="ltr">2.3–2.5×</b><p style="margin: 14px 0 0; color: #c9cfca; max-width: 320px">av en klubbs vanlige publikum når en av landets tre største klubber kommer på besøk</p></div>
+<div class="stat"><b style="display: block; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 52px; line-height: 1; letter-spacing: -0.02em; color: #c8f25a">3,7 mill.</b><p style="margin: 14px 0 0; color: #c9cfca; max-width: 320px">supportere gjennom portene, kjent for ligaen bare som totaltall</p></div>
+<div class="stat"><b style="display: block; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 52px; line-height: 1; letter-spacing: -0.02em; color: #c8f25a" dir="ltr">18–91%</b><p style="margin: 14px 0 0; color: #c9cfca; max-width: 320px">spenn i gjennomsnittlig belegg mellom den tommeste og den fulleste arenaen i samme liga</p></div>
+</div>
+<div style="margin-top: 64px; display: flex; flex-direction: column; gap: 14px; max-width: 820px" role="img" aria-label="Gjennomsnittlig stadionbelegg, 2025/26: Bundesliga 97 %, Premier League 97 %, Ligue 1 84 %, LaLiga 81 %, Serie A 79 %, Liga Portugal 67 %">
+<p style="margin: 0 0 6px; font-weight: 600">Gjennomsnittlig stadionbelegg, 2025/26</p>
+<div class="bar"><span style="color: #c9cfca">Bundesliga</span><span style="display: block; height: 14px; border-radius: 999px; background: #1a221e"><span style="display: block; height: 14px; border-radius: 999px; width: 97.5%; background: #5d665f"></span></span><span style="text-align: end; font-variant-numeric: tabular-nums; color: #c9cfca">97%</span></div>
+<div class="bar"><span style="color: #c9cfca">Premier League</span><span style="display: block; height: 14px; border-radius: 999px; background: #1a221e"><span style="display: block; height: 14px; border-radius: 999px; width: 96.9%; background: #5d665f"></span></span><span style="text-align: end; font-variant-numeric: tabular-nums; color: #c9cfca">97%</span></div>
+<div class="bar"><span style="color: #c9cfca">Ligue 1</span><span style="display: block; height: 14px; border-radius: 999px; background: #1a221e"><span style="display: block; height: 14px; border-radius: 999px; width: 83.7%; background: #5d665f"></span></span><span style="text-align: end; font-variant-numeric: tabular-nums; color: #c9cfca">84%</span></div>
+<div class="bar"><span style="color: #c9cfca">LaLiga</span><span style="display: block; height: 14px; border-radius: 999px; background: #1a221e"><span style="display: block; height: 14px; border-radius: 999px; width: 81.3%; background: #5d665f"></span></span><span style="text-align: end; font-variant-numeric: tabular-nums; color: #c9cfca">81%</span></div>
+<div class="bar"><span style="color: #c9cfca">Serie A</span><span style="display: block; height: 14px; border-radius: 999px; background: #1a221e"><span style="display: block; height: 14px; border-radius: 999px; width: 79.3%; background: #5d665f"></span></span><span style="text-align: end; font-variant-numeric: tabular-nums; color: #c9cfca">79%</span></div>
+<div class="bar"><span style="color: #f2f4f1; font-weight: 600">Liga Portugal</span><span style="display: block; height: 14px; border-radius: 999px; background: #1a221e"><span style="display: block; height: 14px; border-radius: 999px; width: 67.1%; background: #c8f25a"></span></span><span style="text-align: end; font-variant-numeric: tabular-nums; color: #c8f25a; font-weight: 600">67%</span></div>
+</div>
+<p style="margin: 40px 0 0; font-size: 14px; color: #aab2ac">Kilde: transfermarkt-datasets (CC0), versjon fra 6. juli 2026; kapasitet slik Transfermarkt oppgir den. Tall per klubb er veiledende.</p>
+</div>
+</section>
+
+<section id="sides" style="padding-top: 112px; padding-bottom: 112px">
+<div class="wrap">
+<h2 class="big-h2" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 44px; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 20px; max-width: 820px">Én match, to sider</h2>
+<p style="margin: 0 0 56px; color: #3a423d; max-width: 720px">De samme bevisene som får supporterne til å fornye, viser merkevarer hvilke lag som passer dem. Derfor bringer vi sponsorer til lag, og lag til sponsorer.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px">
+<div style="border: 1px solid #d9ddd9; border-radius: 16px; padding: 36px; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #1f6b4f">For lag</p>
+<h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 28px">Fyll setene og selg ledige kategorier</h3>
+<p style="margin: 0; color: #3a423d">Behold sesongkortholderne, selg mer på kampdag, i butikken og på arenaen, og gå inn i sponsormøter med bevis merkevarene kan sjekke.</p>
+</div>
+<div style="border: 1px solid #d9ddd9; border-radius: 16px; padding: 36px; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #1f6b4f">For merkevarer</p>
+<h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 28px">Finn lagene der supporterne passer dere</h3>
+<p style="margin: 0; color: #3a423d">Fortell oss hvilket publikum dere vil nå. Vi kobler dere med lag basert på supporternes data, ikke på tilskuertall og antall følgere.</p>
+</div>
+<div style="border: 1px solid #d9ddd9; border-radius: 16px; padding: 36px; display: flex; flex-direction: column; gap: 14px; background: #f1f3f0">
+<p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #1f6b4f">Kvinnelag</p>
+<h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 28px">Et sponsorobjekt i egen rett</h3>
+<p style="margin: 0; color: #3a423d">Selges på sitt eget publikum, ikke i pakke med herrelaget. Få har supporterbevisene merkevarer ber om. Vi bygger dem.</p>
+</div>
+</div>
 </div>
 </section>
 
@@ -270,7 +318,7 @@ html{scroll-behavior:smooth}
 
 <section style="padding-top: 112px; padding-bottom: 112px">
 <div class="wrap">
-<h2 class="big-h2" style="margin: 0 0 56px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 44px; line-height: 1.1; letter-spacing: -0.02em; max-width: 720px">Bygget rundt måten klubben deres allerede jobber på</h2>
+<h2 class="big-h2" style="margin: 0 0 56px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 44px; line-height: 1.1; letter-spacing: -0.02em; max-width: 720px">Laget for slik laget deres allerede jobber</h2>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 40px 32px">
 <div style="border-top: 2px solid #121614; padding-top: 20px">
 <h3 style="margin: 0 0 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 21px">Ikke noe nytt system</h3>
@@ -294,22 +342,22 @@ html{scroll-behavior:smooth}
 
 <section id="how" style="background: #0b0f0d; color: #f2f4f1; padding-top: 112px; padding-bottom: 112px">
 <div class="wrap">
-<h2 class="big-h2" style="margin: 0 0 56px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 44px; line-height: 1.1; letter-spacing: -0.02em">Slik jobber vi med klubben deres</h2>
+<h2 class="big-h2" style="margin: 0 0 56px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 44px; line-height: 1.1; letter-spacing: -0.02em">Slik jobber vi med laget deres</h2>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px">
 <div style="border: 1px solid #2f3632; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 14px">
-<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; color: #c8f25a">01</span><span style="font-size: 14px; color: #aab2ac">2 uker · fast pris</span></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; color: #c8f25a">01</span><span style="font-size: 14px; color: #aab2ac">2 uker</span></div>
 <h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 28px">Gjennomgang</h3>
-<p style="margin: 0; color: #c9cfca">Vi kartlegger og rydder eksportene, og rapporterer hva de viser: fornyelser i faresonen, usolgte kategorier, bortkastet forbruk og hvor teamets tid går.</p>
+<p style="margin: 0; color: #c9cfca">Vi kartlegger og renser eksportene og viser hva de forteller: fornyelser i faresonen, salgshull på kampdag og i butikken, usolgte kategorier og bortkastet forbruk.</p>
 </div>
 <div style="border: 1px solid #2f3632; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 14px">
-<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; color: #c8f25a">02</span><span style="font-size: 14px; color: #aab2ac">Månedlig</span></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; color: #c8f25a">02</span><span style="font-size: 14px; color: #aab2ac">Månedlig eller ukentlig</span></div>
 <h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 28px">Drift</h3>
-<p style="margin: 0; color: #c9cfca">En ukentlig rutine oppdaterer funnene og sender riktige målgrupper inn i e-post- og annonseverktøyene deres, med en rapport styret kan lese.</p>
+<p style="margin: 0; color: #c9cfca">En fast rutine oppdaterer funnene og sender samtykkede målgrupper til deres egne e-post- og annonseverktøy, med en rapport styret kan lese.</p>
 </div>
 <div style="border: 1px solid #2f3632; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 14px">
-<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; color: #c8f25a">03</span><span style="font-size: 14px; color: #aab2ac">Provisjon på signerte avtaler</span></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; color: #c8f25a">03</span><span style="font-size: 14px; color: #aab2ac">Lag og merkevarer</span></div>
 <h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 28px">Salg</h3>
-<p style="margin: 0; color: #c9cfca">Vi tar bevisene til merkevarer i de åpne kategoriene deres og gir dere signerte partnere. Dere betaler bare når en avtale er signert.</p>
+<p style="margin: 0; color: #c9cfca">Vi tar bevisene til merkevarer i deres ledige kategorier, og bringer merkevarer som leter etter et publikum til lagene som passer.</p>
 </div>
 </div>
 </div>
@@ -321,32 +369,42 @@ html{scroll-behavior:smooth}
 <div style="flex: 1 1 520px">
 <p style="margin: 0 0 8px; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #1f6b4f">Torcidata Studio</p>
 <h2 style="margin: 0 0 12px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 30px; line-height: 1.2">Arbeidsbenken bak hver gjennomgang</h2>
-<p style="margin: 0; color: #3a423d; max-width: 640px">Dra inn eksportene, kjør agentene og se funn på minutter, på deres egen bærbare. Teamet fortsetter å bruke det etter gjennomgangen.</p>
+<p style="margin: 0; color: #3a423d; max-width: 640px">Dra inn eksportene, kjør agentene og se funn på minutter, på deres egen bærbare. Live-demoen bruker et eksempeldatasett. Laget fortsetter å bruke det etter gjennomgangen.</p>
 </div>
-<div style="display: flex; flex-wrap: wrap; gap: 12px"><a href="../studio/" hreflang="en" style="background: #0f3d2e; color: #ffffff; font-weight: 600; text-decoration: none; border-radius: 999px; padding: 12px 22px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">Åpne live-demoen →</a><a href="../data/kingsmere_athletic_dataset.zip" hreflang="en" style="color: #0f3d2e; font-weight: 600; text-decoration: none; border: 1px solid #0f3d2e; border-radius: 999px; padding: 12px 22px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">Last ned demodata</a></div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px"><a href="../studio/" hreflang="en" style="background: #0f3d2e; color: #ffffff; font-weight: 600; text-decoration: none; border-radius: 999px; padding: 12px 22px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">Åpne live-demoen →</a><a href="../data/kingsmere_athletic_dataset.zip" hreflang="en" style="color: #0f3d2e; font-weight: 600; text-decoration: none; border: 1px solid #0f3d2e; border-radius: 999px; padding: 12px 22px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">Last ned eksempeldata</a></div>
 </div>
 </div>
 </section>
 
 <section id="founder" style="padding-top: 48px; padding-bottom: 112px">
 <div class="wrap">
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px">
-<div style="flex: 1 1 520px">
 <p style="margin: 0 0 8px; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #1f6b4f">Team</p>
-<h2 style="margin: 0 0 12px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 30px; line-height: 1.2">Gründerledet, med analyse på banknivå</h2>
-<p style="margin: 0; color: #3a423d; max-width: 640px">Gründeren vår har ledet drift i fintech, der betalinger, compliance og data måtte være riktige. Vår leder for dataanalyse var tidligere leder for bankdrift og låneanalyse i Société Générale. Basert i Portugal jobber vi med profesjonelle klubber og lag på begge sider av Atlanterhavet.</p>
+<h2 style="margin: 0 0 40px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 30px; line-height: 1.2">Produktledelse og bankanalyse, brukt på supportere</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px 32px">
+<div style="border-top: 2px solid #121614; padding-top: 20px; display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 24px">Volodymyr</h3>
+<p style="margin: 0; font-size: 14px; font-weight: 600; color: #1f6b4f">Gründer · produkt og vekst</p>
+<p style="margin: 0; color: #3a423d">Leder innen fintech og telekom med over 18 års erfaring med å skape nye produkter og prosjekter for ledende selskaper, blant dem Sixt, Huawei, Vodafone, Telenor og Aura.</p>
+<p style="margin: 0; color: #3a423d">Tar med seg datadrevne beslutninger med compliance først fra regulerte betalinger (PCI DSS, PSD2, KYC, AML), og derfor blir supporterdataene hos laget. Lanserte en KI-plattform for arbeidsstyring; jobber nå på heltid med Torcidata. Bor i Funchal på Madeira.</p>
 </div>
-<a href="#contact" style="color: #0f3d2e; font-weight: 600; text-decoration: none; border: 1px solid #0f3d2e; border-radius: 999px; padding: 12px 22px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">Møt teamet →</a>
+<div style="border-top: 2px solid #121614; padding-top: 20px; display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 24px">Olena</h3>
+<p style="margin: 0; font-size: 14px; font-weight: 600; color: #1f6b4f">Dataleder</p>
+<p style="margin: 0; color: #3a423d">Tidligere leder for bankdrift og låneanalyse i Société Générale.</p>
+<p style="margin: 0; color: #3a423d">Sørger for at ingen signaler i et lags data går tapt, og at hvert av dem blir et tiltak for sesong- og kampbilletter, salg i supporterbutikk og på arena, og datadrevne sponsormatcher.</p>
 </div>
+</div>
+<p style="margin: 40px 0 0; color: #3a423d">Basert i Portugal jobber vi med profesjonelle lag på begge sider av Atlanterhavet. <a href="#contact">Snakk med oss</a>.</p>
 </div>
 </section>
 
 <section id="contact" style="background: #c8f25a; color: #0b0f0d; padding-top: 112px; padding-bottom: 112px">
 <div class="wrap" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 40px">
-<h2 class="big-h2" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 52px; line-height: 1.06; letter-spacing: -0.02em; flex: 2 1 560px">Fortell oss hvilke seter som står tomme og hvilke kategorier som er usolgt.</h2>
+<h2 class="big-h2" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 52px; line-height: 1.06; letter-spacing: -0.02em; flex: 2 1 560px">Fortell oss hvilke seter som står tomme, hvilke kategorier som er usolgt, eller hvilke supportere dere vil nå.</h2>
 <div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 14px">
 <a href="mailto:sales@torcidata.com?subject=Torcidata-demo" style="background: #0b0f0d; color: #f2f4f1; text-decoration: none; font-weight: 600; padding: 16px 26px; border-radius: 999px; min-height: 52px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center">Book en demo på 20 minutter</a>
 <p style="margin: 0; font-size: 16px">Salg og demoer: <a href="mailto:sales@torcidata.com" style="color: #0b0f0d; font-weight: 600">sales@torcidata.com</a></p>
+<p style="margin: 0; font-size: 16px">Merkevarer og partnere: <a href="mailto:partners@torcidata.com" style="color: #0b0f0d; font-weight: 600">partners@torcidata.com</a></p>
 <p style="margin: 0; font-size: 16px">Data og personvern: <a href="mailto:data@torcidata.com" style="color: #0b0f0d; font-weight: 600">data@torcidata.com</a></p>
 <p style="margin: 0; font-size: 16px">Basert i Portugal · Vi jobber med klubber og lag på begge sider av Atlanterhavet</p>
 </div>
@@ -358,20 +416,22 @@ html{scroll-behavior:smooth}
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 32px">
 <div style="display: flex; flex-direction: column; gap: 10px">
 <img src="../assets/brand/torcidata-logo-transparent-for-dark.svg" alt="Torcidata" width="129" height="32" style="display: block; height: 32px; width: auto">
-<span>Handlingsrettede fandata for profesjonelle idrettsklubber og lag.</span>
+<span>Supporterdata som bringer sponsorer til lag, og lag til sponsorer.</span>
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px">
 <span style="color: #f2f4f1; font-weight: 600">Hva vi finner</span>
-<a href="#findings" style="color: #c9cfca; text-decoration: none">Sesongkort</a>
+<a href="#findings" style="color: #c9cfca; text-decoration: none">Billetter</a>
 <a href="#findings" style="color: #c9cfca; text-decoration: none">Sponsorkategorier</a>
-<a href="#findings" style="color: #c9cfca; text-decoration: none">Kampdag</a>
+<a href="#findings" style="color: #c9cfca; text-decoration: none">Kampdag og supporterbutikk</a>
 <a href="#findings" style="color: #c9cfca; text-decoration: none">Målgrupper</a>
+<a href="#data" style="color: #c9cfca; text-decoration: none">Ekte data</a>
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px">
 <span style="color: #f2f4f1; font-weight: 600">Slik jobber vi</span>
 <a href="#how" style="color: #c9cfca; text-decoration: none">Gjennomgang</a>
 <a href="#how" style="color: #c9cfca; text-decoration: none">Drift</a>
 <a href="#how" style="color: #c9cfca; text-decoration: none">Salg</a>
+<a href="#sides" style="color: #c9cfca; text-decoration: none">For merkevarer</a>
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px">
 <span style="color: #f2f4f1; font-weight: 600">Selskap</span>

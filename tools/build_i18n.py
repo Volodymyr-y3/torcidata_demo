@@ -43,7 +43,8 @@ INLINE = ("a", "b", "strong", "em")
 URL_ATTRS = ("href", "src", "srcset", "poster", "action", "data")
 # Text that stays the same in every language.
 KEEP = {"Torcidata", "Klaviyo", "Mailchimp", "Brevo", "HubSpot", "Meta Ads", "Google Ads",
-        "TikTok Ads", "Shopify", "sales@torcidata.com", "data@torcidata.com", "01", "02", "03"}
+        "TikTok Ads", "Shopify", "sales@torcidata.com", "data@torcidata.com", "01", "02", "03",
+        "Volodymyr", "Olena", "Bundesliga", "Premier League", "Ligue 1", "LaLiga", "Serie A", "Liga Portugal"}
 UI = {"en": ("Language", "Languages"), "ar": ("اللغة", "اللغات"), "de": ("Sprache", "Sprachen"),
       "es": ("Idioma", "Idiomas"), "fr": ("Langue", "Langues"), "it": ("Lingua", "Lingue"),
       "nb": ("Språk", "Språk"), "pt": ("Idioma", "Idiomas")}
