@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analysing fan data without it leaving your team · Torcidata</title>
+<meta name="description" content="How Torcidata analyses ticketing, membership and shop data in the browser on your own computer, so fan data is never uploaded, with consent-only audiences.">
+<link rel="canonical" href="https://torcidata.com/guides/fan-data-privacy/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#07101a">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Torcidata">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://torcidata.com/guides/fan-data-privacy/">
+<meta property="og:title" content="Analysing fan data without it leaving your team · Torcidata">
+<meta property="og:description" content="How Torcidata analyses ticketing, membership and shop data in the browser on your own computer, so fan data is never uploaded, with consent-only audiences.">
+<meta property="og:image" content="https://torcidata.com/assets/brand/torcidata-og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://torcidata.com/assets/brand/torcidata-og-image.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/brand/torcidata-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/brand/apple-touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://torcidata.com/guides/fan-data-privacy/#article",
+      "headline": "Analysing fan data without it leaving your team",
+      "description": "How Torcidata analyses ticketing, membership and shop data in the browser on your own computer, so fan data is never uploaded, with consent-only audiences.",
+      "inLanguage": "en-GB",
+      "datePublished": "2026-12-23",
+      "dateModified": "2026-12-23",
+      "mainEntityOfPage": "https://torcidata.com/guides/fan-data-privacy/",
+      "image": "https://torcidata.com/assets/brand/torcidata-og-image.png",
+      "author": {
+        "@id": "https://torcidata.com/#organization"
+      },
+      "publisher": {
+        "@id": "https://torcidata.com/#organization"
+      },
+      "about": [
+        "Fan data analytics",
+        "Sports sponsorship",
+        "Season ticket renewals"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://torcidata.com/guides/fan-data-privacy/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does Torcidata store our fan data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The files are analysed in the browser on your own computer and are not uploaded to Torcidata."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What do sponsors see?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Aggregated figures only, such as reach and audience profiles. Never names, emails or other personal data."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Who uploads audiences to our ad and email tools?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Your team does, to your own accounts, after approving each audience."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://torcidata.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://torcidata.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Analysing fan data without it leaving your team",
+          "item": "https://torcidata.com/guides/fan-data-privacy/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(../../assets/fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(../../assets/fonts/inter-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(../../assets/fonts/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:500;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-700-normal.woff2) format('woff2')}
+body{margin:0;background:#fff;color:#121614;font-family:Inter,system-ui,sans-serif;font-size:18px;line-height:1.6}
+a{color:#0f3d2e}a:hover{color:#1f6b4f}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px;box-sizing:border-box}
+header{background:#07101a;color:#f2f4f1}
+header .wrap{max-width:1200px;display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:20px;padding-bottom:20px}
+header nav{display:flex;gap:20px;align-items:center;font-size:15px}
+header nav a{color:#c9cfca;text-decoration:none}
+header nav a.cta{background:#f2f4f1;color:#0b0f0d;font-weight:600;padding:10px 18px;border-radius:999px}
+.crumbs{font-size:14px;color:#4c554f;margin:40px 0 8px}
+.crumbs a{color:#4c554f}
+h1{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:44px;line-height:1.1;letter-spacing:-0.02em;margin:0 0 24px}
+h2{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:28px;line-height:1.2;margin:48px 0 12px}
+h3{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;margin:28px 0 6px}
+.lead{font-size:21px;color:#26302a}
+li{margin:6px 0}
+.faq p{margin:0 0 8px;color:#3a423d}
+.box{background:#c8f25a;border-radius:16px;padding:28px;margin:56px 0}
+.box h2{margin-top:0}
+.box a.btn{display:inline-block;background:#0b0f0d;color:#f2f4f1;text-decoration:none;font-weight:600;padding:14px 24px;border-radius:999px;margin-top:8px}
+.related a{display:block;margin:6px 0}
+footer{background:#0b0f0d;color:#c9cfca;font-size:15px;padding:40px 0;margin-top:72px}
+footer .wrap{max-width:1200px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
+footer a{color:#c9cfca}
+@media (max-width:640px){h1{font-size:34px}header nav a:not(.cta){display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a href="../../"><img src="../../assets/brand/torcidata-logo-transparent-for-dark.svg" alt="Torcidata home" width="129" height="32" style="display:block;height:32px;width:auto"></a>
+<nav aria-label="Main"><a href="../../guides/">Guides</a><a href="../../studio/">Live demo</a><a class="cta" href="../../#contact">Talk to us</a></nav>
+</div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Home</a> › <a href="../">Guides</a></p>
+<h1>Analysing fan data without it leaving your team</h1>
+<p class="lead">Torcidata’s analysis runs in the browser on your own computer. Your exports are read on that machine and are not uploaded to us, so fan personal data stays with your team. Findings come with the query behind them, audiences are built only from fans who gave consent, and sponsors only ever see aggregated figures.</p>
+<h2>How it works</h2>
+<ul><li><b>No upload:</b> files are opened in the browser and analysed locally. The workbench’s security policy blocks network requests, so data cannot leave the page.</li><li><b>No new system:</b> nothing to install or migrate, and nothing to connect to your live systems.</li><li><b>You stay in control:</b> we prepare audience files and your team uploads them to your own email and ad accounts.</li><li><b>Consent first:</b> only fans who gave consent are included in audiences, and never under-18s.</li><li><b>Checkable:</b> every number links to the query that produced it.</li></ul>
+<h2>Why it matters for teams in Europe</h2>
+<p>Under the GDPR, every copy of fan data sent to another company adds risk and paperwork. Keeping the analysis on your own computer avoids creating that copy. Your data protection officer should still confirm how this fits your own records of processing. Questions to <a href="mailto:data@torcidata.com">data@torcidata.com</a>.</p>
+<h2>See it for yourself</h2>
+<p>The <a href="../../studio/">live demo</a> runs the same workbench on a sample dataset. Open your browser’s network panel while you use it: once the page has loaded, nothing is sent anywhere.</p>
+<section class="faq"><h2>Questions teams ask</h2>
+<h3>Does Torcidata store our fan data?</h3><p>No. The files are analysed in the browser on your own computer and are not uploaded to Torcidata.</p>
+<h3>What do sponsors see?</h3><p>Aggregated figures only, such as reach and audience profiles. Never names, emails or other personal data.</p>
+<h3>Who uploads audiences to our ad and email tools?</h3><p>Your team does, to your own accounts, after approving each audience.</p>
+</section>
+<div class="box"><h2>See what your own data shows</h2><p>A two-week review of your own exports, with every finding checkable. Your data never leaves your team.</p><a class="btn" href="mailto:sales@torcidata.com?subject=Torcidata%20demo">Book a 20-minute demo</a></div>
+<nav class="related" aria-label="Related guides"><h2>Related guides</h2><a href="../fan-data-analytics/">Fan data analytics for sports teams</a><a href="../season-ticket-renewals/">How to predict which season ticket holders won’t renew</a></nav>
+</main>
+<footer><div class="wrap">
+<span>© 2026 Torcidata · Fan data that brings sponsors to teams, and teams to sponsors.</span>
+<span><a href="../../">Home</a> · <a href="../../guides/">Guides</a> · <a href="mailto:sales@torcidata.com">sales@torcidata.com</a></span>
+</div></footer>
+</body>
+</html>
