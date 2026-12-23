@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to predict which season ticket holders won’t renew · Torcidata</title>
+<meta name="description" content="The early signs that a season ticket holder will not renew, how to score them from your own ticketing data, and what to do before the renewal window opens.">
+<link rel="canonical" href="https://torcidata.com/guides/season-ticket-renewals/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#07101a">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Torcidata">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://torcidata.com/guides/season-ticket-renewals/">
+<meta property="og:title" content="How to predict which season ticket holders won’t renew · Torcidata">
+<meta property="og:description" content="The early signs that a season ticket holder will not renew, how to score them from your own ticketing data, and what to do before the renewal window opens.">
+<meta property="og:image" content="https://torcidata.com/assets/brand/torcidata-og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://torcidata.com/assets/brand/torcidata-og-image.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/brand/torcidata-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/brand/apple-touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://torcidata.com/guides/season-ticket-renewals/#article",
+      "headline": "How to predict which season ticket holders won’t renew",
+      "description": "The early signs that a season ticket holder will not renew, how to score them from your own ticketing data, and what to do before the renewal window opens.",
+      "inLanguage": "en-GB",
+      "datePublished": "2026-12-23",
+      "dateModified": "2026-12-23",
+      "mainEntityOfPage": "https://torcidata.com/guides/season-ticket-renewals/",
+      "image": "https://torcidata.com/assets/brand/torcidata-og-image.png",
+      "author": {
+        "@id": "https://torcidata.com/#organization"
+      },
+      "publisher": {
+        "@id": "https://torcidata.com/#organization"
+      },
+      "about": [
+        "Fan data analytics",
+        "Sports sponsorship",
+        "Season ticket renewals"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://torcidata.com/guides/season-ticket-renewals/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "When should we start looking at renewal risk?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Mid-season, as soon as there are enough home games to see who has stopped coming. That leaves months to act before the renewal window."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What if we don’t have turnstile scan data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use what you have: app tickets, ticket transfers, email engagement and shop spend still show who is drifting away. Scans make the picture clearer."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does this work for memberships as well as season tickets?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The same signals apply to members, and to any product a fan renews each year."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://torcidata.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://torcidata.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "How to predict which season ticket holders won’t renew",
+          "item": "https://torcidata.com/guides/season-ticket-renewals/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(../../assets/fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(../../assets/fonts/inter-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(../../assets/fonts/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:500;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url(../../assets/fonts/space-grotesk-latin-700-normal.woff2) format('woff2')}
+body{margin:0;background:#fff;color:#121614;font-family:Inter,system-ui,sans-serif;font-size:18px;line-height:1.6}
+a{color:#0f3d2e}a:hover{color:#1f6b4f}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px;box-sizing:border-box}
+header{background:#07101a;color:#f2f4f1}
+header .wrap{max-width:1200px;display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:20px;padding-bottom:20px}
+header nav{display:flex;gap:20px;align-items:center;font-size:15px}
+header nav a{color:#c9cfca;text-decoration:none}
+header nav a.cta{background:#f2f4f1;color:#0b0f0d;font-weight:600;padding:10px 18px;border-radius:999px}
+.crumbs{font-size:14px;color:#4c554f;margin:40px 0 8px}
+.crumbs a{color:#4c554f}
+h1{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:44px;line-height:1.1;letter-spacing:-0.02em;margin:0 0 24px}
+h2{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:28px;line-height:1.2;margin:48px 0 12px}
+h3{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;margin:28px 0 6px}
+.lead{font-size:21px;color:#26302a}
+li{margin:6px 0}
+.faq p{margin:0 0 8px;color:#3a423d}
+.box{background:#c8f25a;border-radius:16px;padding:28px;margin:56px 0}
+.box h2{margin-top:0}
+.box a.btn{display:inline-block;background:#0b0f0d;color:#f2f4f1;text-decoration:none;font-weight:600;padding:14px 24px;border-radius:999px;margin-top:8px}
+.related a{display:block;margin:6px 0}
+footer{background:#0b0f0d;color:#c9cfca;font-size:15px;padding:40px 0;margin-top:72px}
+footer .wrap{max-width:1200px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
+footer a{color:#c9cfca}
+@media (max-width:640px){h1{font-size:34px}header nav a:not(.cta){display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a href="../../"><img src="../../assets/brand/torcidata-logo-transparent-for-dark.svg" alt="Torcidata home" width="129" height="32" style="display:block;height:32px;width:auto"></a>
+<nav aria-label="Main"><a href="../../guides/">Guides</a><a href="../../studio/">Live demo</a><a class="cta" href="../../#contact">Talk to us</a></nav>
+</div></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Home</a> › <a href="../">Guides</a></p>
+<h1>How to predict which season ticket holders won’t renew</h1>
+<p class="lead">The clearest early sign is attendance. Holders who stop coming to games, stop opening team emails and stop buying in the fan shop are the ones most likely to lapse, and the pattern usually shows months before the renewal window opens. If you only look at the renewal rate after the deadline, it is too late to act.</p>
+<h2>The signals to look for</h2>
+<ul><li><b>Attendance rate:</b> the share of home games a holder actually attended, from turnstile or app scans.</li><li><b>Attendance trend:</b> whether they came less in the second half of the season than the first.</li><li><b>Unused or passed-on seats:</b> tickets forwarded, resold or never scanned.</li><li><b>Email engagement:</b> opens and clicks on team emails falling away.</li><li><b>Spend:</b> fan shop and venue purchases dropping.</li><li><b>Tenure and price band:</b> first-year holders and some price bands lapse more than others, and your own history shows which.</li><li><b>Survey answers:</b> complaints about price, travel, kick-off times or the matchday experience.</li></ul>
+<h2>A simple risk score you can build</h2>
+<ol><li>Export the season ticket holder list and every scan for this season.</li><li>Work out each holder’s attendance rate and compare recent games with earlier ones.</li><li>Join email engagement and shop spend on the holder’s ID or email.</li><li>Check which signals separated last season’s lapsed holders from those who renewed.</li><li>Rank this season’s holders by those signals and review the top of the list by hand.</li></ol>
+<p>You don’t need machine learning to start. A few clear rules, tested against last season, usually find most of the holders at risk.</p>
+<h2>What to do with the list</h2>
+<p>Contact the highest-value holders personally, ask what changed, and fix what you can before the renewal window. Keep them out of generic sales campaigns, and send tailored offers only to fans who gave consent. The same view also shows which games have seats left to sell, so matchday campaigns reach the fans most likely to buy.</p>
+<h2>How Torcidata helps</h2>
+<p>The two-week review builds this risk list from your own exports, with the query behind every number. It runs in the browser on your own computer, so holder data never leaves your team. <a href="../fan-data-analytics/">See what else a review finds</a>.</p>
+<section class="faq"><h2>Questions teams ask</h2>
+<h3>When should we start looking at renewal risk?</h3><p>Mid-season, as soon as there are enough home games to see who has stopped coming. That leaves months to act before the renewal window.</p>
+<h3>What if we don’t have turnstile scan data?</h3><p>Use what you have: app tickets, ticket transfers, email engagement and shop spend still show who is drifting away. Scans make the picture clearer.</p>
+<h3>Does this work for memberships as well as season tickets?</h3><p>Yes. The same signals apply to members, and to any product a fan renews each year.</p>
+</section>
+<div class="box"><h2>See what your own data shows</h2><p>A two-week review of your own exports, with every finding checkable. Your data never leaves your team.</p><a class="btn" href="mailto:sales@torcidata.com?subject=Torcidata%20demo">Book a 20-minute demo</a></div>
+<nav class="related" aria-label="Related guides"><h2>Related guides</h2><a href="../fan-data-analytics/">Fan data analytics for sports teams</a><a href="../fan-data-privacy/">Analysing fan data without it leaving your team</a></nav>
+</main>
+<footer><div class="wrap">
+<span>© 2026 Torcidata · Fan data that brings sponsors to teams, and teams to sponsors.</span>
+<span><a href="../../">Home</a> · <a href="../../guides/">Guides</a> · <a href="mailto:sales@torcidata.com">sales@torcidata.com</a></span>
+</div></footer>
+</body>
+</html>

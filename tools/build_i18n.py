@@ -35,7 +35,8 @@ LANGS = [
     ("no", "nb", "nb_NO", "Norsk",     "NO", False),
     ("pt", "pt", "pt_PT", "Português", "PT", False),
 ]
-EXTRA_SITEMAP = ["studio/"]  # English-only pages listed in sitemap.xml
+EXTRA_SITEMAP = ["studio/", "guides/", "guides/fan-data-analytics/", "guides/season-ticket-renewals/",
+                 "guides/sponsorship-with-fan-data/", "guides/fan-data-privacy/"]  # English-only pages listed in sitemap.xml
 TRANSLATED_ATTRS = ("alt", "title", "aria-label")
 TRANSLATED_META = ("description", "og:title", "og:description", "og:image:alt",
                    "twitter:title", "twitter:description", "twitter:image:alt")
@@ -325,8 +326,8 @@ def make_page(src, cur, t):
         body = translate_body(body, t)
     if d:
         head, body = rebase(head), rebase(body)
-        # The studio and the demo data are English only.
-        body = re.sub(r'(<a href="\.\./(?:studio|data)/[^"]*")(?![^>]*hreflang)', r'\1 hreflang="en"', body)
+        # The studio, the demo data and the guides are English only.
+        body = re.sub(r'(<a href="\.\./(?:studio|data|guides)/[^"]*")(?![^>]*hreflang)', r'\1 hreflang="en"', body)
     head = re.sub(r'<html lang="[^"]*"[^>]*>', f'<html lang="{"en-GB" if not d else hl}"' + (' dir="rtl"' if rtl else "") + ">", head, count=1)
     head = head.replace('<meta property="og:locale" content="en_GB">', f'<meta property="og:locale" content="{locale}">')
     head = head.replace(f'<link rel="canonical" href="{SITE}/">', f'<link rel="canonical" href="{url(d)}">')

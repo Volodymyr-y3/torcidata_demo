@@ -62,7 +62,6 @@
  "Download sample data": "تنزيل بيانات العيّنة",
  "Drag in your exports, run the agents and see findings in minutes, on your own laptop. The live demo runs on a sample dataset. Your team keeps using it after the review.": "اسحبوا ملفاتكم المصدّرة، وشغّلوا الوكلاء، وشاهدوا النتائج خلال دقائق على حاسوبكم. يعمل العرض التجريبي المباشر على مجموعة بيانات نموذجية. ويواصل فريقكم استخدامه بعد المراجعة.",
  "Executive leader in fintech and telecom with 18+ years bringing new products and projects to life for top-tier companies, including Sixt, Huawei, Vodafone, Telenor and Aura.": "قائد تنفيذي في التكنولوجيا المالية والاتصالات بخبرة تزيد على 18 عامًا في إطلاق منتجات ومشاريع جديدة لشركات كبرى، منها Sixt وHuawei وVodafone وTelenor وAura.",
- "Fan data for professional sports teams in football, basketball, futsal, volleyball and more, men’s and women’s: find the fans you’re about to lose and the brands that fit your audience.": "بيانات المشجعين للفرق الرياضية المحترفة في كرة القدم وكرة السلة وكرة الصالات والكرة الطائرة وغيرها، للرجال والسيدات: اعثروا على المشجعين الذين أوشكتم على خسارتهم والعلامات التجارية التي تناسب جمهوركم.",
  "Fan data that brings sponsors to teams, and teams to sponsors.": "بيانات مشجعين تجلب الرعاة إلى الفرق، والفرق إلى الرعاة.",
  "Fill seats and sell your open categories": "املؤوا المقاعد وبيعوا فئات الرعاية الشاغرة",
  "Find the teams whose fans fit you": "اعثروا على الفرق التي يناسبكم مشجعوها",
@@ -105,5 +104,12 @@
  "clubs filled less than 60% of their seats on average": "ناديًا ملأت في المتوسط أقل من 60% من مقاعدها",
  "empty seats across 306 league matches, a third of all capacity": "مقعد فارغ في 306 مباريات بالدوري، أي ثلث السعة الإجمالية",
  "fans through the gates, known to the league only as totals": "مشجع عبروا البوابات، لا تعرفهم الرابطة إلا كأرقام إجمالية",
- "range of average fill between the emptiest and the fullest ground, in the same league": "هو نطاق متوسط الامتلاء بين أكثر الملاعب فراغًا وأكثرها امتلاءً في الدوري نفسه"
+ "range of average fill between the emptiest and the fullest ground, in the same league": "هو نطاق متوسط الامتلاء بين أكثر الملاعب فراغًا وأكثرها امتلاءً في الدوري نفسه",
+ "Torcidata · Fan data analytics and sponsorship for sports teams": "Torcidata · تحليل بيانات المشجعين والرعاية للفرق الرياضية",
+ "Fan data analytics for professional sports teams: predict season ticket renewals, find sponsors that fit your fans and match brands with teams.": "تحليل بيانات المشجعين للفرق الرياضية المحترفة: توقّع تجديد الاشتراكات الموسمية، واعثر على رعاة يناسبون جمهورك، واربط العلامات التجارية بالفرق.",
+ "Guides": "أدلة",
+ "Fan data analytics": "تحليل بيانات المشجعين",
+ "Season ticket renewals": "تجديد الاشتراكات الموسمية",
+ "Sponsorship with fan data": "الرعاية ببيانات المشجعين",
+ "Fan data privacy": "خصوصية بيانات المشجعين"
 }

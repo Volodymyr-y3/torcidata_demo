@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://torcidata.com/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://torcidata.com/"/>
     <xhtml:link rel="alternate" hreflang="ar" href="https://torcidata.com/ar/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://torcidata.com/de/"/>
@@ -15,7 +15,7 @@
   </url>
   <url>
     <loc>https://torcidata.com/ar/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://torcidata.com/"/>
     <xhtml:link rel="alternate" hreflang="ar" href="https://torcidata.com/ar/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://torcidata.com/de/"/>
@@ -28,7 +28,7 @@
   </url>
   <url>
     <loc>https://torcidata.com/de/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://torcidata.com/"/>
     <xhtml:link rel="alternate" hreflang="ar" href="https://torcidata.com/ar/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://torcidata.com/de/"/>
@@ -41,7 +41,7 @@
   </url>
   <url>
     <loc>https://torcidata.com/es/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://torcidata.com/"/>
     <xhtml:link rel="alternate" hreflang="ar" href="https://torcidata.com/ar/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://torcidata.com/de/"/>
@@ -54,7 +54,7 @@
   </url>
   <url>
     <loc>https://torcidata.com/fr/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://torcidata.com/"/>
     <xhtml:link rel="alternate" hreflang="ar" href="https://torcidata.com/ar/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://torcidata.com/de/"/>
@@ -67,7 +67,7 @@
   </url>
   <url>
     <loc>https://torcidata.com/it/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://torcidata.com/"/>
     <xhtml:link rel="alternate" hreflang="ar" href="https://torcidata.com/ar/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://torcidata.com/de/"/>
@@ -80,7 +80,7 @@
   </url>
   <url>
     <loc>https://torcidata.com/no/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://torcidata.com/"/>
     <xhtml:link rel="alternate" hreflang="ar" href="https://torcidata.com/ar/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://torcidata.com/de/"/>
@@ -93,7 +93,7 @@
   </url>
   <url>
     <loc>https://torcidata.com/pt/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://torcidata.com/"/>
     <xhtml:link rel="alternate" hreflang="ar" href="https://torcidata.com/ar/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://torcidata.com/de/"/>
@@ -107,5 +107,25 @@
   <url>
     <loc>https://torcidata.com/studio/</loc>
     <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://torcidata.com/guides/</loc>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://torcidata.com/guides/fan-data-analytics/</loc>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://torcidata.com/guides/season-ticket-renewals/</loc>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://torcidata.com/guides/sponsorship-with-fan-data/</loc>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://torcidata.com/guides/fan-data-privacy/</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
 </urlset>
