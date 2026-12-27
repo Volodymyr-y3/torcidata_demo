@@ -8,6 +8,14 @@ Fan data that brings sponsors to teams, and teams to sponsors: for professional 
 
 Everything runs in the visitor's browser. The site sets no cookies, loads nothing from third parties, and the studio's security policy blocks every network request, so no data can leave the page.
 
+## Fan data coding in the studio
+
+**Clean & protect** replaces emails, phones and customer numbers with codes before a club shares files. A code is `<kind>_<key ID>_<24 hex digits>` (`em` email, `ph` phone, `id` customer number, `or` order or ticket number, `nm` name), taken from HMAC-SHA256 of the cleaned value under a random 256-bit key. Only the club holds the key, in its own key file; the studio never stores it. Changing how values are cleaned or coded breaks the link with files coded earlier.
+
+Audience files for Meta, Google and TikTok use standard SHA-256, because those platforms require it.
+
+Test with `node tools/test_studio_coding.cjs` (needs Playwright and its Chromium).
+
 
 
 ## Languages
