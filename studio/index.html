@@ -204,7 +204,9 @@ pre.out { white-space: pre-wrap; background: var(--line-2); border-radius: 8px; 
     <div id="view"></div>
   </main>
 </div>
-<input type="file" id="file-input" multiple accept=".csv,.tsv,.txt,.xlsx,.xls,.json" hidden>
+<input type="file" id="file-input" multiple accept=".csv,.tsv,.txt,.xlsx,.xls,.json,.zip" hidden>
+<input type="file" id="key-input" accept=".json" hidden>
+<input type="file" id="codes-input" accept=".csv,.xlsx" hidden>
 <div class="toast" id="toast" hidden></div>
 
 <script src="lib/alasql-4.19.1.min.js"></script>
@@ -236,8 +238,8 @@ function toast(msg) {
 const sha256 = (() => {
   const K = new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
   const enc = new TextEncoder();
-  return function (str) {
-    const msg = enc.encode(str);
+  return function (input) { // text or bytes
+    const msg = typeof input === "string" ? enc.encode(input) : input;
     const l = msg.length, bitLen = l * 8;
     const n = (((l + 9) >> 6) + 1) << 4;
     const w = new Uint32Array(n);
@@ -274,6 +276,9 @@ function parseNumber(v) {
   if (typeof v === "boolean") return v ? 1 : 0;
   let s = String(v).trim();
   const pct = s.endsWith("%");
+  // Decimal comma: 240,00 and 1.180,00. A comma before one or two final digits is never a thousands separator.
+  const eu = s.replace(/[£$€%\s]/g, "");
+  if (/^\(?-?(\d+|\d{1,3}(\.\d{3})+),\d{1,2}\)?$/.test(eu)) s = eu.replace(/\./g, "").replace(",", ".");
   s = s.replace(/[£$€,%]/g, "").replace(/^\((.*)\)$/, "-$1").trim();
   if (!/^-?\d*\.?\d+(e[+-]?\d+)?$/i.test(s)) return null;
   const n = parseFloat(s);
@@ -347,7 +352,7 @@ function inferColumns(rows) {
     const vals = rows.slice(0, 300).map((r) => r[k]).filter((v) => v !== null && v !== undefined && v !== "");
     let type = "text";
     if (vals.length) {
-      if (vals.every((v) => typeof v === "number" || parseNumber(v) !== null) && !vals.some((v) => typeof v === "string" && /^0\d{5,}/.test(v))) type = "number";
+      if (vals.every((v) => typeof v === "number" || parseNumber(v) !== null) && !vals.some((v) => typeof v === "string" && /^0\d{5,}|^\d{16,}$/.test(v))) type = "number";
       else if (vals.every((v) => v instanceof Date || (typeof v === "string" && /^\d{1,4}[-\/.]\d{1,2}[-\/.]\d{1,4}/.test(v) && parseDate(v)))) type = "date";
     }
     return { name: k, type };
@@ -361,7 +366,10 @@ function registerTable(name, rows, meta = {}) {
   const cols = inferColumns(rows);
   for (const r of rows) for (const c of cols) {
     if (r[c.name] instanceof Date) r[c.name] = parseDate(r[c.name]);
-    else if (c.type === "number" && typeof r[c.name] === "string") r[c.name] = parseNumber(r[c.name]);
+    else if (c.type === "number" && typeof r[c.name] === "string") {
+      const num = parseNumber(r[c.name]);
+      if (num !== null || !r[c.name].trim() || !NUMBER_KINDS.has(headerKind(c.name))) r[c.name] = num; // keep IDs such as W123 in a mostly numeric column
+    }
   }
   const t = { name: n, rows, columns: inferColumns(rows), source: meta.source || "", role: meta.role ?? null, mapping: meta.mapping || {}, derived: !!meta.derived };
   if (t.role === null && !t.derived) { const d = detectRole(t.columns.map((c) => c.name)); t.role = d.role; t.mapping = d.mapping; }
@@ -537,7 +545,7 @@ function coerce(type, v) {
     case "number": return parseNumber(v);
     case "date": return parseDate(v);
     case "bool": return parseBool(v);
-    case "email": return normEmail(v) || null;
+    case "email": return normEmail(v) || (isCode(v) ? String(v).trim() : null);
     case "id": return v == null || v === "" ? null : String(v).trim();
     default: return v == null || v === "" ? null : String(v).trim();
   }
@@ -570,25 +578,57 @@ function buildStandard() {
 const has = (role) => !!Store.tables[SCHEMAS[role].std]?.rows.length;
 const std = (role) => Store.tables[SCHEMAS[role].std]?.rows || [];
 
-// ---------- personal data detection and protection ----------
+// ---------- personal data detection ----------
+// Header words are matched after accents are removed. Common Portuguese, Spanish, French, German and Italian headers are included.
+const ID_END = "_?(id|no|nr|num|number|numero|nummer|ref|reference|references|code|key)$";
+const LOCAL_FAN = "(socio|cliente|kunden?|mitglieds?|adherent|abonne|abbonato|tessera)";
 const PII_HEADER = [
-  [/e_?mail/, "email"], [/phone|mobile|tel(ephone)?$|cell/, "phone"], [/^(first|last|full|given|family|sur)_?name$|^name$|forename|surname/, "name"],
-  [/address|street|line_?[12]|house/, "address"], [/post_?code|zip|postal/, "postcode"], [/dob|birth/, "birth date"],
-  [/ip_?addr|^ip$|device_id|cookie/, "online identifier"], [/passport|national_insurance|ni_number|ssn|iban|card_number|sort_code/, "ID or financial number"],
+  ["email", /e_?mail|correo/],
+  ["online identifier", /(^|_)ip(_|$)|ip_?addr|device_?id|cookie|user_?agent|user_?name|(^|_)handle$|gclid|fbclid/],
+  ["phone", /phone|mobile|(^|_)tel$|(^|_)cell$|telemovel|telefon|(^|_)handy|cellulare/],
+  ["birth date", /(^|_)dob($|_)|birth|nascimento|nacimiento|naissance|geburt|nascita/],
+  ["ID or financial number", /passport|national_?(insurance|id)|(^|_)ni_number|(^|_)ssn$|(^|_)(nif|dni|nie)$|codice_fiscale|tax_?(id|number)|(^|_)vat_?(id|no|number)|iban|card_?number|sort_?code|bank_?account/],
+  ["customer number", new RegExp(`(^|_)(customer|member(ship)?|fan|supporter|client|user|account|contact|crm|person|subscriber|respondent|holder|profile|buyer|purchaser|season_?ticket|season_?card|${LOCAL_FAN})${ID_END}|^(n|no|nr|num|numero|id)_?(de_)?${LOCAL_FAN}$|^(leid|euid|id)$|barcode|qr_?code`)],
+  ["order number", new RegExp(`(^|_)(order|ticket|transaction|receipt|invoice|booking|payment|checkout)${ID_END}`)],
+  ["seat number", /(^|_)seat(_?(no|number))?$/],
+  ["location", /latitude|longitude|(^|_)(lat|lng|lon)$/],
+  ["postcode", /post_?code|(^|_)zip(_?code)?$|postal(_?code)?$|(^|_)plz$/],
+  ["address", /(^|_)address(_?(line)?_?\d)?$|address_?(line|company)|street|(^|_)line_?[12]$|(^|_)house_?(name|no|number)?$|(billing|shipping)_company|morada|direccion|indirizzo|adresse|strasse/],
+  ["free text", /(^|_)(notes?|comments?|remarks?|message|feedback|free_?text|special_requests?|observac\w*)($|_)/],
+  ["name", /(^|_)(first|last|full|given|family|sur|fore|middle|billing|shipping|customer|contact|holder|cardholder|member|fan|supporter|buyer|purchaser|attendee|guest|parent|guardian|recipient|respondent)_?name$|^name$|^(nome|nombre|nom|prenom|apelidos?|apellidos?|cognome|vorname|nachname)($|_)|emergency_contact/],
 ];
+const NUMBER_KINDS = new Set(["customer number", "order number", "phone", "seat number"]);
+
+function headerKind(name) {
+  const h = normHeader(String(name ?? "").normalize("NFD").replace(/[\u0300-\u036fºª°]/g, ""));
+  return PII_HEADER.find(([, re]) => re.test(h))?.[0] || null;
+}
+
+const DATE_LIKE = /^\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2}|^\d{1,2}[-\/.]\d{1,2}[-\/.]\d{2,4}(\s|$)/;
+const digitsOf = (v) => String(v).replace(/\D/g, "");
+const phoneLike = (v) => PHONE_RE.test(v) && !DATE_LIKE.test(v) && !/^\d+\.\d+(\.\d+)*$/.test(v) && digitsOf(v).length >= 9 && digitsOf(v).length <= 15;
 
 function detectPII(t) {
   const out = [];
+  const mapped = (f) => t.mapping?.[f];
   for (const c of t.columns) {
-    const h = normHeader(c.name);
-    let kind = null;
-    for (const [re, k] of PII_HEADER) if (re.test(h)) { kind = k; break; }
-    const sample = t.rows.slice(0, 200).map((r) => r[c.name]).filter((v) => v != null && v !== "").map(String);
-    if (!kind && sample.length) {
-      const share = (re) => sample.filter((v) => re.test(v.trim())).length / sample.length;
-      if (share(EMAIL_RE) > 0.5) kind = "email";
-      else if (share(UK_POSTCODE_RE) > 0.5) kind = "postcode";
-      else if (share(PHONE_RE) > 0.6 && c.type !== "number") kind = "phone";
+    const sample = [];
+    for (const r of t.rows) { const v = r[c.name]; if (v != null && String(v).trim() !== "") { sample.push(String(v).trim()); if (sample.length === 200) break; } }
+    const share = (test) => sample.length ? sample.filter(test).length / sample.length : 0;
+    if (share(isCode) > 0.5) continue; // already coded
+    let kind = headerKind(c.name);
+    // Headers such as "Email opt in" or "Mobile network" hold answers, not contact details.
+    if (kind === "email" && sample.length && !share((v) => v.includes("@")) && !/^(customer_|primary_)?e_?mail(_address)?$/.test(normHeader(c.name))) kind = null;
+    if (kind === "phone" && sample.length && share((v) => digitsOf(v).length >= 7) < 0.2) kind = null;
+    if (kind === "name" && share((v) => /^#?[a-z]{0,3}-?\d+$/i.test(v)) > 0.5) kind = "order number"; // Shopify puts "#1001" under Name
+    if (kind === "name" && t.role && !["contacts", "orders"].includes(t.role)) kind = null; // campaign names
+    if (t.role === "contacts" && c.name === mapped("contact_id")) kind = "customer number";
+    if (t.role === "orders") { if (c.name === mapped("order_id") || normHeader(c.name) === "id") kind = "order number"; else if (c.name === mapped("contact_id")) kind = "customer number"; }
+    if (t.role === "tasks" && c.name === mapped("owner")) kind = "staff name";
+    if (!kind) {
+      if (share((v) => EMAIL_RE.test(v)) > 0.5) kind = "email";
+      else if (share((v) => UK_POSTCODE_RE.test(v) || /^\d{4}-\d{3}$/.test(v)) > 0.5) kind = "postcode";
+      else if (share(phoneLike) > 0.6 && c.type !== "number") kind = "phone";
     }
     if (kind) out.push({ column: c.name, kind, example: sample[0] ?? "" });
   }
@@ -598,40 +638,228 @@ function detectPII(t) {
 const PROTECT_ACTIONS = {
   keep: "Keep as is",
   drop: "Remove column",
-  hash: "Replace with SHA-256 hash",
+  code: "Replace with a code",
   age: "Turn into age in years",
-  district: "Shorten to postcode district",
+  district: "Shorten to postcode area",
   initial: "Keep first letter only",
 };
 
 function defaultAction(kind) {
-  return { email: "hash", phone: "hash", name: "drop", address: "drop", postcode: "district", "birth date": "age", "online identifier": "drop", "ID or financial number": "drop" }[kind] || "drop";
+  return { email: "code", phone: "code", "customer number": "code", "order number": "code", "seat number": "code", "staff name": "code", postcode: "district", "birth date": "age" }[kind] || "drop";
 }
 
-function applyProtection(t, plan, newName) {
-  const rows = t.rows.map((r) => {
-    const o = { ...r };
-    for (const [col, action] of Object.entries(plan)) {
-      const v = r[col];
-      if (action === "drop") delete o[col];
-      else if (action === "hash") { const n = /mail/i.test(col) ? normEmail(v) : (/phone|mobile|tel/i.test(col) ? normPhone(v) : String(v ?? "").trim().toLowerCase()); o[col] = n ? sha256(n) : null; }
-      else if (action === "age") { delete o[col]; o.age_years = ageFrom(v); }
-      else if (action === "district") o[col] = postcodeDistrict(v) || null;
-      else if (action === "initial") o[col] = v ? String(v).trim().charAt(0).toUpperCase() : null;
-    }
-    return o;
-  });
-  return registerTable(newName, rows, { source: `share-safe copy of ${t.name}`, role: t.role, mapping: remapAfterProtect(t.mapping, plan) });
+// ---------- the club's secret key ----------
+// Codes are HMAC-SHA256 of the cleaned value under a random 256-bit key that only the club holds. Without the key,
+// a list of emails cannot be turned into the same codes. The key stays in memory and in the club's own key file:
+// it is never written into coded files or into this browser's storage.
+const KEY_TYPE = "torcidata-secret-key";
+const CODE_RE = /^(em|ph|id|or|nm)_([0-9a-f]{6})_[0-9a-f]{24}$/; // kind, key ID, code
+const Secret = { key: null };
+const isCode = (v) => typeof v === "string" && CODE_RE.test(v.trim());
+
+const hexBytes = (h) => Uint8Array.from(h.match(/../g), (x) => parseInt(x, 16));
+function hmacSha256(keyBytes, text) { // keys of up to 64 bytes
+  const msg = new TextEncoder().encode(text);
+  const inner = new Uint8Array(64 + msg.length).fill(0x36, 0, 64), outer = new Uint8Array(96).fill(0x5c, 0, 64);
+  for (let i = 0; i < keyBytes.length; i++) { inner[i] ^= keyBytes[i]; outer[i] ^= keyBytes[i]; }
+  inner.set(msg, 64); outer.set(hexBytes(sha256(inner)), 64);
+  return sha256(outer);
 }
 
-function remapAfterProtect(mapping, plan) {
-  const m = { ...mapping };
-  for (const [f, col] of Object.entries(m)) {
-    const a = plan[col];
-    if (a === "drop") delete m[f];
-    if (a === "age") { delete m[f]; m.age = "age_years"; }
+function makeKey(hex, phoneCountry, saved) {
+  const bytes = hexBytes(hex);
+  return { hex, bytes, id: hmacSha256(bytes, "key-id").slice(0, 6), phoneCountry, saved, cache: new Map() };
+}
+function newKey(phoneCountry) {
+  const b = crypto.getRandomValues(new Uint8Array(32));
+  Secret.key = makeKey(Array.from(b, (x) => x.toString(16).padStart(2, "0")).join(""), phoneCountry, false);
+}
+function useKey(data) {
+  if (data?.type !== KEY_TYPE || !/^[0-9a-f]{64}$/.test(data.key || "") || !/^\d{1,3}$/.test(data.phone_country || "")) throw new Error("That is not a Torcidata key file");
+  const k = makeKey(data.key, data.phone_country, true);
+  if (k.id !== data.key_id) throw new Error("This key file is damaged. Use another copy of it.");
+  Secret.key = k; dropCoded(); UI.back = null;
+}
+function keyFileText(k) {
+  return JSON.stringify({ type: KEY_TYPE, version: 1, key_id: k.id, key: k.hex, phone_country: k.phoneCountry, created: new Date().toISOString().slice(0, 10),
+    keep_private: "Keep this file inside the club. Never send it to Torcidata or anyone else. If it is lost, codes cannot be turned back into fans." }, null, 2);
+}
+
+// The same person must be written the same way before coding, however each system stores them.
+function phoneForCode(v, cc) {
+  let d = String(v ?? "").replace(/[^\d+]/g, "");
+  const national = { 45: 8, 47: 8, 352: 6, 354: 7, 356: 8, 357: 8, 370: 8, 371: 8, 372: 7 }[cc] || 9; // shortest full number in that country
+  if (d.startsWith("+")) d = d.slice(1);
+  else if (d.startsWith("00")) d = d.slice(2);
+  else if (d && !(d.startsWith(cc) && d.length >= cc.length + national)) d = cc + d.replace(/^0+/, "");
+  if (d.startsWith(cc)) d = cc + d.slice(cc.length).replace(/^0+/, ""); // +44 (0)7700 ...
+  return /^\d{8,15}$/.test(d) ? d : "";
+}
+function idForCode(v) {
+  let s = String(v ?? "").trim().toLowerCase().replace(/^'/, "").replace(/\s+/g, "");
+  if (/^\d+\.0+$/.test(s)) s = s.replace(/\.0+$/, "");
+  return /^\d+$/.test(s) ? s.replace(/^0+(?=\d)/, "") : s; // spreadsheets drop leading zeros
+}
+
+function codeFor(kind, v, key = Secret.key) {
+  if (v == null || String(v).trim() === "") return null;
+  if (isCode(v)) return String(v).trim();
+  let type = { email: "em", phone: "ph", "order number": "or", name: "nm", "staff name": "nm" }[kind] || "id";
+  const mail = normEmail(v);
+  if (mail) type = "em"; // an email used as a customer number still links to the email columns
+  const n = type === "em" ? mail : type === "ph" ? phoneForCode(v, key.phoneCountry) : type === "nm" ? String(v).trim().toLowerCase().replace(/\s+/g, " ") : idForCode(v);
+  if (!n) return null;
+  const ck = type + "|" + n;
+  let code = key.cache.get(ck);
+  if (!code) { code = `${type}_${key.id}_${hmacSha256(key.bytes, ck).slice(0, 24)}`; key.cache.set(ck, code); }
+  return code;
+}
+
+function postcodeArea(v) { // UK district (LE2), otherwise the first part or first three characters
+  const s = String(v ?? "").trim().toUpperCase();
+  return postcodeDistrict(s) || (/\d/.test(s) ? s.replace(/[^A-Z0-9]/g, "").slice(0, 3) : "");
+}
+
+// What happens to each column: the club's choice, or the suggestion for its kind.
+function planFor(t) {
+  const kinds = Object.fromEntries(detectPII(t).map((p) => [p.column, p.kind]));
+  const chosen = UI.plan[t.name] || {};
+  return t.columns.map((c) => ({ column: c.name, kind: kinds[c.name] || null, action: chosen[c.name] || (kinds[c.name] ? defaultAction(kinds[c.name]) : "keep") }));
+}
+
+function codeRow(r, plan, blanks) {
+  const o = {};
+  for (const { column: col, kind, action } of plan) {
+    const v = r[col];
+    if (action === "drop") continue;
+    if (action === "keep") { o[col] = v ?? null; continue; }
+    let x;
+    if (action === "code") x = codeFor(kind, v);
+    else if (action === "age") x = ageFrom(/^(19|20)\d\d$/.test(String(v ?? "").trim()) ? `${String(v).trim()}-07-01` : v);
+    else if (action === "district") x = postcodeArea(v) || null;
+    else x = v ? String(v).trim().charAt(0).toUpperCase() : null;
+    if (blanks && x == null && v != null && String(v).trim() !== "") blanks[col] = (blanks[col] || 0) + 1;
+    o[action === "age" ? "age_years" : col] = x;
   }
+  return o;
+}
+
+// ---------- final check ----------
+// Looks at every value that would leave the club. It is a safety net, not proof: a warning means "look at this column".
+const COMMON_NAMES = new Set(("oliver george harry jack noah leo arthur oscar charlie thomas james william alfie joshua daniel ryan matthew liam amelia olivia isla ava mia grace freya lily sophie emily chloe ella hannah jessica lucy sarah laura rachel emma anna kate paul mark steve stephen ian gary david john peter michael robert richard andrew simon chris christopher alex alexander sam ben adam mohammed muhammad ahmed ali omar fatima aisha priya "
+  + "joao jose antonio francisco manuel pedro paulo rui tiago diogo miguel luis carlos nuno ricardo bruno hugo andre goncalo duarte ana maria joana ines sofia beatriz mariana marta catarina rita carla sara teresa margarida "
+  + "juan javier alejandro pablo sergio jorge fernando rafael carmen lucia elena isabel cristina patricia pilar pierre jean michel nicolas julien antoine louis camille marie claire julie celine nathalie isabelle "
+  + "hans klaus stefan andreas thorsten jurgen wolfgang felix lukas jonas maximilian lena lea katharina sabine petra ursula monika giuseppe giovanni francesco marco luca andrea matteo alessandro lorenzo giulia chiara francesca federica valentina paola "
+  + "lars ole per erik henrik magnus kristian ingrid astrid kari jan piet daan sven kees willem anneke sanne").split(" "));
+const plainText = (v) => String(v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+function finalCheck(t, coded, plan) {
+  const nameCols = plan.filter((p) => p.kind === "name").map((p) => p.column);
+  const rowNames = nameCols.length ? t.rows.map((r) => [...new Set(nameCols.flatMap((c) => plainText(r[c] ?? "").split(/[^a-z]+/)).filter((w) => w.length > 2))]) : null;
+  const out = [];
+  for (const p of plan) {
+    if (p.action !== "keep") continue;
+    const hits = { email: 0, phone: 0, own: 0, address: 0, postcode: 0 }; const first = {}; const distinct = new Map(); let filled = 0, long = 0;
+    const hit = (k, v) => { hits[k]++; first[k] ??= v; };
+    coded.forEach((r, i) => {
+      const v = r[p.column]; if (v == null || v === "") return;
+      filled++;
+      if (distinct.size < 3000) distinct.set(v, 1);
+      if (typeof v === "number") { if (Number.isInteger(v) && v >= 1e8) long++; return; }
+      const s = String(v).trim(); if (isCode(s)) return;
+      if (/[^\s@<>,;]+@[^\s@<>,;]+\.[a-z]{2,}/i.test(s)) hit("email", s);
+      else if (phoneLike(s) || /(\+|\b00)\d[\d\s().-]{6,}\d/.test(s)) hit("phone", s);
+      if (UK_POSTCODE_RE.test(s) || /^\d{4}-\d{3}$/.test(s) || /\b[A-Z]{1,2}\d[A-Z\d]? \d[A-Z]{2}\b/.test(s)) hit("postcode", s);
+      if (/\d+\w?,?\s+([\w'’.-]+\s+){1,3}(street|st|road|rd|avenue|ave|lane|close|drive|crescent)\b/i.test(s) || /^(rua|avenida|av\.|travessa|calle|rue|via|viale|piazza)\s.*\d/i.test(s) || /(strasse|straße|str\.|straat|laan|veien|gata)\s*\d/i.test(s)) hit("address", s);
+      if (rowNames && rowNames[i].length) { const words = new Set(plainText(s).split(/[^a-z]+/)); if (rowNames[i].filter((w) => words.has(w)).length >= Math.min(2, rowNames[i].length)) hit("own", s); }
+    });
+    if (!filled) continue;
+    const vals = [...distinct.keys()]; const texts = vals.filter((v) => typeof v === "string" && !isCode(v));
+    const named = texts.filter((v) => { const w = plainText(v).trim().split(/\s+/); return w.length <= 4 && COMMON_NAMES.has(w[0]); });
+    const known = vals.filter((v) => { const n = idForCode(v); return n.length >= 4 && Secret.key.cache.has("id|" + n); });
+    const warn = (text, count, example) => out.push({ table: t.name, column: p.column, text, count, example: String(example ?? "") });
+    if (hits.email) warn("contains email addresses", hits.email, first.email);
+    else if (hits.phone) warn("contains phone numbers", hits.phone, first.phone);
+    else if (hits.own) warn("contains the fan's own name", hits.own, first.own);
+    else if (named.length >= 3 && named.length / texts.length > 0.3) warn("looks like people's names", named.length, named[0]);
+    else if (hits.address) warn("contains street addresses", hits.address, first.address);
+    else if (hits.postcode) warn("contains full postcodes", hits.postcode, first.postcode);
+    else if (known.length >= 5 && known.length / vals.length > 0.5) warn("holds the same numbers as a coded customer number", known.length, known[0]);
+    else if (long / filled > 0.5) warn("holds long numbers that could be phone or customer numbers", long, vals[0]);
+    else if (p.kind) warn(`looks like ${/^[aeio]/i.test(p.kind) ? "an" : "a"} ${p.kind}, and you chose to keep it`, filled, vals[0]);
+  }
+  return out;
+}
+
+// ---------- code every file in one go ----------
+const codableTables = () => sourceTables().filter((t) => !t.shareSafe);
+
+// Column meanings travel with the coded files, because a file without its name columns may no longer be recognised.
+function mappingAfter(mapping, plan) {
+  const m = {}; const action = Object.fromEntries(plan.map((p) => [p.column, p.action]));
+  for (const [f, col] of Object.entries(mapping || {})) if (action[col] === "age") m.age = "age_years"; else if (action[col] !== "drop") m[f] = col;
   return m;
+}
+
+function dropCoded() {
+  for (const f of UI.coded?.files || []) dropTable(f.name);
+  UI.coded = null;
+}
+
+async function codeAll() {
+  dropCoded();
+  const files = [], warnings = [];
+  const jobs = codableTables().filter((t) => !UI.skip.has(t.name)).map((t) => ({ t, plan: planFor(t) }));
+  const pause = () => new Promise((r) => setTimeout(r, 0)); // let the page repaint between large files
+  const coded = [];
+  for (const j of jobs) { const blanks = {}; coded.push({ rows: j.t.rows.map((r) => codeRow(r, j.plan, blanks)), blanks }); await pause(); }
+  // Checked once everything is coded, so a customer number coded in one file is recognised in every other file.
+  for (let i = 0; i < jobs.length; i++) { warnings.push(...finalCheck(jobs[i].t, coded[i].rows, jobs[i].plan)); await pause(); }
+  jobs.forEach((j, i) => {
+    const name = slug(j.t.name + "_coded"); if (Store.tables[name]) dropTable(name);
+    const c = registerTable(name, coded[i].rows, { source: `coded copy of ${j.t.name}`, derived: true });
+    Object.assign(c, { derived: false, role: null, mapping: {}, shareSafe: true });
+    files.push({ name: c.name, from: j.t.name, plan: j.plan, blanks: coded[i].blanks, role: j.t.role, mapping: mappingAfter(j.t.mapping, j.plan) });
+  });
+  UI.coded = { files, warnings, keyId: Secret.key.id, ok: false };
+}
+
+function codedZip() {
+  const { files, warnings, keyId } = UI.coded; const day = new Date().toISOString().slice(0, 10);
+  const about = [`Coded files prepared with Torcidata studio on ${day}`, `Key ID: ${keyId} (this identifies the key; it is not the key)`, "",
+    "Coded data is pseudonymised, not anonymous. Treat it as personal data.", ""];
+  const cfb = XLSX.CFB.utils.cfb_new(); const enc = new TextEncoder();
+  for (const f of files) {
+    XLSX.CFB.utils.cfb_add(cfb, `/${f.name}.csv`, enc.encode(toCSV(Store.tables[f.name].rows)));
+    about.push(`${f.name}.csv`, ...f.plan.map((p) => `  ${p.column}: ${PROTECT_ACTIONS[p.action].toLowerCase()}${f.blanks[p.column] ? ` (${f.blanks[p.column]} unreadable values left blank)` : ""}`), "");
+  }
+  if (warnings.length) about.push("Final check: the club reviewed and accepted these columns", ...warnings.map((w) => `  ${w.table}, ${w.column}: ${w.text}`));
+  XLSX.CFB.utils.cfb_add(cfb, "/about-these-files.txt", enc.encode(about.join("\r\n")));
+  XLSX.CFB.utils.cfb_add(cfb, "/studio-mapping.json", enc.encode(JSON.stringify(Object.fromEntries(files.map((f) => [`${f.name}.csv`, { role: f.role, mapping: f.mapping }])), null, 1)));
+  const out = XLSX.CFB.write(cfb, { fileType: "zip", type: "buffer", compression: true });
+  return { name: `torcidata-coded-files_${keyId}_${day}.zip`, data: new Blob([new Uint8Array(out)], { type: "application/zip" }) };
+}
+
+// ---------- from codes back to fans (club only: needs the key and the original files) ----------
+function matchCodes(rows) {
+  if (!Secret.key) throw new Error("Load your key file first.");
+  const lists = rows.map((r) => ({ codes: Object.values(r).filter(isCode).map((c) => c.trim()), segment: r.segment ?? r.Segment ?? "" })).filter((x) => x.codes.length);
+  if (!lists.length) throw new Error("No codes found in that file.");
+  const ids = [...new Set(lists.flatMap((x) => x.codes.map((c) => c.match(CODE_RE)[2])))];
+  if (!ids.includes(Secret.key.id)) throw new Error(`This list was made with key ${ids.join(", ")}, but key ${Secret.key.id} is loaded. Load the matching key file.`);
+  const index = new Map(); // code -> contact, or null when several people share it (a family phone, for example)
+  const people = [...std("contacts"), ...uniqueBy(std("orders").filter((o) => o.email || o.contact_id), (o) => (o.contact_id || "") + "|" + (o.email || "")).map((o) => ({ contact_id: o.contact_id, email: o.email, _order: true }))]
+    .filter((c) => ![c.email, c.contact_id].some(isCode));
+  for (const c of people) for (const [kind, v] of [["customer number", c.contact_id], ["email", c.email], ["phone", c.phone]]) {
+    const code = codeFor(kind, v); if (!code) continue;
+    if (!index.has(code)) index.set(code, c); else if (kind === "phone" && index.get(code) !== c) index.set(code, null);
+  }
+  const found = new Map(); let missing = 0;
+  for (const { codes, segment } of lists) {
+    const c = ["id", "em", "ph"].flatMap((k) => codes.filter((x) => x.startsWith(k + "_"))).map((x) => index.get(x)).find(Boolean);
+    if (!c) missing++; else if (!found.has(c)) found.set(c, { ...c, _segment: segment });
+  }
+  return { total: lists.length, missing, fans: [...found.values()] };
 }
 
 // ---------- cleaning ----------
@@ -1116,7 +1344,7 @@ AGENTS.push({
           const vals = t.rows.map((r) => r[col]).filter((v) => v != null && v !== "");
           if (!vals.length) continue;
           let bad = 0, label = "";
-          if (type === "email") { bad = vals.filter((v) => !normEmail(v)).length; label = "invalid email addresses"; }
+          if (type === "email") { bad = vals.filter((v) => !normEmail(v) && !isCode(v)).length; label = "invalid email addresses"; }
           if (type === "date") { bad = vals.filter((v) => !parseDate(v)).length; label = "unreadable dates"; }
           if (type === "number") { bad = vals.filter((v) => parseNumber(v) === null).length; label = "non-numeric values"; }
           if (bad) { tPen += Math.min(15, (bad / vals.length) * 50); findings.push(F(bad / vals.length > 0.05 ? "warn" : "info", `${t.name}.${col}: ${fmtN(bad)} ${label}`, `Fix in the source or exclude these rows; they are ignored in ${sc.std}.`, null)); }
@@ -1462,17 +1690,42 @@ function audienceFor(play, opts = {}) {
 }
 function uniqueBy(a, f) { const s = new Set(); return a.filter((x) => { const k = f(x); if (s.has(k)) return false; s.add(k); return true; }); }
 
-function buildExport(play, toolId, { requireConsent }) {
-  const fmt = FORMATS[toolId];
-  let rows = audienceFor(play);
-  const consentMapped = std("contacts").length && Object.values(Store.tables).some((t) => t.role === "contacts" && t.mapping.consent_email);
-  const before = rows.length;
+const consentIsMapped = () => !!(std("contacts").length && Object.values(Store.tables).some((t) => t.role === "contacts" && t.mapping.consent_email));
+
+// Consent and age rules shared by every list that leaves the studio.
+function marketable(rows, requireConsent, reachable) {
+  const before = rows.length, consentMapped = consentIsMapped();
   if (requireConsent && consentMapped) rows = rows.filter((c) => c.consent_email === true);
-  rows = rows.filter((c) => c.email || c.phone);
+  rows = rows.filter(reachable);
   const minors = rows.filter((c) => c.age != null && c.age < 18).length;
   rows = rows.filter((c) => c.age == null || c.age >= 18); // never export under-18s for marketing
-  const out = rows.map((c) => fmt.cols(c, `${play.id}-${slug(c._segment)}`)).filter((r) => Object.values(r).some((v) => v));
-  return { rows: out, before, consentMapped, minors, removedForConsent: requireConsent && consentMapped ? before - rows.length - minors : 0 };
+  return { rows, before, consentMapped, minors, removedForConsent: requireConsent && consentMapped ? before - rows.length - minors : 0 };
+}
+
+const isCodedContact = (c) => [c.email, c.phone, c.contact_id].some(isCode);
+const isCodedAudience = (rows) => rows.some(isCodedContact);
+
+function exportFor(rows, toolId, requireConsent, segmentOf) {
+  const fmt = FORMATS[toolId];
+  // Codes mean nothing to an email tool or an ad platform, so coded people never go into these files.
+  const r = marketable(rows.filter((c) => !isCodedContact(c)), requireConsent, (c) => c.email || c.phone);
+  return { ...r, rows: r.rows.map((c) => fmt.cols(c, segmentOf(c))).filter((x) => Object.values(x).some((v) => v)) };
+}
+function buildExport(play, toolId, { requireConsent }) {
+  return exportFor(audienceFor(play), toolId, requireConsent, (c) => `${play.id}-${slug(c._segment)}`);
+}
+
+// For coded data: the list of codes we send back, which only the club can turn into fans.
+function buildCodeList(play, requireConsent) {
+  const r = marketable(audienceFor(play).filter(isCodedContact), requireConsent, () => true);
+  const code = (v) => (isCode(v) ? v : "");
+  return { ...r, rows: r.rows.map((c) => ({ contact_code: code(c.contact_id), email_code: code(c.email), phone_code: code(c.phone), segment: `${play.id}-${slug(c._segment)}` })) };
+}
+function codeListBlock(p, consent) {
+  const r = buildCodeList(p, consent);
+  return `<div><h3 class="small">Code list for the club</h3><p class="small">These files are coded, so the studio cannot see who these fans are. Send this list to the club. They open it under Clean &amp; protect with their key and original files to get the names.</p>
+    <div class="actions" style="margin-top:6px">${r.rows.length ? exportButtons(`codes:${p.id}`, `Download code list (${fmtN(r.rows.length)})`) : `<span class="small muted">No fans left after the consent and age rules.</span>`}</div>
+    ${r.removedForConsent ? `<p class="small muted">${fmtN(r.removedForConsent)} left out: no marketing consent.</p>` : ""}${r.minors ? `<p class="small muted">${fmtN(r.minors)} under-18s left out.</p>` : ""}${!r.consentMapped && consent ? `<p class="small muted">Consent column not mapped, so nobody was filtered here. The club should check consent.</p>` : ""}</div>`;
 }
 
 function toCSV(rows) {
@@ -1488,15 +1741,14 @@ async function saveFile(name, data, type) {
   if (typeof window.claude?.use === "function") {
     _dl = _dl === undefined ? await window.claude.use("downloads") : _dl;
     if (_dl) {
-      try { await _dl.save({ filename: name, data }); toast(`Saved ${name}`); }
-      catch (e) { toast(e?.code === "declined" ? "Download cancelled" : "This view cannot save files. Use Copy instead."); }
-      return;
+      try { await _dl.save({ filename: name, data }); toast(`Saved ${name}`); return true; }
+      catch (e) { toast(e?.code === "declined" ? "Download cancelled" : "This view cannot save files. Use Copy instead."); return false; }
     }
   }
   const blob = data instanceof Blob ? data : new Blob([data], { type });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-  toast(`Downloading ${name}`);
+  toast(`Downloading ${name}`); return true;
 }
 function downloadText(name, text, type = "text/csv") { return saveFile(name, text, type + ";charset=utf-8"); }
 
@@ -1508,7 +1760,7 @@ async function copyText(text) {
 /* Views, routing, import, persistence. */
 "use strict";
 
-const UI = { view: "import", sql: "", lastResult: null, protectTable: null, cleanTable: null };
+const UI = { view: "import", sql: "", lastResult: null, cleanTable: null, plan: {}, skip: new Set(), open: new Set(), coded: null, back: null };
 const LS = { get(k, d) { try { const v = localStorage.getItem("mu_studio_" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem("mu_studio_" + k, JSON.stringify(v)); } catch (e) {} } };
 
@@ -1519,6 +1771,7 @@ function refreshAll() {
   buildStandard();
   for (const k of Object.keys(Results)) delete Results[k];
   Store.segments = {};
+  dropCoded(); UI.back = null; // coded copies are out of date once a source table changes
   updateStatus();
 }
 function ensureResults() { if (!Object.keys(Results).length && sourceTables().length) runAllAgents(); }
@@ -1562,11 +1815,11 @@ VIEWS.import = () => {
     <div class="drop" id="drop" tabindex="0" role="button" aria-label="Drop files here or choose files">
       <h2>Drop CSV or Excel files here</h2>
       <div class="muted">Each file or Excel sheet becomes a table you can query with SQL. Known exports are recognised automatically.</div>
-      <div class="formats">.csv · .tsv · .xlsx · .xls · .json</div>
+      <div class="formats">.csv · .tsv · .xlsx · .xls · .json · .zip of CSVs</div>
     </div>
     <div class="grid2">
       <div class="panel"><h2>Loaded tables</h2>${src.length ? `<table class="plain" style="margin-top:8px"><thead><tr><th>Table</th><th>Recognised as</th><th class="num">Rows</th><th></th></tr></thead><tbody>${
-        src.map((t) => `<tr><td><code>${esc(t.name)}</code><div class="small muted">${esc(t.source)}</div></td><td>${t.shareSafe ? `<span class="chip good">share-safe copy</span>` : t.role ? `<span class="chip mark">${esc(SCHEMAS[t.role].label)}</span>` : `<span class="chip">not matched</span>`}</td><td class="num">${fmtN(t.rows.length)}</td><td><button class="btn small ghost" data-drop="${esc(t.name)}">Remove</button></td></tr>`).join("")}</tbody></table>
+        src.map((t) => `<tr><td><code>${esc(t.name)}</code><div class="small muted">${esc(t.source)}</div></td><td>${t.shareSafe ? `<span class="chip good">coded copy</span>` : t.role ? `<span class="chip mark">${esc(SCHEMAS[t.role].label)}</span>` : `<span class="chip">not matched</span>`}</td><td class="num">${fmtN(t.rows.length)}</td><td><button class="btn small ghost" data-drop="${esc(t.name)}">Remove</button></td></tr>`).join("")}</tbody></table>
         <div class="actions" style="margin-top:12px"><a class="btn primary" href="#data">Check the mapping →</a><a class="btn" href="#insights">Run the agents</a></div>` : `<div class="empty" style="margin-top:8px">Nothing loaded yet. Try a sample: <button class="btn small" id="sample-club">Football club</button> <button class="btn small" id="sample2">Online shop</button></div>`}</div>
       <div class="panel"><h2>What to export</h2><table class="plain small" style="margin-top:8px"><tbody>
         <tr><td><b>Contacts</b></td><td>CRM, Shopify customers, Klaviyo / Mailchimp / Brevo profiles</td></tr>
@@ -1607,30 +1860,106 @@ VIEWS.data = () => {
 };
 
 VIEWS.protect = () => {
-  const src = sourceTables().filter((t) => !t.shareSafe);
-  if (!src.length) return head("Clean & protect") + `<div class="empty">Import a file first.</div>`;
-  const pt = Store.tables[UI.protectTable] || src.find((t) => detectPII(t).length) || src[0]; UI.protectTable = pt.name;
-  const ct = Store.tables[UI.cleanTable] || src[0]; UI.cleanTable = ct.name;
-  const pii = detectPII(pt);
+  const src = codableTables();
+  const key = Secret.key;
+  const ct = src.find((t) => t.name === UI.cleanTable) || src[0]; UI.cleanTable = ct?.name || null;
   const tsel = (id, cur) => `<select id="${id}">${src.map((t) => `<option ${t.name === cur ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select>`;
-  return head("Clean & protect", "Fix common problems in place, and make a share-safe copy with personal data removed or hashed before anything is shared with an agency, a sponsor or us.") + `
-  <div class="grid2">
-    <div class="panel stack"><div><h2>Share-safe copy</h2><p class="muted small">Columns that look like personal data are listed with a suggested action. The original stays in this browser and is still used for your own exports.</p></div>
-      <label class="small">Table ${tsel("p-table", pt.name)}</label>
-      ${pii.length ? `<table class="plain small"><thead><tr><th>Column</th><th>Looks like</th><th>Action</th></tr></thead><tbody>${pii.map((p) => `<tr><td><code>${esc(p.column)}</code><div class="muted mono">${esc(String(p.example).slice(0, 24))}</div></td><td>${esc(p.kind)}</td><td><select data-pcol="${esc(p.column)}">${Object.entries(PROTECT_ACTIONS).map(([k, l]) => `<option value="${k}" ${k === defaultAction(p.kind) ? "selected" : ""}>${l}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table>
-        <div class="actions"><input type="text" id="p-name" value="${esc(pt.name)}_safe" aria-label="Name of the copy"><button class="btn primary" id="p-run">Create share-safe copy</button></div>
-        <p class="small muted">A SHA-256 hash hides the value but is still personal data under UK and EU GDPR (it is pseudonymised, not anonymous). Removing a column is the only way to be sure.</p>` : `<div class="empty">No personal data columns detected in this table.</div>`}
-    </div>
-    <div class="panel stack"><div><h2>Clean</h2><p class="muted small">Changes this table in place. Re-import the file to undo.</p></div>
-      <label class="small">Table ${tsel("c-table", ct.name)}</label>
-      <div><label class="check"><input type="checkbox" id="c-trim" checked> Trim spaces and double spaces</label>
-      <label class="check"><input type="checkbox" id="c-emails" checked> Lower-case email addresses</label>
-      <label class="check"><input type="checkbox" id="c-dates" checked> Convert dates to YYYY-MM-DD</label>
-      <label class="check"><input type="checkbox" id="c-dedupe" checked> Remove duplicates by <select id="c-key"><option value="">whole row</option>${ct.columns.map((c) => `<option ${/e_?mail|id$/i.test(c.name) && !/order/i.test(c.name) && c.name === (ct.mapping.email || ct.mapping.contact_id) ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label></div>
-      <div class="actions"><button class="btn primary" id="c-run">Clean table</button></div><div id="c-out"></div>
-    </div>
+  const title = head("Clean & protect", "Replace personal details with codes before any file leaves the club. The originals and the secret key stay with you.");
+  const keyPanel = `<div class="panel stack"><div><h2>1. Your club's secret key</h2><p class="muted small">The key makes the codes. Use the same key every time, so each fan gets the same code in every file. Without the key, a code cannot be matched to an email or a customer number.</p></div>
+      ${key ? `<div class="actions"><span class="chip good">Key ${key.id} loaded</span><span class="small muted">Local phone numbers read as +${esc(key.phoneCountry)}</span></div>
+        <div class="actions"><button class="btn ${key.saved ? "" : "primary"}" id="k-save">${key.saved ? "Save another copy" : "Save key file"}</button><button class="btn ghost small" id="k-drop">Remove key from this tab</button></div>
+        <p class="small ${key.saved ? "muted" : ""}">${key.saved ? "" : "<b>Save the key file now.</b> You can download coded files after that. "}Keep it somewhere safe inside the club and never send it to Torcidata. We cannot recover a lost key.</p>`
+      : `<div class="actions"><button class="btn primary" id="k-load">Load my key file</button></div>
+        <div class="actions"><button class="btn" id="k-new">Create a new key</button><label class="small">Local phone numbers start with + <input type="text" id="k-cc" value="${esc(LS.get("phoneCountry", "44"))}" inputmode="numeric" maxlength="3" style="width:4.5em" aria-label="Phone country code"></label></div>
+        <p class="small muted">Create a key only the first time. 44 is the UK, 351 Portugal, 34 Spain, 33 France, 49 Germany, 39 Italy, 47 Norway.</p>`}</div>`;
+  if (!src.length) return title + `<div class="stack"><div class="empty">Import your files first.</div>${keyPanel}</div>`;
+
+  const actionSel = (t, p) => `<select data-ptable="${esc(t.name)}" data-pcol="${esc(p.column)}" aria-label="Action for ${esc(p.column)}">${Object.entries(PROTECT_ACTIONS).map(([k, l]) => `<option value="${k}" ${k === p.action ? "selected" : ""}>${l}</option>`).join("")}</select>`;
+  const tablePlan = (t) => {
+    const plan = planFor(t); const off = UI.skip.has(t.name);
+    const listed = plan.filter((p) => p.kind || p.action !== "keep"), rest = plan.filter((p) => !listed.includes(p));
+    const already = t.columns.some((c) => { const r = t.rows.find((x) => x[c.name]); return r && isCode(r[c.name]); });
+    const rows = t.rows.slice(0, 3); const after = key ? rows.map((r) => codeRow(r, plan)) : [];
+    const changed = listed.filter((p) => p.action !== "keep");
+    const show = (v) => (v == null || v === "" ? `<span class="muted">blank</span>` : esc(String(v).slice(0, 40)));
+    const row = (p) => { const ex = t.rows.find((r) => r[p.column] != null && r[p.column] !== "")?.[p.column] ?? ""; return `<tr><td><code>${esc(p.column)}</code><div class="muted mono">${esc(String(ex).slice(0, 28))}</div></td><td>${esc(p.kind || "–")}</td><td>${actionSel(t, p)}</td></tr>`; };
+    return `<details data-open="${esc(t.name)}" ${UI.open.has(t.name) ? "open" : ""}><summary><code>${esc(t.name)}</code> <span class="small muted">${off ? "left out" : `${fmtN(t.rows.length)} rows · ${changed.length ? `${changed.length} of ${plan.length} columns changed` : already ? "already coded" : "no personal columns found"}`}</span></summary>
+      <div class="stack" style="padding:8px 0 14px 14px">
+        <label class="check"><input type="checkbox" data-include="${esc(t.name)}" ${off ? "" : "checked"}> Include this file</label>
+        ${off ? "" : `${listed.length ? `<div class="tablewrap"><table class="plain small"><thead><tr><th>Column</th><th>Looks like</th><th>What happens</th></tr></thead><tbody>${listed.map(row).join("")}</tbody></table></div>` : ""}
+        ${rest.length ? `<details data-open="${esc(t.name)}/rest" ${UI.open.has(t.name + "/rest") ? "open" : ""}><summary class="small">${rest.length} column${rest.length > 1 ? "s" : ""} kept as is: ${esc(rest.map((p) => p.column).join(", "))}</summary><div class="tablewrap" style="margin-top:8px"><table class="plain small"><tbody>${rest.map(row).join("")}</tbody></table></div></details>` : ""}
+        ${changed.length ? `<div><h3 class="small">Preview, first rows</h3>${key ? `<div class="tablewrap" style="margin-top:6px"><table class="plain small"><thead><tr><th>Column</th><th>In your file</th><th>In the coded file</th></tr></thead><tbody>${rows.map((r, i) => changed.map((p) => `<tr><td><code>${esc(p.column)}</code></td><td class="mono">${show(r[p.column])}</td><td class="mono">${p.action === "drop" ? `<span class="muted">removed</span>` : show(after[i][p.action === "age" ? "age_years" : p.column])}</td></tr>`).join("")).join("")}</tbody></table></div>` : `<p class="small muted">Load or create a key to see the codes.</p>`}</div>` : ""}`}
+      </div></details>`;
+  };
+
+  const c = UI.coded; const active = src.filter((t) => !UI.skip.has(t.name)).length;
+  const blanks = c ? c.files.flatMap((f) => Object.entries(f.blanks).map(([col, n]) => `${f.from}, ${col}: ${fmtN(n)}`)) : [];
+  const result = !c ? "" : `<div class="stack">
+      ${c.warnings.length ? `<div><h3>Final check: look at ${c.warnings.length} column${c.warnings.length > 1 ? "s" : ""} before you send anything</h3></div>
+        ${c.warnings.map((w, i) => `<div class="finding warn"><span class="stripe"></span><div><h3><code>${esc(w.table)}</code> · <code>${esc(w.column)}</code> ${esc(w.text)}</h3><p>${fmtN(w.count)} value${w.count > 1 ? "s" : ""}, for example <span class="mono">${esc(w.example.slice(0, 60))}</span></p><div class="tools"><button class="btn small" data-fix="${i}:drop">Remove column</button><button class="btn small" data-fix="${i}:code">Replace with a code</button></div></div></div>`).join("")}
+        <label class="check"><input type="checkbox" id="z-ok" ${c.ok ? "checked" : ""}> I have looked at these columns and they can be shared as they are</label>`
+      : `<p><span class="chip good">Final check passed</span> No names, emails, phone numbers or addresses found in the coded files. The check can miss things, so look at the preview too.</p>`}
+      ${blanks.length ? `<p class="small muted">Values that could not be read were left blank. ${esc(blanks.join("; "))}.</p>` : ""}
+      <div class="actions"><button class="btn primary" id="z-get" ${key?.saved && (!c.warnings.length || c.ok) ? "" : "disabled"}>Download coded files (.zip)</button>${key && !key.saved ? `<span class="small muted">Save your key file first (step 1).</span>` : ""}</div></div>`;
+
+  const b = UI.back; let backHTML = "";
+  if (b?.error) backHTML = `<p class="small"><span class="chip bad">Could not match</span> ${esc(b.error)}</p>`;
+  else if (b) {
+    const consent = LS.get("consent", true); const r = backList(b, UI.backFormat || "plain", consent);
+    backHTML = `<p>Found <b>${fmtN(b.fans.length)}</b> fans from ${fmtN(b.total)} codes${b.missing ? `. ${fmtN(b.missing)} were not found in the files loaded here` : ""}.</p>
+      <label class="check"><input type="checkbox" id="b-consent" ${consent ? "checked" : ""}> Only include contacts who gave marketing consent (recommended)</label>
+      ${r.removedForConsent ? `<p class="small muted">${fmtN(r.removedForConsent)} left out: no marketing consent.</p>` : ""}${r.minors ? `<p class="small muted">${fmtN(r.minors)} under-18s left out.</p>` : ""}${!r.consentMapped && consent ? `<p class="small muted">Consent column not mapped, so nobody was filtered. Map <code>consent_email</code> on Tables &amp; mapping.</p>` : ""}
+      <div class="actions"><select id="b-format" aria-label="File format"><option value="plain">Plain list</option>${Object.entries(FORMATS).map(([k, f]) => `<option value="${k}" ${UI.backFormat === k ? "selected" : ""}>${f.label}</option>`).join("")}</select><button class="btn primary" id="b-get" ${r.rows.length ? "" : "disabled"}>Download fan list (${fmtN(r.rows.length)})</button></div>`;
+  }
+
+  return title + `
+  <div class="stack">
+    <div class="grid2">${keyPanel}
+      <div class="panel stack"><div><h2>Clean first (optional)</h2><p class="muted small">Changes this table in place. Re-import the file to undo.</p></div>
+        <label class="small">Table ${tsel("c-table", ct.name)}</label>
+        <div><label class="check"><input type="checkbox" id="c-trim" checked> Trim spaces and double spaces</label>
+        <label class="check"><input type="checkbox" id="c-emails" checked> Lower-case email addresses</label>
+        <label class="check"><input type="checkbox" id="c-dates" checked> Convert dates to YYYY-MM-DD</label>
+        <label class="check"><input type="checkbox" id="c-dedupe" checked> Remove duplicates by <select id="c-key"><option value="">whole row</option>${ct.columns.map((c) => `<option ${/e_?mail|id$/i.test(c.name) && !/order/i.test(c.name) && c.name === (ct.mapping.email || ct.mapping.contact_id) ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label></div>
+        <div class="actions"><button class="btn primary" id="c-run">Clean table</button></div><div id="c-out"></div>
+      </div></div>
+    <div class="panel stack"><div><h2>2. Check what happens to each file</h2><p class="muted small">Personal columns are found automatically. Open a file to see a preview or change what happens to a column.</p></div>
+      ${src.map(tablePlan).join("")}</div>
+    <div class="panel stack"><div><h2>3. Code all files</h2><p class="muted small">Makes a coded copy of every included file, then checks the copies for personal details that slipped through. Coded data is pseudonymised, not anonymous: it is still personal data under UK and EU GDPR.</p></div>
+      <div class="actions"><button class="btn primary" id="z-run" ${key && active ? "" : "disabled"}>Code ${active} file${active === 1 ? "" : "s"}</button>${key ? "" : `<span class="small muted">Load or create a key first (step 1).</span>`}</div>${result}</div>
+    <div class="panel stack"><div><h2>Turn a code list back into fans</h2><p class="muted small">When we send you a list of codes, open it here with your key and your original files loaded. Only you can do this, and it happens in this browser.</p></div>
+      <div class="actions"><button class="btn" id="b-load" ${key ? "" : "disabled"}>Open code list</button>${key ? "" : `<span class="small muted">Load your key file first (step 1).</span>`}</div>${backHTML}</div>
   </div>`;
 };
+
+function backList(b, format, consent) {
+  if (format !== "plain") return exportFor(b.fans, format, consent, (c) => c._segment);
+  const r = marketable(b.fans, consent, () => true);
+  return { ...r, rows: r.rows.map((c) => ({ contact_id: c.contact_id || "", first_name: c.first_name || "", last_name: c.last_name || "", email: c.email || "", phone: c.phone || "", marketing_consent: c.consent_email == null ? "" : c.consent_email ? "yes" : "no", segment: c._segment })) };
+}
+
+function bindProtect(v) {
+  $("#k-load")?.addEventListener("click", () => $("#key-input").click());
+  $("#k-new")?.addEventListener("click", () => {
+    const cc = $("#k-cc").value.replace(/\D/g, "").replace(/^0+/, ""); if (!cc) { toast("Enter the phone country code, for example 351"); return; }
+    LS.set("phoneCountry", cc); newKey(cc); render(); toast(`Key ${Secret.key.id} created. Save the key file now.`);
+  });
+  $("#k-save")?.addEventListener("click", async () => { const k = Secret.key; if (await saveFile(`torcidata-secret-key_${k.id}.json`, keyFileText(k), "application/json")) k.saved = true; render(); });
+  $("#k-drop")?.addEventListener("click", () => { Secret.key = null; dropCoded(); UI.back = null; updateStatus(); render(); });
+  v.querySelectorAll("[data-open]").forEach((d) => d.addEventListener("toggle", () => { d.open ? UI.open.add(d.dataset.open) : UI.open.delete(d.dataset.open); }));
+  const setAction = (table, col, action) => { (UI.plan[table] ||= {})[col] = action; };
+  v.querySelectorAll("[data-pcol]").forEach((s) => s.addEventListener("change", () => { setAction(s.dataset.ptable, s.dataset.pcol, s.value); dropCoded(); updateStatus(); render(); }));
+  v.querySelectorAll("[data-include]").forEach((c) => c.addEventListener("change", () => { c.checked ? UI.skip.delete(c.dataset.include) : UI.skip.add(c.dataset.include); dropCoded(); updateStatus(); render(); }));
+  const run = async () => { const b = $("#z-run"); b.disabled = true; b.textContent = "Coding…"; await codeAll(); updateStatus(); render(); toast(UI.coded.warnings.length ? "Files coded. Look at the final check." : "Files coded and checked"); };
+  $("#z-run")?.addEventListener("click", run);
+  v.querySelectorAll("[data-fix]").forEach((x) => x.addEventListener("click", () => { const [i, action] = x.dataset.fix.split(":"); const w = UI.coded.warnings[+i]; setAction(w.table, w.column, action); run(); }));
+  $("#z-ok")?.addEventListener("change", (e) => { UI.coded.ok = e.target.checked; render(); });
+  $("#z-get")?.addEventListener("click", () => { const z = codedZip(); saveFile(z.name, z.data, "application/zip"); });
+  $("#b-load")?.addEventListener("click", () => $("#codes-input").click());
+  $("#b-consent")?.addEventListener("change", (e) => { LS.set("consent", e.target.checked); render(); });
+  $("#b-format")?.addEventListener("change", (e) => { UI.backFormat = e.target.value; render(); });
+  $("#b-get")?.addEventListener("click", () => { const f = UI.backFormat || "plain"; downloadText(`fans_${f}_${new Date().toISOString().slice(0, 10)}.csv`, toCSV(backList(UI.back, f, LS.get("consent", true)).rows)); });
+}
 
 const RECIPES = [
   ["Revenue by month", "SELECT MONTH_OF(order_date) AS month, COUNT(*) AS orders, ROUND(SUM(amount), 2) AS revenue\nFROM std_orders\nGROUP BY MONTH_OF(order_date)\nORDER BY month"],
@@ -1715,7 +2044,7 @@ VIEWS.playbooks = () => {
         ${imp ? `<p class="small"><b>Possible impact:</b> ${esc(imp)}</p>` : ""}
         <div class="grid2">
           <div>${p.cadence ? `<h3 class="small">Message plan</h3><ol class="steps small">${p.cadence.map((c) => `<li>${esc(c)}</li>`).join("")}</ol>` : ""}${p.adsUse ? `<h3 class="small" style="margin-top:8px">In ad platforms</h3><p class="small">${esc(p.adsUse)}</p>` : ""}</div>
-          <div class="stack">${[...email, ...ads].map((tid) => { const r = buildExport(p, tid, { requireConsent: consent }); const steps = (EMAIL_STEPS[tid] || ADS_STEPS[tid]);
+          <div class="stack">${isCodedAudience(audienceFor(p)) ? codeListBlock(p, consent) : [...email, ...ads].map((tid) => { const r = buildExport(p, tid, { requireConsent: consent }); const steps = (EMAIL_STEPS[tid] || ADS_STEPS[tid]);
             return `<div><h3 class="small">${TOOLS[tid].name}</h3><ol class="steps small">${steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
               <div class="actions" style="margin-top:6px">${r.rows.length ? exportButtons(`play:${p.id}:${tid}`, `Download ${FORMATS[tid].label} (${fmtN(r.rows.length)})`) : `<span class="small muted">No contacts with ${FORMATS[tid].hashed ? "email or phone" : "an email address"}${r.removedForConsent ? " and consent" : ""}.</span>`}</div>
               ${r.removedForConsent ? `<p class="small muted">${fmtN(r.removedForConsent)} left out: no marketing consent.</p>` : ""}${r.minors ? `<p class="small muted">${fmtN(r.minors)} under-18s left out.</p>` : ""}${!r.consentMapped && consent ? `<p class="small muted">Consent column not mapped, so nobody was filtered. Map <code>consent_email</code> on Tables &amp; mapping.</p>` : ""}</div>`; }).join("")
@@ -1765,8 +2094,9 @@ VIEWS.privacy = () => head("How your data is handled", "The studio is built so t
       <li>You remain the data controller. The studio is a tool you run, like a spreadsheet; Torcidata does not receive or process the data.</li>
       <li>Audience files go from your device to tools you already contract with (Klaviyo, Meta and so on). Their data processing terms cover that upload.</li>
       <li>Keep the consent filter on for marketing exports, and only upload customer lists to ad platforms if your privacy notice says you do.</li>
-      <li>Hashed emails and phone numbers are pseudonymised, not anonymous. Treat them as personal data.</li>
-      <li>If you want Torcidata to look at your data, send a share-safe copy (Clean &amp; protect) with personal columns removed. Anything else needs a data processing agreement first.</li></ul></div>
+      <li>Coded data is pseudonymised, not anonymous. It is still personal data under UK and EU GDPR, so a data processing agreement is needed before you share it.</li>
+      <li>Your secret key can turn codes back into fans. Keep the key file inside the club and never send it to us.</li>
+      <li>If you want Torcidata to look at your data, sign a data processing agreement with us first, then send coded files from Clean &amp; protect, never the originals.</li></ul></div>
     <div class="panel stack"><h2>How to check this yourself</h2><p>Open your browser's developer tools, choose the Network tab, then import a file and run the agents. No request carries your data.</p></div>
     <div class="panel stack"><h2>Limits</h2><p>Everything runs on your computer, so very large files (several hundred thousand rows) depend on its memory. Split exports by date range if the page becomes slow.</p></div>
   </div>`;
@@ -1796,16 +2126,8 @@ function bindView() {
   v.querySelectorAll("[data-role]").forEach((s) => s.addEventListener("change", () => { const t = Store.tables[s.dataset.role]; t.role = s.value || null; t.mapping = t.role ? autoMap(t.role, t.columns.map((c) => c.name)) : {}; refreshAll(); render(); }));
   v.querySelectorAll("[data-map]").forEach((s) => s.addEventListener("change", () => { const t = Store.tables[s.dataset.map]; if (s.value) t.mapping[s.dataset.field] = s.value; else delete t.mapping[s.dataset.field]; refreshAll(); render(); }));
   // protect & clean
-  $("#p-table")?.addEventListener("change", (e) => { UI.protectTable = e.target.value; render(); });
+  bindProtect(v);
   $("#c-table")?.addEventListener("change", (e) => { UI.cleanTable = e.target.value; render(); });
-  $("#p-run")?.addEventListener("click", () => {
-    const t = Store.tables[UI.protectTable]; const plan = {};
-    v.querySelectorAll("[data-pcol]").forEach((s) => { plan[s.dataset.pcol] = s.value; });
-    const name = $("#p-name").value.trim() || t.name + "_safe";
-    if (Store.tables[slug(name)]) dropTable(slug(name));
-    const c = applyProtection(t, plan, name); c.role = null; c.mapping = {}; c.shareSafe = true;
-    updateStatus(); toast(`Created ${c.name}`); location.hash = "#sql"; UI.sql = `SELECT * FROM ${sqlName(c.name)} LIMIT 100`; render();
-  });
   $("#c-run")?.addEventListener("click", () => {
     const t = Store.tables[UI.cleanTable];
     const ch = cleanTable(t, { trim: $("#c-trim").checked, emails: $("#c-emails").checked, dates: $("#c-dates").checked, dedupe: $("#c-dedupe").checked, dedupeKey: $("#c-key").value || null });
@@ -1844,6 +2166,10 @@ function bindView() {
 function payload(id) {
   if (id === "result") return { name: "query_result.csv", text: toCSV(UI.lastResult || []) };
   if (id === "report") return { name: "marketing_review.md", text: reportText(), type: "text/markdown" };
+  if (id.startsWith("codes:")) {
+    const p = PLAYS.find((x) => x.id === id.slice(6)); const r = buildCodeList(p, LS.get("consent", true));
+    return { name: `code-list_${p.id}_${new Date().toISOString().slice(0, 10)}.csv`, text: toCSV(r.rows) };
+  }
   if (id.startsWith("play:")) {
     const [, pid, tid] = id.split(":"); const p = PLAYS.find((x) => x.id === pid);
     const r = buildExport(p, tid, { requireConsent: LS.get("consent", true) });
@@ -1867,30 +2193,46 @@ document.addEventListener("click", (e) => {
 });
 
 // ---------- import ----------
+function decodeText(buf) { // older ticketing systems still export Windows-1252
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (e) { return new TextDecoder("windows-1252").decode(buf); }
+}
 async function readFile(file) {
   const ext = file.name.split(".").pop().toLowerCase();
   if (ext === "json") {
-    const data = JSON.parse(await file.text()); const rows = Array.isArray(data) ? data : Object.values(data).find(Array.isArray) || [];
+    const data = JSON.parse(await file.text());
+    if (data?.type === KEY_TYPE) { useKey(data); return []; }
+    const rows = Array.isArray(data) ? data : Object.values(data).find(Array.isArray) || [];
     return [[file.name, rows.filter((r) => r && typeof r === "object")]];
   }
   if (ext === "csv" || ext === "tsv" || ext === "txt") {
-    let text = await file.text(); if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+    let text = decodeText(await file.arrayBuffer()); if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
     const wb = XLSX.read(text, { type: "string", raw: true, FS: ext === "tsv" ? "\t" : undefined });
     return [[file.name, XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: null, raw: true })]];
+  }
+  if (ext === "zip") { // the coded files come back as one zip
+    const zip = XLSX.CFB.read(new Uint8Array(await file.arrayBuffer()), { type: "buffer" }); const out = [];
+    const mapFile = zip.FileIndex.find((e) => e.name === "studio-mapping.json" && e.size);
+    let maps = {}; try { if (mapFile) maps = JSON.parse(decodeText(new Uint8Array(mapFile.content))) || {}; } catch (e) {}
+    for (const e of zip.FileIndex) if (e.size && /\.(csv|tsv)$/i.test(e.name)) {
+      const m = maps[e.name]; const meta = m && Object.hasOwn(SCHEMAS, m.role) && m.mapping ? { role: m.role, mapping: { ...m.mapping } } : {};
+      for (const [name, rows] of await readFile(new File([new Uint8Array(e.content)], e.name))) out.push([name, rows, meta]);
+    }
+    return out;
   }
   const wb = XLSX.read(await file.arrayBuffer(), { type: "array", cellDates: true });
   return wb.SheetNames.map((s) => [wb.SheetNames.length > 1 ? `${file.name.replace(/\.[^.]+$/, "")}_${s}` : file.name, XLSX.utils.sheet_to_json(wb.Sheets[s], { defval: null, raw: true })]).filter(([, r]) => r.length);
 }
 
 async function importFiles(files) {
-  const added = []; const errors = [];
+  const added = []; const errors = []; const keyBefore = Secret.key;
   for (const f of files) {
-    try { for (const [name, rows] of await readFile(f)) { if (!rows.length) { errors.push(`${name}: no rows`); continue; } added.push(registerTable(name, rows, { source: f.name })); } }
+    try { for (const [name, rows, meta] of await readFile(f)) { if (!rows.length) { errors.push(`${name}: no rows`); continue; } added.push(registerTable(name, rows, { source: f.name, ...meta })); } }
     catch (e) { errors.push(`${f.name}: ${e.message || e}`); }
   }
   if (added.length && Store.sample) { Store.sample = false; }
   refreshAll(); render();
   toast(added.length ? `Imported ${added.map((t) => t.name).join(", ")}${errors.length ? ` · ${errors.length} failed` : ""}` : `Nothing imported. ${errors.join("; ")}`);
+  if (!added.length && !errors.length && Secret.key && Secret.key !== keyBefore) toast(`Key ${Secret.key.id} loaded`);
 }
 
 function loadSample(kind = "club") {
@@ -1930,7 +2272,7 @@ async function clearAll() {
   for (const t of Object.values(Store.tables)) dropTable(t.name);
   Store.sample = false; refreshAll();
   try { await idbSet("state", null); } catch (e) {}
-  UI.sql = ""; UI.lastResult = null; render(); toast("Cleared from memory and from this browser's storage");
+  UI.sql = ""; UI.lastResult = null; UI.plan = {}; UI.skip.clear(); Secret.key = null; render(); toast("Cleared from memory and from this browser's storage");
 }
 
 // ---------- start ----------
@@ -1940,6 +2282,8 @@ function start() {
   for (const t of LS.get("tools", [])) Store.tools.add(t);
   const input = $("#file-input");
   input.addEventListener("change", () => { if (input.files.length) importFiles([...input.files]); input.value = ""; });
+  $("#key-input").addEventListener("change", async (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) { try { useKey(JSON.parse(await f.text())); toast(`Key ${Secret.key.id} loaded`); } catch (err) { toast(err instanceof SyntaxError ? "That is not a Torcidata key file" : err.message); } render(); } });
+  $("#codes-input").addEventListener("change", async (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) { try { UI.back = matchCodes((await readFile(f)).flatMap(([, r]) => r)); } catch (err) { UI.back = { error: err.message || String(err) }; } render(); } });
   // Drag and drop works anywhere on the page.
   let depth = 0;
   document.addEventListener("dragenter", (e) => { if (e.dataTransfer?.types?.includes("Files")) { e.preventDefault(); depth++; $("#drop")?.classList.add("over"); } });
