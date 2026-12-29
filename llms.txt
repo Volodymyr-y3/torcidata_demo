@@ -15,6 +15,7 @@ Based in Funchal, Madeira, Portugal, working with professional teams on both sid
 - [Fan data analytics for sports teams](https://torcidata.com/guides/fan-data-analytics/): what it is, which data a team already has, what it finds.
 - [How to predict which season ticket holders won't renew](https://torcidata.com/guides/season-ticket-renewals/): the early signals and a simple risk score.
 - [Using fan data to win and renew sponsors](https://torcidata.com/guides/sponsorship-with-fan-data/): for teams, for brands, and for women's teams.
+- [Women's sports sponsorship for teams and brands](https://torcidata.com/guides/womens-sports-sponsorship/): selling a women's team on its own audience, the evidence brands ask for, and how brands choose a women's team.
 - [Analysing fan data without it leaving your team](https://torcidata.com/guides/fan-data-privacy/): browser-only analysis, consent-only audiences, GDPR.
 
 ## Pages
