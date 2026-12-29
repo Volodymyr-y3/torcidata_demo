@@ -36,7 +36,8 @@ LANGS = [
     ("pt", "pt", "pt_PT", "Português", "PT", False),
 ]
 EXTRA_SITEMAP = ["studio/", "guides/", "guides/fan-data-analytics/", "guides/season-ticket-renewals/",
-                 "guides/sponsorship-with-fan-data/", "guides/fan-data-privacy/"]  # English-only pages listed in sitemap.xml
+                 "guides/sponsorship-with-fan-data/", "guides/womens-sports-sponsorship/",
+                 "guides/fan-data-privacy/"]  # English-only pages listed in sitemap.xml
 TRANSLATED_ATTRS = ("alt", "title", "aria-label")
 TRANSLATED_META = ("description", "og:title", "og:description", "og:image:alt",
                    "twitter:title", "twitter:description", "twitter:image:alt")
