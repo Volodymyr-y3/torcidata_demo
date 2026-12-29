@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://torcidata.com/assets/brand/torcidata-og-image.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cloud.umami.is; connect-src https://gateway.umami.is; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="../assets/brand/torcidata-icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/brand/apple-touch-icon.png">
@@ -89,18 +89,19 @@ footer .wrap{max-width:1200px;display:flex;flex-wrap:wrap;justify-content:space-
 footer a{color:#c9cfca}
 @media (max-width:640px){h1{font-size:34px}header nav a:not(.cta){display:none}}
 </style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="bad0bacc-3482-425d-baeb-3c12a880e8ff" data-domains="torcidata.com" data-exclude-hash="true"></script>
 </head>
 <body>
 <header><div class="wrap">
 <a href="../"><img src="../assets/brand/torcidata-logo-transparent-for-dark.svg" alt="Torcidata home" width="129" height="32" style="display:block;height:32px;width:auto"></a>
-<nav aria-label="Main"><a href="../guides/">Guides</a><a href="../studio/">Live demo</a><a class="cta" href="../#contact">Talk to us</a></nav>
+<nav aria-label="Main"><a href="../guides/">Guides</a><a href="../demo/" data-umami-event="Open live demo" data-umami-event-place="guide menu">Live demo</a><a class="cta" href="../#contact" data-umami-event="Section: Contact" data-umami-event-place="guide menu">Talk to us</a></nav>
 </div></header>
 <main class="wrap">
 <p class="crumbs"><a href="../">Home</a></p><h1>Guides to fan data for sports teams</h1><p class="lead">Short answers to the questions professional teams and brands ask about fan data, renewals, sponsorship and privacy.</p><h2><a href="fan-data-analytics/">Fan data analytics for sports teams</a></h2><p>What fan data analytics means for a professional sports team, which data you already have, and what it finds about renewals, empty seats and sponsors.</p><h2><a href="season-ticket-renewals/">How to predict which season ticket holders won’t renew</a></h2><p>The early signs that a season ticket holder will not renew, how to score them from your own ticketing data, and what to do before the renewal window opens.</p><h2><a href="sponsorship-with-fan-data/">Using fan data to win and renew sponsors</a></h2><p>How sports teams use fan data to sell open sponsor categories and renew partners, and how brands use it to choose which team to sponsor.</p><h2><a href="fan-data-privacy/">Analysing fan data without it leaving your team</a></h2><p>How Torcidata analyses ticketing, membership and shop data in the browser on your own computer, so fan data is never uploaded, with consent-only audiences.</p>
 </main>
 <footer><div class="wrap">
-<span>© 2026 Torcidata · Fan data that brings sponsors to teams, and teams to sponsors.</span>
-<span><a href="../">Home</a> · <a href="../guides/">Guides</a> · <a href="mailto:sales@torcidata.com">sales@torcidata.com</a></span>
+<span>© 2026 Torcidata · This site sets no cookies. We count visits and clicks with <a href="https://umami.is/privacy">Umami</a>, a cookie-free analytics service.</span>
+<span><a href="../">Home</a> · <a href="../guides/">Guides</a> · <a href="mailto:sales@torcidata.com" data-umami-event="Email: sales" data-umami-event-place="guide footer">sales@torcidata.com</a></span>
 </div></footer>
 </body>
 </html>

@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://torcidata.com/assets/brand/torcidata-og-image.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cloud.umami.is; connect-src https://gateway.umami.is; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="../../assets/brand/torcidata-icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../assets/brand/apple-touch-icon.png">
@@ -137,11 +137,12 @@ footer .wrap{max-width:1200px;display:flex;flex-wrap:wrap;justify-content:space-
 footer a{color:#c9cfca}
 @media (max-width:640px){h1{font-size:34px}header nav a:not(.cta){display:none}}
 </style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="bad0bacc-3482-425d-baeb-3c12a880e8ff" data-domains="torcidata.com" data-exclude-hash="true"></script>
 </head>
 <body>
 <header><div class="wrap">
 <a href="../../"><img src="../../assets/brand/torcidata-logo-transparent-for-dark.svg" alt="Torcidata home" width="129" height="32" style="display:block;height:32px;width:auto"></a>
-<nav aria-label="Main"><a href="../../guides/">Guides</a><a href="../../studio/">Live demo</a><a class="cta" href="../../#contact">Talk to us</a></nav>
+<nav aria-label="Main"><a href="../../guides/">Guides</a><a href="../../demo/" data-umami-event="Open live demo" data-umami-event-place="guide menu">Live demo</a><a class="cta" href="../../#contact" data-umami-event="Section: Contact" data-umami-event-place="guide menu">Talk to us</a></nav>
 </div></header>
 <main class="wrap">
 <p class="crumbs"><a href="../../">Home</a> › <a href="../">Guides</a></p>
@@ -150,20 +151,20 @@ footer a{color:#c9cfca}
 <h2>How it works</h2>
 <ul><li><b>No upload:</b> files are opened in the browser and analysed locally. The workbench’s security policy blocks network requests, so data cannot leave the page.</li><li><b>No new system:</b> nothing to install or migrate, and nothing to connect to your live systems.</li><li><b>You stay in control:</b> we prepare audience files and your team uploads them to your own email and ad accounts.</li><li><b>Consent first:</b> only fans who gave consent are included in audiences, and never under-18s.</li><li><b>Checkable:</b> every number links to the query that produced it.</li></ul>
 <h2>Why it matters for teams in Europe</h2>
-<p>Under the GDPR, every copy of fan data sent to another company adds risk and paperwork. Keeping the analysis on your own computer avoids creating that copy. Your data protection officer should still confirm how this fits your own records of processing. Questions to <a href="mailto:data@torcidata.com">data@torcidata.com</a>.</p>
+<p>Under the GDPR, every copy of fan data sent to another company adds risk and paperwork. Keeping the analysis on your own computer avoids creating that copy. Your data protection officer should still confirm how this fits your own records of processing. Questions to <a href="mailto:data@torcidata.com" data-umami-event="Email: data" data-umami-event-place="guide">data@torcidata.com</a>.</p>
 <h2>See it for yourself</h2>
-<p>The <a href="../../studio/">live demo</a> runs the same workbench on a sample dataset. Open your browser’s network panel while you use it: once the page has loaded, nothing is sent anywhere.</p>
+<p>The <a href="../../demo/" data-umami-event="Open live demo" data-umami-event-place="guide">live demo</a> runs the same workbench on a sample dataset. Open your browser’s network panel inside the studio: once it has loaded, nothing is sent anywhere. We only count how often the demo is opened.</p>
 <section class="faq"><h2>Questions teams ask</h2>
 <h3>Does Torcidata store our fan data?</h3><p>No. The files are analysed in the browser on your own computer and are not uploaded to Torcidata.</p>
 <h3>What do sponsors see?</h3><p>Aggregated figures only, such as reach and audience profiles. Never names, emails or other personal data.</p>
 <h3>Who uploads audiences to our ad and email tools?</h3><p>Your team does, to your own accounts, after approving each audience.</p>
 </section>
-<div class="box"><h2>See what your own data shows</h2><p>A two-week review of your own exports, with every finding checkable. Your data never leaves your team.</p><a class="btn" href="mailto:sales@torcidata.com?subject=Torcidata%20demo">Book a 20-minute demo</a></div>
+<div class="box"><h2>See what your own data shows</h2><p>A two-week review of your own exports, with every finding checkable. Your data never leaves your team.</p><a class="btn" href="mailto:sales@torcidata.com?subject=Torcidata%20demo" data-umami-event="Email: book a demo" data-umami-event-place="guide">Book a 20-minute demo</a></div>
 <nav class="related" aria-label="Related guides"><h2>Related guides</h2><a href="../fan-data-analytics/">Fan data analytics for sports teams</a><a href="../season-ticket-renewals/">How to predict which season ticket holders won’t renew</a></nav>
 </main>
 <footer><div class="wrap">
-<span>© 2026 Torcidata · Fan data that brings sponsors to teams, and teams to sponsors.</span>
-<span><a href="../../">Home</a> · <a href="../../guides/">Guides</a> · <a href="mailto:sales@torcidata.com">sales@torcidata.com</a></span>
+<span>© 2026 Torcidata · This site sets no cookies. We count visits and clicks with <a href="https://umami.is/privacy">Umami</a>, a cookie-free analytics service.</span>
+<span><a href="../../">Home</a> · <a href="../../guides/">Guides</a> · <a href="mailto:sales@torcidata.com" data-umami-event="Email: sales" data-umami-event-place="guide footer">sales@torcidata.com</a></span>
 </div></footer>
 </body>
 </html>

@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://torcidata.com/assets/brand/torcidata-og-image.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cloud.umami.is; connect-src https://gateway.umami.is; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="../../assets/brand/torcidata-icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../assets/brand/apple-touch-icon.png">
@@ -145,11 +145,12 @@ footer .wrap{max-width:1200px;display:flex;flex-wrap:wrap;justify-content:space-
 footer a{color:#c9cfca}
 @media (max-width:640px){h1{font-size:34px}header nav a:not(.cta){display:none}}
 </style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="bad0bacc-3482-425d-baeb-3c12a880e8ff" data-domains="torcidata.com" data-exclude-hash="true"></script>
 </head>
 <body>
 <header><div class="wrap">
 <a href="../../"><img src="../../assets/brand/torcidata-logo-transparent-for-dark.svg" alt="Torcidata home" width="129" height="32" style="display:block;height:32px;width:auto"></a>
-<nav aria-label="Main"><a href="../../guides/">Guides</a><a href="../../studio/">Live demo</a><a class="cta" href="../../#contact">Talk to us</a></nav>
+<nav aria-label="Main"><a href="../../guides/">Guides</a><a href="../../demo/" data-umami-event="Open live demo" data-umami-event-place="guide menu">Live demo</a><a class="cta" href="../../#contact" data-umami-event="Section: Contact" data-umami-event-place="guide menu">Talk to us</a></nav>
 </div></header>
 <main class="wrap">
 <p class="crumbs"><a href="../../">Home</a> › <a href="../">Guides</a></p>
@@ -164,19 +165,19 @@ footer a{color:#c9cfca}
 <h2>Why most teams don’t do it yet</h2>
 <p>The data is split across tools that don’t talk to each other, few teams have an analyst whose job is fans, and many are rightly careful about sending fan data to an outside vendor. A useful approach has to work from exports, need no new system, and keep personal data inside the team.</p>
 <h2>How Torcidata does it</h2>
-<p>We start with a two-week review of your own exports and report what they say, with the query behind every number so your board and partners can check it. The analysis runs in the browser on your own computer, so fan data never leaves your team. After the review, a regular routine keeps the findings fresh and sends consented audiences into your own email and ad tools. You can <a href="../../studio/">try the workbench on a sample dataset</a> first.</p>
+<p>We start with a two-week review of your own exports and report what they say, with the query behind every number so your board and partners can check it. The analysis runs in the browser on your own computer, so fan data never leaves your team. After the review, a regular routine keeps the findings fresh and sends consented audiences into your own email and ad tools. You can <a href="../../demo/" data-umami-event="Open live demo" data-umami-event-place="guide">try the workbench on a sample dataset</a> first.</p>
 <section class="faq"><h2>Questions teams ask</h2>
 <h3>Do we need a data warehouse or a new CRM first?</h3><p>No. The review works from the exports your team already pulls, in Excel or CSV. Nothing to install or migrate.</p>
 <h3>How long does it take to see results?</h3><p>A review takes two weeks from receiving your exports to a report your board can read.</p>
 <h3>Does our fan data leave the team?</h3><p>No. The analysis runs in the browser on your own computer and nothing is uploaded to Torcidata.</p>
 <h3>Is it only for football?</h3><p>No. It works for any professional team that sells tickets, memberships, merchandise or sponsorship, including basketball, futsal and volleyball, and men’s and women’s teams.</p>
 </section>
-<div class="box"><h2>See what your own data shows</h2><p>A two-week review of your own exports, with every finding checkable. Your data never leaves your team.</p><a class="btn" href="mailto:sales@torcidata.com?subject=Torcidata%20demo">Book a 20-minute demo</a></div>
+<div class="box"><h2>See what your own data shows</h2><p>A two-week review of your own exports, with every finding checkable. Your data never leaves your team.</p><a class="btn" href="mailto:sales@torcidata.com?subject=Torcidata%20demo" data-umami-event="Email: book a demo" data-umami-event-place="guide">Book a 20-minute demo</a></div>
 <nav class="related" aria-label="Related guides"><h2>Related guides</h2><a href="../season-ticket-renewals/">How to predict which season ticket holders won’t renew</a><a href="../sponsorship-with-fan-data/">Using fan data to win and renew sponsors</a></nav>
 </main>
 <footer><div class="wrap">
-<span>© 2026 Torcidata · Fan data that brings sponsors to teams, and teams to sponsors.</span>
-<span><a href="../../">Home</a> · <a href="../../guides/">Guides</a> · <a href="mailto:sales@torcidata.com">sales@torcidata.com</a></span>
+<span>© 2026 Torcidata · This site sets no cookies. We count visits and clicks with <a href="https://umami.is/privacy">Umami</a>, a cookie-free analytics service.</span>
+<span><a href="../../">Home</a> · <a href="../../guides/">Guides</a> · <a href="mailto:sales@torcidata.com" data-umami-event="Email: sales" data-umami-event-place="guide footer">sales@torcidata.com</a></span>
 </div></footer>
 </body>
 </html>
