@@ -3,12 +3,21 @@
 Fan data that brings sponsors to teams, and teams to sponsors: for professional teams in any sport, men’s and women’s.
 
 - `index.html`: the landing page
+- `demo/`: a short page in front of the studio that counts how often it is opened. Link here, not to `studio/`.
 - `studio/`: the live demo. A browser-only workbench with a fictional club (Kingsmere Athletic) built in. Click **Football club sample**.
 - `data/kingsmere_athletic_dataset.zip`: the fictional demo dataset (13 CSV files and a data dictionary)
 
-Everything runs in the visitor's browser. The site sets no cookies, loads nothing from third parties, and the studio's security policy blocks every network request, so no data can leave the page.
+Everything runs in the visitor's browser. The site sets no cookies, and the studio's security policy blocks every network request, so no data can leave the page.
 
 
+
+## Analytics
+
+The home pages, `demo/` and `404.html` load [Umami Cloud](https://umami.is), which counts visits without cookies. Their security policy allows only `cloud.umami.is` (the script) and `gateway.umami.is` (where it sends data). `data-domains` limits counting to torcidata.com, so local copies are not counted.
+
+- A new page needs the script tag and the `script-src` and `connect-src` entries from `index.html`.
+- To count clicks on a link, give it `data-umami-event="Name"`. `data-umami-event-place` says where on the page it sits. Names stay in English in every language.
+- Never add it to `studio/` or `opening/embed.html`. The studio blocks all network requests, and the privacy text says nothing done there is tracked. `demo/` counts opens instead, so people who go straight to `/studio/` are not counted.
 
 ## Languages
 
