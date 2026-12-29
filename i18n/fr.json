@@ -62,7 +62,6 @@
  "Download sample data": "Télécharger les données d’exemple",
  "Drag in your exports, run the agents and see findings in minutes, on your own laptop. The live demo runs on a sample dataset. Your team keeps using it after the review.": "Glissez vos exports, lancez les agents et voyez les résultats en quelques minutes, sur votre propre ordinateur. La démo en direct utilise un jeu de données d’exemple. Votre équipe continue à l’utiliser après l’analyse.",
  "Executive leader in fintech and telecom with 18+ years bringing new products and projects to life for top-tier companies, including Sixt, Huawei, Vodafone, Telenor and Aura.": "Dirigeant produit dans la fintech et les télécoms, avec plus de 18 ans à donner vie à de nouveaux produits et projets pour des entreprises de premier plan, dont Sixt, Huawei, Vodafone, Telenor et Aura.",
- "Fan data for professional sports teams in football, basketball, futsal, volleyball and more, men’s and women’s: find the fans you’re about to lose and the brands that fit your audience.": "Données supporters pour les équipes sportives professionnelles de football, basket, futsal, volley et plus, masculines et féminines : trouvez les supporters que vous êtes sur le point de perdre et les marques qui correspondent à votre public.",
  "Fan data that brings sponsors to teams, and teams to sponsors.": "Des données supporters qui amènent les sponsors aux équipes, et les équipes aux sponsors.",
  "Fill seats and sell your open categories": "Remplissez vos tribunes et vendez vos catégories libres",
  "Find the teams whose fans fit you": "Trouvez les équipes dont les supporters vous correspondent",
@@ -105,5 +104,12 @@
  "clubs filled less than 60% of their seats on average": "clubs ont rempli en moyenne moins de 60 % de leurs places",
  "empty seats across 306 league matches, a third of all capacity": "places vides sur 306 matchs de championnat, un tiers de la capacité totale",
  "fans through the gates, known to the league only as totals": "supporters ont franchi les tourniquets, connus de la ligue seulement en totaux",
- "range of average fill between the emptiest and the fullest ground, in the same league": "d’écart de remplissage moyen entre le stade le plus vide et le plus plein, dans le même championnat"
+ "range of average fill between the emptiest and the fullest ground, in the same league": "d’écart de remplissage moyen entre le stade le plus vide et le plus plein, dans le même championnat",
+ "Torcidata · Fan data analytics and sponsorship for sports teams": "Torcidata · Analyse des données supporters et sponsoring pour équipes sportives",
+ "Fan data analytics for professional sports teams: predict season ticket renewals, find sponsors that fit your fans and match brands with teams.": "Analyse des données supporters pour équipes professionnelles : anticipez les réabonnements, trouvez des sponsors adaptés, réunissez marques et équipes.",
+ "Guides": "Guides",
+ "Fan data analytics": "Analyse des données supporters",
+ "Season ticket renewals": "Réabonnements",
+ "Sponsorship with fan data": "Sponsoring et données supporters",
+ "Fan data privacy": "Confidentialité des données supporters"
 }

@@ -1,0 +1,24 @@
+# Torcidata
+
+> Torcidata is fan data analytics for professional sports teams, men's and women's, in football, basketball, futsal, volleyball and more. From a team's own ticketing, membership, fan shop, CRM, email, ads and fan survey exports, it finds the season ticket holders about to lapse, the games with seats left to sell and the sponsor categories fans are ready to buy in, and it matches brands with the teams whose fans fit them. The analysis runs in the browser on the team's own computer, so fan data never leaves the team.
+
+Based in Funchal, Madeira, Portugal, working with professional teams on both sides of the Atlantic. Contact: sales@torcidata.com (teams, demos), partners@torcidata.com (brands looking for a team to sponsor), data@torcidata.com (data and privacy).
+
+## How it works
+
+- Review: two weeks, from the team's existing exports (Excel or CSV). Reports renewals at risk, matchday and fan shop sales gaps, unsold sponsor categories and wasted ad and email spend. Every finding comes with the query behind it.
+- Run: a monthly or weekly routine that refreshes the findings and sends consented audiences into the team's own email and ad tools.
+- Sell: brings evidence to brands in a team's open sponsor categories, and brings brands looking for an audience to the teams that fit.
+
+## Guides
+
+- [Fan data analytics for sports teams](https://torcidata.com/guides/fan-data-analytics/): what it is, which data a team already has, what it finds.
+- [How to predict which season ticket holders won't renew](https://torcidata.com/guides/season-ticket-renewals/): the early signals and a simple risk score.
+- [Using fan data to win and renew sponsors](https://torcidata.com/guides/sponsorship-with-fan-data/): for teams, for brands, and for women's teams.
+- [Analysing fan data without it leaving your team](https://torcidata.com/guides/fan-data-privacy/): browser-only analysis, consent-only audiences, GDPR.
+
+## Pages
+
+- [Home](https://torcidata.com/): overview, real Liga Portugal 2025/26 attendance data, team.
+- [Live demo](https://torcidata.com/studio/): the browser-only workbench on a sample team's data.
+- Translations of the home page: [Arabic](https://torcidata.com/ar/), [German](https://torcidata.com/de/), [Spanish](https://torcidata.com/es/), [French](https://torcidata.com/fr/), [Italian](https://torcidata.com/it/), [Norwegian](https://torcidata.com/no/), [Portuguese](https://torcidata.com/pt/).

@@ -62,7 +62,6 @@
  "Download sample data": "Last ned eksempeldata",
  "Drag in your exports, run the agents and see findings in minutes, on your own laptop. The live demo runs on a sample dataset. Your team keeps using it after the review.": "Dra inn eksportene, kjør agentene og se funn på minutter, på deres egen bærbare. Live-demoen bruker et eksempeldatasett. Laget fortsetter å bruke det etter gjennomgangen.",
  "Executive leader in fintech and telecom with 18+ years bringing new products and projects to life for top-tier companies, including Sixt, Huawei, Vodafone, Telenor and Aura.": "Leder innen fintech og telekom med over 18 års erfaring med å skape nye produkter og prosjekter for ledende selskaper, blant dem Sixt, Huawei, Vodafone, Telenor og Aura.",
- "Fan data for professional sports teams in football, basketball, futsal, volleyball and more, men’s and women’s: find the fans you’re about to lose and the brands that fit your audience.": "Supporterdata for profesjonelle idrettslag i fotball, basketball, futsal, volleyball og mer, for menn og kvinner: finn supporterne dere er i ferd med å miste, og merkevarene som passer publikummet deres.",
  "Fan data that brings sponsors to teams, and teams to sponsors.": "Supporterdata som bringer sponsorer til lag, og lag til sponsorer.",
  "Fill seats and sell your open categories": "Fyll setene og selg ledige kategorier",
  "Find the teams whose fans fit you": "Finn lagene der supporterne passer dere",
@@ -105,5 +104,12 @@
  "clubs filled less than 60% of their seats on average": "klubber fylte i snitt under 60 % av setene",
  "empty seats across 306 league matches, a third of all capacity": "tomme seter på 306 seriekamper, en tredjedel av all kapasitet",
  "fans through the gates, known to the league only as totals": "supportere gjennom portene, kjent for ligaen bare som totaltall",
- "range of average fill between the emptiest and the fullest ground, in the same league": "spenn i gjennomsnittlig belegg mellom den tommeste og den fulleste arenaen i samme liga"
+ "range of average fill between the emptiest and the fullest ground, in the same league": "spenn i gjennomsnittlig belegg mellom den tommeste og den fulleste arenaen i samme liga",
+ "Torcidata · Fan data analytics and sponsorship for sports teams": "Torcidata · Fandataanalyse og sponsing for idrettslag",
+ "Fan data analytics for professional sports teams: predict season ticket renewals, find sponsors that fit your fans and match brands with teams.": "Fandataanalyse for profesjonelle idrettslag: forutsi fornyelse av sesongkort, finn sponsorer som passer fansen og koble merkevarer med lag.",
+ "Guides": "Veiledninger",
+ "Fan data analytics": "Fandataanalyse",
+ "Season ticket renewals": "Fornyelse av sesongkort",
+ "Sponsorship with fan data": "Sponsing med fandata",
+ "Fan data privacy": "Personvern for fandata"
 }

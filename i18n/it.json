@@ -62,7 +62,6 @@
  "Download sample data": "Scaricate i dati di esempio",
  "Drag in your exports, run the agents and see findings in minutes, on your own laptop. The live demo runs on a sample dataset. Your team keeps using it after the review.": "Trascinate i vostri export, avviate gli agenti e vedete i risultati in pochi minuti, sul vostro portatile. La demo dal vivo usa un dataset di esempio. La vostra squadra continua a usarlo dopo l’analisi.",
  "Executive leader in fintech and telecom with 18+ years bringing new products and projects to life for top-tier companies, including Sixt, Huawei, Vodafone, Telenor and Aura.": "Executive di prodotto nel fintech e nelle telecomunicazioni, con oltre 18 anni passati a dare vita a nuovi prodotti e progetti per aziende di primo piano, tra cui Sixt, Huawei, Vodafone, Telenor e Aura.",
- "Fan data for professional sports teams in football, basketball, futsal, volleyball and more, men’s and women’s: find the fans you’re about to lose and the brands that fit your audience.": "Dati dei tifosi per squadre sportive professionistiche di calcio, basket, futsal, pallavolo e altro, maschili e femminili: trovate i tifosi che state per perdere e i brand adatti al vostro pubblico.",
  "Fan data that brings sponsors to teams, and teams to sponsors.": "Dati dei tifosi che portano gli sponsor alle squadre, e le squadre agli sponsor.",
  "Fill seats and sell your open categories": "Riempite gli spalti e vendete le categorie libere",
  "Find the teams whose fans fit you": "Trovate le squadre i cui tifosi fanno per voi",
@@ -105,5 +104,12 @@
  "clubs filled less than 60% of their seats on average": "club hanno riempito in media meno del 60% dei posti",
  "empty seats across 306 league matches, a third of all capacity": "posti vuoti in 306 partite di campionato, un terzo della capienza totale",
  "fans through the gates, known to the league only as totals": "tifosi passati dai tornelli, noti alla lega solo come totali",
- "range of average fill between the emptiest and the fullest ground, in the same league": "di differenza nel riempimento medio tra lo stadio più vuoto e il più pieno, nello stesso campionato"
+ "range of average fill between the emptiest and the fullest ground, in the same league": "di differenza nel riempimento medio tra lo stadio più vuoto e il più pieno, nello stesso campionato",
+ "Torcidata · Fan data analytics and sponsorship for sports teams": "Torcidata · Analisi dei dati dei tifosi e sponsorizzazioni per squadre sportive",
+ "Fan data analytics for professional sports teams: predict season ticket renewals, find sponsors that fit your fans and match brands with teams.": "Analisi dei dati dei tifosi per squadre professionistiche: prevedete i rinnovi degli abbonamenti, trovate sponsor adatti e unite brand e squadre.",
+ "Guides": "Guide",
+ "Fan data analytics": "Analisi dei dati dei tifosi",
+ "Season ticket renewals": "Rinnovi degli abbonamenti",
+ "Sponsorship with fan data": "Sponsorizzazioni con i dati dei tifosi",
+ "Fan data privacy": "Privacy dei dati dei tifosi"
 }
